@@ -1,5 +1,7 @@
 # Solve Copilot · prototype
 
+Live: https://solve-copilot-prototype-kappa.vercel.app
+
 A clickable prototype of the main Solve Copilot chat screen, built from Serenity 2.0: React Aria Components styled with
 Serenity tokens and motion patterns, Light and Dark, every width. A demo today and the base for production later.
 
