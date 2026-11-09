@@ -74,6 +74,7 @@ export function Tooltip({ children, className, placement = 'bottom', offset = 6 
     let top = placement === 'top' ? r.top - t.height - offset : r.bottom + offset;
     if (top + t.height > innerHeight - 4) top = r.top - t.height - offset;
     let left = r.left + r.width / 2 - t.width / 2;
+    if (placement === 'end' || placement === 'right') { top = r.top + r.height / 2 - t.height / 2; left = r.right + offset; }
     left = Math.max(4, Math.min(left, innerWidth - t.width - 4));
     setPos({ top, left });
   }, [ctx?.open, ctx?.rect]);

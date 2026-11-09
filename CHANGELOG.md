@@ -2,6 +2,7 @@
 
 ## Unreleased · more states
 
+- Sidebar collapses to the rail (56, size s) instead of disappearing: logo, New chat, Search, the project icons and the account stay on one axis with their names in Tooltips; the logo is Expand sidebar (sidebar icon on hover); the chat history waits for the expanded Sidebar; Expand/Width between the two; ⌘B / Ctrl+B toggles.
 - Sources pane (from 1440) opens and closes with Expand/Width like the Sidebar; the rows replay Enter/Item on each opening.
 - Motion pass: the send button pops out when the field empties (Exit/Pop); the recording timer digits roll (Feedback/Value); the tool row fades back in after a recording (Enter/Fade); a removed file tile pops out before it goes (Exit/Pop); the source preview slides away toward its chip (Exit/Slide); the arrows of Try again and Open source nudge on hover (Feedback/Nudge).
 

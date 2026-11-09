@@ -226,6 +226,8 @@ export function App({ initial }) {
   const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();
 
+  // ⌘B (Ctrl+B) collapses and expands the Sidebar (Sidebar keyboard shortcuts).
+  useEffect(() => { const on = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setSidebarOpen((o) => !o); } }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, []);
   // Esc stops a streaming answer anywhere on the page.
   useEffect(() => { const on = (e) => { if (e.key === 'Escape' && isPending) stop(); }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, [isPending]);
   // Keep the newest message in view.
@@ -258,10 +260,10 @@ export function App({ initial }) {
 
   const sidebar = (inSheet) => (
     <Sidebar projects={PROJECTS} chats={chats} currentChat={chatId} onNewChat={newChat} onOpenChat={openChat}
-      inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Close sidebar'}
-      onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} />
+      inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
+      onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen} />
   );
-  const showSidebar = wide && sidebarOpen;
+  const showSidebar = wide; // from 1024 the Sidebar is always there: expanded or as the rail
   const field = (
     <PromptField value={prompt} onChange={setPrompt} onSubmit={send} onStop={stop} isPending={isPending}
       size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} model={model} onModelChange={setModel}
@@ -272,10 +274,10 @@ export function App({ initial }) {
 
   return (
     <div className={cx('srn-shell', showSidebar && 'has-sidebar', sourcesOpen && roomy && 'has-sources')}>
-      {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined} aria-hidden={!sidebarOpen || undefined} inert={!sidebarOpen ? '' : undefined}>{sidebar(false)}</div>}
+      {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
       <main className="srn-pane" aria-label="Chat">
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
-          {(!wide || !sidebarOpen) && (
+          {!wide && (
             <div className="srn-header-start motion-enter-fade">
               <ButtonIcon icon={wide ? 'sidebar' : 'menu'} label={wide ? 'Open sidebar' : 'Open menu'} onPress={() => (wide ? setSidebarOpen(true) : setNavOpen(true))} />
               {wide && <ButtonIcon icon="edit" label="New chat" onPress={newChat} />}

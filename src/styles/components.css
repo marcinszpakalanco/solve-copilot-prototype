@@ -43,11 +43,22 @@
 
 /* ---------- Shell: Sidebar and Pane (inset shell, SR-012) ---------- */
 .srn-shell { display: flex; height: 100%; background: var(--color-surface-sunken); }
-.srn-sidebar-slot { --disclosure-panel-width: var(--size-0); flex: none; }
+.srn-sidebar-slot { --disclosure-panel-width: var(--size-56); flex: none; } /* the rail, size s */
 .srn-sidebar-slot[data-expanded] { --disclosure-panel-width: calc(var(--size-160) + var(--size-80)); }
 .srn-sidebar { display: flex; flex-direction: column; gap: var(--gap-16); height: 100%; width: calc(var(--size-160) + var(--size-80)); padding: var(--gap-12); }
 .srn-sidebar--sheet { width: 100%; }
-.srn-sidebar-top { display: flex; align-items: center; justify-content: space-between; padding-inline-start: var(--gap-4); }
+.srn-sidebar-top { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-32); }
+/* Rail (isExpanded=off): labels, the collapse button and the chat history fade out while Expand/Width closes; icons stay put. */
+.srn-sidebar :is(.srn-nav-label, .srn-nav-section-label, .srn-sidebar-name, .srn-sidebar-collapse, .srn-sidebar-history) { transition: opacity var(--motion-duration-feedback) var(--motion-easing-default); }
+.srn-sidebar.is-rail :is(.srn-nav-label, .srn-nav-section-label, .srn-sidebar-name, .srn-sidebar-collapse, .srn-sidebar-history) { opacity: 0; pointer-events: none; }
+.srn-sidebar.is-rail .srn-sidebar-collapse { visibility: hidden; }
+.srn-sidebar.is-rail .srn-nav-item { width: var(--size-32); overflow: hidden; } /* NavigationTreeItem: Icon, a 32 square on the icon axis */
+.srn-sidebar-logo-button { position: relative; display: inline-grid; place-items: center; width: var(--size-32); height: var(--size-32); padding: var(--gap-0); border: none; background: transparent; color: var(--color-icon-primary); border-radius: var(--radius-container-m); cursor: pointer; outline: none; }
+.srn-sidebar-logo-button > .srn-sidebar-logo-swap { grid-area: 1 / 1; display: inline-grid; place-items: center; transition: opacity var(--motion-duration-feedback) var(--motion-easing-default); }
+.srn-sidebar-logo-button > [data-motion-part="expand"] { opacity: 0; color: var(--color-icon-secondary); }
+.srn-sidebar-logo-button:is([data-hovered], [data-focus-visible]) { background: var(--color-fill-tertiary-hover); }
+.srn-sidebar-logo-button:is([data-hovered], [data-focus-visible]) > [data-motion-part="logo"] { opacity: 0; }
+.srn-sidebar-logo-button:is([data-hovered], [data-focus-visible]) > [data-motion-part="expand"] { opacity: 1; }
 .srn-sidebar-tree { display: flex; flex-direction: column; gap: var(--gap-16); flex: 1; overflow: auto; }
 .srn-nav-section { display: flex; flex-direction: column; gap: var(--gap-4); }
 .srn-nav-section-label { color: var(--color-text-secondary); padding-inline: var(--gap-8); }
@@ -57,7 +68,7 @@
 /* isCurrent: a neutral fill and a strong label, as the library draws it (Fill/Tertiary/Hover, Body/Strong/Medium, Text/Primary). */
 .srn-nav-item.is-current { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 .srn-nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.srn-sidebar-bottom { display: flex; align-items: center; gap: var(--gap-8); padding-inline: var(--gap-4); }
+.srn-sidebar-bottom { display: flex; align-items: center; gap: var(--gap-8); }
 .srn-avatar { display: inline-grid; place-items: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-fill-azure-subtle); color: var(--color-text-azure-onsubtle); flex: none; }
 .srn-sidebar-name { color: var(--color-text-primary); }
 
