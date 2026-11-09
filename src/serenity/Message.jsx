@@ -4,7 +4,7 @@ import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Li
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import loaderDots from '../assets/loader-dots.svg?raw';
-import { CodeBlock, AnswerFigure, SourcePreview, SOURCES } from './Extras.jsx';
+import { CodeBlock, AnswerFigure, SourcePreview, SOURCES, Banner } from './Extras.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -161,8 +161,18 @@ export function ToolbarMessage({ text, onRegenerate }) {
 }
 
 // Serenity Message: Response: the answer with no bubble. isPending streams with the caret (Enter/Stream).
-export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, onOpenSources, code, outro, figure, index = 0, isLatest = true }) {
+export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, onRetry, onOpenSources, code, outro, figure, index = 0, isLatest = true }) {
   const isPending = status === 'thinking' || status === 'streaming';
+  // A failed answer: a Banner subtle, tone=danger, in place of the answer, with no Activity and no toolbar (2.11).
+  if (status === 'failed') {
+    return (
+      <article className={cx('srn-response', isLatest && 'is-latest')} style={{ '--i': index }} aria-label="Answer">
+        <div className="srn-response-slot">
+          <Banner tone="danger" label="We couldn’t answer that" description="Something went wrong while Solve was answering." actionLabel="Try again" onAction={onRetry ?? onRegenerate} />
+        </div>
+      </article>
+    );
+  }
   const text = chunks.join('');
   return (
     <article className={cx('srn-response', 'motion-enter-item', isLatest && 'is-latest')} style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">

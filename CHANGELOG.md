@@ -2,13 +2,13 @@
 
 ## Unreleased · more states
 
-- Voice input: Dictate opens the recording row (cancel, live waveform, timer, send); send transcribes and sends.
+- Voice input: Dictate opens the recording row (cancel, waveform, timer, microphone, send). The waveform follows the PromptField component: bars Size/4 wide, Gap/2 apart, heights 4–20 in Icon/Primary, as many whole bars as the row holds. Pressing the microphone again transcribes (send pending) and puts the text in the field to edit and send; send transcribes and sends at once; Esc cancels.
 - Files: Add files and the Analyze a document starter attach two sample files as tiles; sending shows the file messages and an answer that reads the PDF.
 - Code: a prompt about a script gets an answer with a CodeBlock (language, line numbers, Copy with the copy-check icon).
 - Image loading: a prompt about a chart shows Skeleton: Image with "Loading Figure 2…", then the chart.
 - Sources: hovering a citation previews the source (Popover: Source); pressing it opens the Sources panel, beside the thread from 1440 and as a Sheet from the end below.
 - Sharing: Share chat opens the Share dialog (add people, roles, general access, Copy link, Done) in a centred Modal, full width minus 16 at 390.
-- Couldn't answer: the Toast "We couldn't answer that" with Try again.
+- Couldn't answer: a Banner (subtle, danger, horizontal) in place of the answer, "We couldn't answer that" with Try again, which writes the answer again in the same place (Message: Response spec).
 - PromptField focus ring as the library draws it; the disclaimer under the prompt in Text/Tertiary.
 - New ?screen= ids: voice, files, files-done, files-attached, code, image, sources, share, failed. Sidebar chats Lab report summary, TikTok sleep hack check and Keto and cholesterol open the files, code and image chats.
 

@@ -13,8 +13,21 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await fresh(); await p.getByRole('button', { name: 'Dictate' }).click(); await p.waitForTimeout(1300);
     r.recordingRow = await p.locator('.srn-recording').count(); r.timer = await p.locator('.srn-recording-time').innerText();
     await p.screenshot({ path: `artifact/out/st-${name}-voice.png` });
-    await p.getByRole('button', { name: 'Send recording' }).click(); await p.waitForTimeout(400);
+    const wave = await p.locator('.srn-waveform').evaluate(w => { const b = [...w.children]; const s = getComputedStyle(b[0]); const box = w.getBoundingClientRect(); return { barW: s.width, gap: getComputedStyle(w).columnGap, visible: b.filter(x => x.getBoundingClientRect().right <= box.right + 0.5).length, heights: [...new Set(b.slice(0, 48).map(x => x.style.getPropertyValue('--h')))].sort().join(','), color: s.backgroundColor }; });
+    r.wave = wave; if (wave.barW !== '4px' || wave.gap !== '2px') bad = 1;
+    // the microphone pressed again: transcribing (send pending), then the text sits in the field, nothing is sent
+    await p.getByRole('button', { name: 'Stop and transcribe' }).click(); await p.waitForTimeout(200);
+    r.transcribingPending = await p.locator('.srn-recording[data-pending]').count();
+    await p.waitForTimeout(1000);
+    r.afterTranscribe = { recordingRow: await p.locator('.srn-recording').count(), value: await p.locator('textarea').inputValue(), focused: await p.evaluate(() => document.activeElement?.tagName), messages: await p.locator('.srn-message').count() };
+    if (r.afterTranscribe.recordingRow || !r.afterTranscribe.value || r.afterTranscribe.messages) bad = 1;
+    await p.screenshot({ path: `artifact/out/st-${name}-transcribed.png` });
+    await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     r.voiceSent = await p.locator('.srn-message').first().innerText();
+    // send in the recording row still transcribes and sends at once
+    await fresh(); await p.getByRole('button', { name: 'Dictate' }).click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: 'Send recording' }).click(); await p.waitForTimeout(1200);
+    r.voiceSentDirect = await p.locator('.srn-message').count();
     // files: Analyze a document starter attaches, send
     await fresh(); await p.getByRole('button', { name: 'Analyze a document' }).click(); await p.waitForTimeout(300);
     r.tiles = await p.locator('.srn-file-tile').count(); r.promptAfterAttach = await p.locator('textarea').inputValue();
@@ -44,10 +57,13 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await p.screenshot({ path: `artifact/out/st-${name}-share.png` });
     await p.getByRole('button', { name: 'Copy link' }).click(); await p.waitForTimeout(500); r.copiedToast = await p.locator('.srn-toast--neutral').count();
     // fail
-    await fresh(); await sendText('Why couldn’t you answer?'); await p.waitForSelector('.srn-toast--danger', { timeout: 10000 });
-    r.failToastTop = await p.locator('.srn-toast--danger').evaluate(e => Math.round(e.getBoundingClientRect().top)); r.responsesAfterFail = await p.locator('.srn-response').count();
+    await fresh(); await sendText('Why couldn’t you answer?'); await p.waitForSelector('.srn-banner--subtle-danger', { timeout: 10000 });
+    r.failBanner = { inResponse: await p.locator('.srn-response .srn-banner').count(), toasts: await p.locator('.srn-toast--danger').count(), toolbar: await p.locator('.srn-response .srn-toolbar-message').count() };
+    if (r.failBanner.inResponse !== 1 || r.failBanner.toasts || r.failBanner.toolbar) bad = 1;
+    r.responsesAfterFail = await p.locator('.srn-response').count();
     await p.screenshot({ path: `artifact/out/st-${name}-fail.png` });
-    await p.getByRole('button', { name: 'Try again' }).click(); await p.waitForTimeout(300); r.retried = await p.locator('.srn-response').count();
+    await p.getByRole('link', { name: 'Try again' }).click(); await p.waitForTimeout(300); r.retried = { responses: await p.locator('.srn-response').count(), banner: await p.locator('.srn-banner').count() };
+    if (r.retried.responses !== 1 || r.retried.banner) bad = 1;
     r.errs = errs; if (errs.length) bad = 1;
   }
   console.log(JSON.stringify(res, null, 1)); await b.close(); process.exitCode = bad; })();

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, MenuItem, Button as AriaButton, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
@@ -54,15 +54,23 @@ function ModelMenu({ model, onModelChange }) {
 // While an answer streams (isPending) send turns into Stop. Enter sends, Shift+Enter breaks the line, Esc stops.
 // attachments=on shows GridListItem: File tiles above the text; isRecording=on swaps the tool row for the recording row.
 export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', model, onModelChange, webSearch, onWebSearchChange, autoFocus,
-  attachments = [], onAttach, onRemoveAttachment, isRecording, onRecord, onRecordCancel, onRecordSend }) {
+  attachments = [], onAttach, onRemoveAttachment, isRecording, isTranscribing, onRecord, onRecordCancel, onRecordSend, onRecordTranscribe }) {
   const ref = useRef(null);
+  // After a transcription the text lands in the field: focus it with the caret at the end, ready to edit or send.
+  const wasRecording = useRef(isRecording);
+  useEffect(() => {
+    if (wasRecording.current && !isRecording && value && ref.current) {
+      const t = ref.current; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`;
+    }
+    wasRecording.current = isRecording;
+  }, [isRecording, value]);
   const hasValue = value.trim().length > 0 || attachments.length > 0;
   const submit = () => { if (hasValue && !isPending) onSubmit(value.trim()); };
   return (
     <form
       className={cx('srn-prompt', `srn-prompt--${size}`, 'effect-field-default', 'motion-feedback-hover')}
       onSubmit={(e) => { e.preventDefault(); submit(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } else if (e.key === 'Escape' && isRecording && !isTranscribing) { e.preventDefault(); onRecordCancel?.(); } }}
     >
       {attachments.length > 0 && (
         <ul className="srn-prompt-attachments" aria-label="Attached files">
@@ -79,7 +87,7 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }}
         />
       </TextField>
-      {isRecording ? <RecordingRow onCancel={onRecordCancel} onSend={onRecordSend} /> : (
+      {isRecording ? <RecordingRow onCancel={onRecordCancel} onSend={onRecordSend} onTranscribe={onRecordTranscribe} isPending={isTranscribing} /> : (
       <div className="srn-prompt-actions">
         <div className="srn-prompt-leading">
           <ButtonIcon icon="plus" label="Add files" onPress={onAttach} />

@@ -221,11 +221,13 @@
 
 /* PromptField isRecording=on: cancel, waveform, duration, send */
 .srn-recording { display: flex; align-items: center; gap: var(--gap-12); }
-.srn-waveform { flex: 1; min-width: var(--gap-0); display: flex; align-items: center; gap: var(--gap-2); height: var(--size-20); overflow: hidden; }
-.srn-waveform > span { flex: none; width: var(--size-2); height: var(--size-4); border-radius: var(--radius-control-full); background: var(--color-text-primary);
+.srn-waveform { flex: 1; min-width: var(--gap-0); display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--gap-0) var(--gap-2); height: var(--size-20); overflow: hidden; } /* whole bars only: the ones that do not fit wrap out of sight */
+.srn-waveform > span { flex: none; width: var(--size-4); height: var(--h); border-radius: var(--radius-control-full); background: var(--color-icon-primary); transform-origin: center;
   animation: srn-wave calc(var(--motion-duration-loop-shimmer) / 2) var(--motion-easing-loop) infinite alternate; animation-delay: calc(var(--i) * var(--motion-duration-stagger) * -1); }
-@keyframes srn-wave { 0% { height: var(--size-4); } 50% { height: var(--size-16); } 100% { height: var(--size-8); } }
-@media (prefers-reduced-motion: reduce) { .srn-waveform > span { animation: none; height: var(--size-8); } }
+@keyframes srn-wave { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
+.srn-spinner--on-solid { border-color: transparent; border-top-color: currentColor; }
+.srn-recording[data-pending] .srn-waveform > span { background: var(--color-icon-disabled); animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .srn-waveform > span { animation: none; } }
 .srn-recording-time { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 
 /* CodeBlock */
@@ -294,3 +296,14 @@
 .srn-popover--s { min-width: calc(var(--size-160)); }
 .srn-shell.has-sources .srn-pane { margin-inline-end: var(--gap-0); }
 .srn-sources-pane { margin: var(--gap-8); }
+
+/* Banner, subtle, horizontal, inline (2.11 Couldn't answer) */
+.srn-banner { display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-12) var(--gap-16); border-radius: var(--radius-container-m); border: var(--stroke-default) solid transparent; }
+.srn-banner--subtle-danger { background: var(--color-fill-danger-subtle); border-color: var(--color-stroke-danger-subtle); }
+.srn-banner--subtle-danger .srn-banner-icon { color: var(--color-icon-danger); }
+.srn-banner-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-banner-label, .srn-banner-description { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-banner-description { color: var(--color-text-secondary); }
+.srn-banner-link { display: inline-flex; align-items: center; gap: var(--gap-4); color: var(--color-text-primary); text-decoration: none; cursor: pointer; border-radius: var(--radius-control-s); white-space: nowrap; }
+.srn-banner-link:hover { text-decoration: underline; }
+@media (max-width: 599px) { .srn-banner { flex-wrap: wrap; } .srn-banner-link { margin-inline-start: calc(var(--size-24) + var(--gap-12)); } }

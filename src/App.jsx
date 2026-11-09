@@ -105,7 +105,7 @@ const SCREENS = {
   image: { chat: 'keto', messages: [...IMAGE, answerOf('image')] },
   sources: { chat: 'fasting', messages: FASTING, sources: true },
   share: { chat: 'fasting', messages: FASTING, share: true },
-  failed: { chat: 'fasting', messages: [FASTING[0]], toast: 'fail' },
+  failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -123,6 +123,7 @@ export function App({ initial }) {
   const [prompt, setPrompt] = useState(start.prompt ?? '');
   const [attachments, setAttachments] = useState(start.attachments ?? []);
   const [recording, setRecording] = useState(!!start.recording);
+  const [transcribing, setTranscribing] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(!!start.sources);
   const [shareOpen, setShareOpen] = useState(!!start.share);
   const [toast, setToast] = useState(start.toast ?? null);
@@ -150,13 +151,13 @@ export function App({ initial }) {
 
   // Plays the answer of a scenario: thinking, then streaming word by word, then done.
   // Thinking lasts one full run of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays once.
-  // A failed answer leaves the thread with the person's message and shows the Toast with Try again (2.11).
+  // A failed answer turns into a Banner (subtle, danger) with Try again in place of the answer (2.11, Message: Response).
   const play = useCallback((id = 'fasting') => {
     clearTimers();
     const c = SCENARIOS[id];
     const think = THINK_MS();
     if (c.thinking[1]) later(() => patchLast((m) => ({ ...m, activityLabel: c.thinking[1] })), Math.round(think / 2));
-    if (c.fail) { later(() => { setMessages((ms) => ms.slice(0, -1)); setToast('fail'); }, think); return; }
+    if (c.fail) { later(() => patchLast((m) => ({ ...m, status: 'failed' })), think); return; }
     const words = chunk(c.text);
     const end = think + 200 + words.length * WORD_MS;
     later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: c.writing })), think);
@@ -186,21 +187,25 @@ export function App({ initial }) {
     forceLatest.current = true;
     play(id);
   };
-  // Try again after a failed answer sends the same question again.
-  const retry = () => { setToast(null); setMessages((ms) => [...ms, answerOf('fasting', 'thinking')]); forceLatest.current = true; play('fasting'); };
+  // Try again: the answer is written again in the same place (the prototype then succeeds with the fasting answer).
+  const retry = () => { patchLast((m) => ({ ...answerOf('fasting', 'thinking'), version: (m.version ?? 0) + 1 })); play('fasting'); };
 
   const stop = () => { clearTimers(); patchLast((m) => ({ ...m, status: 'stopped', activityLabel: 'Stopped', citation: null })); };
 
   // The new answer replaces the old one in place and enters again (Message: Response, Motion: new answer, Enter/Item).
   const regenerate = () => { const id = last?.scenario ?? 'fasting'; patchLast((m) => ({ ...answerOf(id, 'thinking'), version: (m.version ?? 0) + 1 })); play(id); };
 
-  const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setAttachments([]); };
+  const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setTranscribing(false); setAttachments([]); };
   const newChat = () => { reset(); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
   const openChat = (id) => { reset(); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
-  // Dictate: the recording row; its send transcribes what was said and sends it.
-  const recordSend = () => { setRecording(false); send('Does intermittent fasting lower blood pressure?'); };
+  // Dictate: the recording row. The microphone pressed again stops, transcribes (send pending) and puts the text in the field
+  // to edit and send (Marcin, Nov 9, 2026); the send button transcribes and sends at once (PromptField spec).
+  const SPOKEN = 'Does intermittent fasting lower blood pressure?';
+  const TRANSCRIBE_MS = 900;
+  const recordTranscribe = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); setPrompt((p) => (p.trim() ? `${p.trim()} ${SPOKEN}` : SPOKEN)); }, TRANSCRIBE_MS); };
+  const recordSend = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); send(prompt.trim() ? `${prompt.trim()} ${SPOKEN}` : SPOKEN); }, TRANSCRIBE_MS); };
   const attach = () => setAttachments(SAMPLE_FILES);
   const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();
@@ -246,7 +251,7 @@ export function App({ initial }) {
       size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} model={model} onModelChange={setModel}
       webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={wide && messages.length === 0}
       attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
-      isRecording={recording} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} />
+      isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />
   );
 
   return (
@@ -286,7 +291,7 @@ export function App({ initial }) {
               <div className="srn-column srn-thread-column">
                 {messages.map((m, i) => (m.role === 'user'
                   ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i}>{m.text}</Message>)
-                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onOpenSources={() => setSourcesOpen(true)} />))}
+                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onRetry={retry} onOpenSources={() => setSourcesOpen(true)} />))}
               </div>
             </section>
             <footer className="srn-footer">
@@ -312,7 +317,6 @@ export function App({ initial }) {
           <Dialog aria-label="Share chat" className="srn-dialog-wrap">{({ close }) => <ShareDialog close={close} onCopyLink={copyLink} />}</Dialog>
         </Modal>
       </ModalOverlay>
-      <Toast isOpen={toast === 'fail'} tone="danger" actionLabel="Try again" onAction={retry}>We couldn’t answer that</Toast>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
 
       {/* Below 1024 the Sidebar opens as a Sheet position=start over a modal Scrim (Enter/Sheet, Enter/Scrim). */}

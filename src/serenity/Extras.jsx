@@ -43,17 +43,44 @@ export function FileMessage({ file, index = 0 }) {
 }
 
 // The recording row of PromptField isRecording=on: cancel, a live waveform, the duration and send. Load/Fade in.
-export function RecordingRow({ onCancel, onSend }) {
+export function RecordingRow({ onCancel, onSend, onTranscribe, isPending }) {
   const [seconds, setSeconds] = useState(0);
-  useEffect(() => { const t = setInterval(() => setSeconds((s) => s + 1), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (isPending) return; const t = setInterval(() => setSeconds((s) => s + 1), 1000); return () => clearInterval(t); }, [isPending]);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return (
-    <div className="srn-recording motion-load-fade" role="group" aria-label="Recording">
-      <ButtonIcon icon="close" label="Cancel recording" size="s" className="srn-rounded" onPress={onCancel} />
-      <span className="srn-waveform" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <span key={i} style={{ '--i': i }} />)}</span>
-      <span className="text-caption-strong-medium srn-recording-time" role="timer" aria-label={`Recording, ${seconds} seconds`}>{time}</span>
-      <ButtonIcon icon="arrow-up" label="Send recording" size="s" variant="solid" tone="primary" className="srn-rounded" onPress={onSend} />
+    <div className="srn-recording motion-load-fade" role="group" aria-label="Recording" data-pending={isPending || undefined}>
+      <ButtonIcon icon="close" label="Cancel recording" size="s" className="srn-rounded" onPress={onCancel} isDisabled={isPending} />
+      {/* Waveform: bars Size/4 wide, Gap/2 apart, heights 4–20 as drawn in the component, as many as the row holds (the rest clips). */}
+      <span className="srn-waveform" aria-hidden="true">{WAVE.map((h, i) => <span key={i} style={{ '--i': i, '--h': `${h}px` }} />)}</span>
+      <span className="text-caption-strong-medium srn-recording-time" role="timer" aria-live="polite" aria-label={`Recording, ${seconds} seconds`}>{time}</span>
+      {/* The microphone stays in Trailing: a second press stops and puts the transcript in the field, to edit before sending. */}
+      <ButtonIcon icon="mic" label="Stop and transcribe" size="s" className="srn-rounded srn-recording-mic" onPress={onTranscribe} isDisabled={isPending} />
+      {/* While the recording is transcribed the send button is pending (Feedback/Pending: the arrow gives way to Loop/Spin). */}
+      <ButtonIcon label={isPending ? 'Transcribing' : 'Send recording'} size="s" variant="solid" tone="primary" className="srn-rounded" onPress={onSend} isPending={isPending}
+        icon={<span className="motion-feedback-pending"><Icon name="arrow-up" data-motion-part="label" /><span className="srn-spinner srn-spinner--on-solid motion-loop-spin" data-motion-part="spinner" /></span>} />
     </div>
+  );
+}
+const WAVE_PATTERN = [4,8,16,10,20,6,12,20,10,16,6,12,16,8,12,20,8,4,16,10,6,16,20,10,12,6,20,12,8,16,12,4,10,16,8,20,6,12,16,10,16,6,12,20,8,12,20,4];
+const WAVE = [...WAVE_PATTERN, ...WAVE_PATTERN, ...WAVE_PATTERN];
+
+// Serenity Banner, variant=subtle, orientation=horizontal, placement=inline: icon, title and description, one Link with a
+// trailing arrow (size s). In Message: Response a failed answer is this Banner in place of the answer, tone=danger (2.11).
+export function Banner({ tone = 'danger', icon = 'alert-circle', label, description, actionLabel, onAction }) {
+  const id = React.useId();
+  return (
+    <section className={cx('srn-banner', `srn-banner--subtle-${tone}`, 'motion-enter-fade')} aria-labelledby={id} role={tone === 'danger' ? 'alert' : undefined}>
+      <Icon name={icon} className="srn-icon srn-banner-icon" />
+      <div className="srn-banner-text">
+        <h3 id={id} className="text-label-medium srn-banner-label">{label}</h3>
+        {description && <p className="text-body-small srn-banner-description">{description}</p>}
+      </div>
+      {actionLabel && (
+        <Link href="#" onPress={onAction} className={({ isFocusVisible }) => cx('srn-banner-link', 'text-label-small', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+          {actionLabel}<Icon name="arrow-right" className="srn-icon srn-icon--xs" />
+        </Link>
+      )}
+    </section>
   );
 }
 
