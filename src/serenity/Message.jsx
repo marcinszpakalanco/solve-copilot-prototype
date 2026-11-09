@@ -34,21 +34,28 @@ function ChangingLabel({ text, className }) {
   );
 }
 
-// The loading dots while the model works (Marcin's loader, loader-kropki-v1, in place of the library's
-// dots-triangle-think). The SVG animates itself; it is used as a mask so it takes the text colour in Light and Dark.
-// At rest, and under reduced motion, the static dots-triangle of the library stays.
-function DotsThink({ isThinking }) {
-  if (!isThinking) return <Icon name="dots-triangle" className="srn-icon srn-icon--s" />;
+// The loading dots while the model works (Marcin's loader, loader-kropki-v1). When the model finishes the dots leave
+// with Exit/Pop (opacity, scale to Scale/Pop) while their space closes like Expand/Width, so the summary slides left
+// and lines up with the answer below. An answer that is already done shows no dots and no animation.
+// Under reduced motion the static dots-triangle stands in for the loader and leaves with a fade only.
+function ActivityLead({ isWorking }) {
+  const [mounted, setMounted] = useState(isWorking);
+  useEffect(() => { if (isWorking) setMounted(true); }, [isWorking]);
   return (
-    <>
-      <span className="srn-loader-dots" style={{ '--srn-loader': `url("${loaderDots}")` }} aria-hidden="true" />
-      <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
-    </>
+    <span className="srn-activity-lead" data-leaving={!isWorking || undefined} aria-hidden="true"
+      onTransitionEnd={(e) => { if (!isWorking && e.target === e.currentTarget) setMounted(false); }}>
+      {mounted && (
+        <>
+          <span className="srn-loader-dots" style={{ '--srn-loader': `url("${loaderDots}")` }} />
+          <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
+        </>
+      )}
+    </span>
   );
 }
 
 // Serenity Disclosure: Activity: the model's reasoning and tool use above the answer, collapsed by default.
-// While pending the thinking dots loop and the label shimmers (Loop/Shimmer); the chevron turns 90° (Feedback/Rotate).
+// While pending the loading dots play and the label shimmers (Loop/Shimmer); the chevron turns 90° (Feedback/Rotate).
 export function DisclosureActivity({ label, steps, isPending, isThinking = isPending }) {
   return (
     <Disclosure className="srn-activity">
@@ -56,7 +63,7 @@ export function DisclosureActivity({ label, steps, isPending, isThinking = isPen
         <>
           <Heading level={3} className="srn-activity-heading">
             <AriaButton slot="trigger" className={({ isFocusVisible }) => cx('srn-activity-trigger', 'text-body-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
-              <DotsThink isThinking={isThinking} />
+              <ActivityLead isWorking={isThinking} />
               <ChangingLabel text={label} className={isPending ? 'motion-loop-shimmer' : undefined} />
               <Icon name="chevron-down-small" className="srn-icon srn-icon--s srn-activity-chevron" data-expanded={isExpanded || undefined} />
             </AriaButton>

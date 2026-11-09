@@ -4,7 +4,7 @@
 
 - Good and Bad response play Feedback/Icon: the stroke thumb gives way to the filled one with a pop.
 - Send turns into Stop inside one button (arrow-up-stop) instead of swapping buttons.
-- Disclosure: Activity: Marcin's loading dots (loader-kropki-v1) play while the model works, then the static dots-triangle rests; the chevron turns 90° (Feedback/Rotate); a collapsed panel no longer leaves a sliver of its border.
+- Disclosure: Activity: Marcin's loading dots (loader-kropki-v1) play while the model works; when it finishes they leave (Exit/Pop) and the summary slides left to line up with the answer (Expand/Width timing); the chevron turns 90° (Feedback/Rotate); a collapsed panel no longer leaves a sliver of its border.
 - Under older answers the toolbar appears on hover and focus (Enter/Fade); always under the latest answer and on touch.
 - The header gains its divider when the conversation scrolls under it (Scroll/Lift).
 - First load: greeting, field and starters arrive in turn (Load/Fade).

@@ -145,11 +145,26 @@
 .srn-activity-chevron[data-expanded] { transform: none; }
 
 /* The loading dots (loader-kropki-v1): the SVG animates itself and paints through a mask in the text colour.
-   Reduced motion: the loader gives way to the static dots-triangle (the icon is added beside it in markup). */
+   The lead slot holds them while the model works. Its width includes the gap to the label and a negative end margin
+   cancels the trigger's flex gap, so when the slot closes to 0 the label starts at the left edge of the answer.
+   Leaving: Exit/Pop on the dots (opacity, Scale/Pop; Duration/Exit/S, Easing/Exit) while the slot closes like
+   Expand/Width (Duration/Exit/M, Easing/Exit), so the label slides left. */
+.srn-activity-lead { display: inline-flex; align-items: center; flex: none; overflow: clip;
+  inline-size: calc(var(--size-16) + var(--gap-6)); margin-inline-end: calc(var(--gap-6) * -1);
+  transition: inline-size var(--motion-duration-exit-m) var(--motion-easing-exit); }
+.srn-activity-lead > * { transition: opacity var(--motion-duration-exit-s) var(--motion-easing-exit), transform var(--motion-duration-exit-s) var(--motion-easing-exit); transform-origin: center; }
+.srn-activity-lead[data-leaving] { inline-size: 0; }
+.srn-activity-lead[data-leaving] > * { opacity: 0; transform: scale(var(--motion-scale-pop)); }
 .srn-loader-dots { inline-size: var(--size-16); block-size: var(--size-16); flex: none; background: currentColor;
   -webkit-mask: var(--srn-loader) center / contain no-repeat; mask: var(--srn-loader) center / contain no-repeat; }
 .srn-loader-rest { display: none; }
-@media (prefers-reduced-motion: reduce) { .srn-loader-dots { display: none; } .srn-loader-rest { display: inline-block; } }
+@media (prefers-reduced-motion: reduce) {
+  .srn-loader-dots { display: none; }
+  .srn-loader-rest { display: inline-block; }
+  /* Exit family under reduced motion: opacity only; the space closes at once */
+  .srn-activity-lead { transition: none; }
+  .srn-activity-lead[data-leaving] > * { transform: none; }
+}
 
 /* Disclosure: Activity collapsed: React Aria hides the panel with hidden="until-found", which keeps its box,
    so the border and spacing go with it. */
