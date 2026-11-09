@@ -65,7 +65,7 @@ export function App({ initial }) {
   const [messages, setMessages] = useState(start.messages);
   const [prompt, setPrompt] = useState('');
   const [model, setModel] = useState('solve-1.5');
-  const [webSearch, setWebSearch] = useState(true);
+  const [webSearch, setWebSearch] = useState(false); // off by default (Marcin, Nov 9, 2026)
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);

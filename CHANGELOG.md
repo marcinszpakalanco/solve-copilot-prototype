@@ -2,6 +2,7 @@
 
 ## Unreleased · micro-interactions
 
+- Web search in the PromptField is off by default.
 - Good and Bad response play Feedback/Icon: the stroke thumb gives way to the filled one with a pop.
 - Send turns into Stop inside one button (arrow-up-stop) instead of swapping buttons.
 - Thinking lasts one full run of the loading dots (25.6 s), and the summary reports the real time.
