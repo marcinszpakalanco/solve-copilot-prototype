@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     r.recordingRow = await p.locator('.srn-recording').count(); r.timer = await p.locator('.srn-recording-time').innerText();
     await p.screenshot({ path: `artifact/out/st-${name}-voice.png` });
     const wave = await p.locator('.srn-waveform').evaluate(w => { const b = [...w.children]; const s = getComputedStyle(b[0]); const box = w.getBoundingClientRect(); return { barW: s.width, gap: getComputedStyle(w).columnGap, visible: b.filter(x => x.getBoundingClientRect().right <= box.right + 0.5).length, heights: [...new Set(b.slice(0, 48).map(x => x.style.getPropertyValue('--h')))].sort().join(','), color: s.backgroundColor }; });
-    r.wave = wave; if (wave.barW !== '1.5px' || wave.gap !== '2px') bad = 1;
+    r.wave = wave; if (wave.barW !== '1px' || wave.gap !== '2px') bad = 1;
     // the microphone pressed again: transcribing (send pending), then the text sits in the field, nothing is sent
     await p.getByRole('button', { name: 'Stop and transcribe' }).click(); await p.waitForTimeout(200);
     r.transcribingPending = await p.locator('.srn-recording[data-pending]').count();
