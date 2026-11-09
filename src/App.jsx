@@ -64,6 +64,7 @@ export function App({ initial }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const timers = useRef([]);
   const threadRef = useRef(null);
 
@@ -91,8 +92,10 @@ export function App({ initial }) {
     setMessages((ms) => [...ms, { role: 'user', text }, pending]);
     if (!chatId) {
       const id = `chat-${Date.now()}`;
-      setChats((cs) => [{ id, title: text.length > 32 ? `${text.slice(0, 32).trim()}…` : text }, ...cs]);
+      setChats((cs) => [{ id, isNew: true, title: text.length > 32 ? `${text.slice(0, 32).trim()}…` : text }, ...cs]);
       setChatId(id);
+      // the row only enters once: drop the flag after Enter/Item so reopening the menu does not replay it
+      setTimeout(() => setChats((cs) => cs.map((c) => (c.id === id ? { ...c, isNew: false } : c))), 600);
     }
     setPrompt('');
     play();
@@ -100,7 +103,8 @@ export function App({ initial }) {
 
   const stop = () => { clearTimers(); patchLast((m) => ({ ...m, status: 'stopped', activityLabel: 'Stopped', citation: null })); };
 
-  const regenerate = () => { patchLast((m) => ({ ...m, status: 'thinking', activityLabel: 'Searching 3 medical databases', chunks: [], citation: ANSWER.citation })); play(); };
+  // The new answer replaces the old one in place and enters again (Message: Response, Motion: new answer, Enter/Item).
+  const regenerate = () => { patchLast((m) => ({ ...m, version: (m.version ?? 0) + 1, status: 'thinking', activityLabel: 'Searching 3 medical databases', chunks: [], citation: ANSWER.citation })); play(); };
 
   const newChat = () => { clearTimers(); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   const openChat = (id) => { clearTimers(); setChatId(id); setMessages(id === 'fasting' ? FASTING : [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
@@ -109,6 +113,8 @@ export function App({ initial }) {
   useEffect(() => { const on = (e) => { if (e.key === 'Escape' && isPending) stop(); }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, [isPending]);
   // Keep the newest message in view.
   useEffect(() => { const t = threadRef.current; if (t) t.scrollTop = t.scrollHeight; }, [messages]);
+  // Scroll/Lift: the header gains its divider while the conversation scrolls under it.
+  useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
     <Sidebar projects={PROJECTS} chats={chats} currentChat={chatId} onNewChat={newChat} onOpenChat={openChat}
@@ -126,7 +132,7 @@ export function App({ initial }) {
     <div className={cx('srn-shell', showSidebar && 'has-sidebar')}>
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined} aria-hidden={!sidebarOpen || undefined} inert={!sidebarOpen ? '' : undefined}>{sidebar(false)}</div>}
       <main className="srn-pane" aria-label="Chat">
-        <header className="srn-header">
+        <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
           {(!wide || !sidebarOpen) && (
             <div className="srn-header-start motion-enter-fade">
               <ButtonIcon icon={wide ? 'sidebar' : 'menu'} label={wide ? 'Open sidebar' : 'Open menu'} onPress={() => (wide ? setSidebarOpen(true) : setNavOpen(true))} />
@@ -141,21 +147,24 @@ export function App({ initial }) {
 
         {messages.length === 0 ? (
           <section key={`start-${viewKey}`} className="srn-start motion-navigate-fade" aria-labelledby="start-title">
-            <div className="srn-column srn-start-column">
-              <Heading level={1} id="start-title" className="text-subtitle-large srn-start-title">How can I help you?</Heading>
-              {field}
-              <div role="group" aria-label="Suggested prompts" className="srn-starters">
+            {/* First render only: the greeting, the field and the starters arrive in turn (Load/Fade); a new chat later
+                changes the view with Navigate/Fade. */}
+            <div className={cx('srn-column', 'srn-start-column', viewKey > 0 && 'motion-seen')}>
+              <Heading level={1} id="start-title" className="text-subtitle-large srn-start-title motion-load-fade" style={{ '--i': 0 }}>How can I help you?</Heading>
+              <div className="srn-start-field motion-load-fade" style={{ '--i': 1 }}>{field}</div>
+              <div role="group" aria-label="Suggested prompts" className="srn-starters motion-load-fade" style={{ '--i': 2 }}>
                 {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => send(s)}>{s}</Button>)}
               </div>
             </div>
           </section>
         ) : (
           <>
-            <section key={`thread-${viewKey}`} ref={threadRef} className="srn-thread motion-navigate-fade" aria-label="Conversation" aria-live="polite">
+            <section key={`thread-${viewKey}`} ref={threadRef} className="srn-thread motion-navigate-fade" aria-label="Conversation" aria-live="polite"
+              onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
               <div className="srn-column srn-thread-column">
                 {messages.map((m, i) => (m.role === 'user'
                   ? <Message key={i}>{m.text}</Message>
-                  : <MessageResponse key={i} {...m} onRegenerate={regenerate} />))}
+                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} />))}
               </div>
             </section>
             <footer className="srn-footer">

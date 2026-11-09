@@ -54,7 +54,8 @@
 .srn-nav-list { display: flex; flex-direction: column; gap: var(--gap-2); }
 .srn-nav-item { display: flex; align-items: center; gap: var(--gap-8); min-height: var(--component-height-field-xs); padding-inline: var(--gap-8); border-radius: var(--radius-container-m); color: var(--color-text-primary); text-decoration: none; outline: none; }
 .srn-nav-item[data-hovered] { background: var(--color-fill-tertiary-hover); }
-.srn-nav-item.is-current { background: var(--color-fill-tertiary-pressed); }
+/* isCurrent: a neutral fill and a strong label, as the library draws it (Fill/Tertiary/Hover, Body/Strong/Medium, Text/Primary). */
+.srn-nav-item.is-current { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 .srn-nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srn-sidebar-bottom { display: flex; align-items: center; gap: var(--gap-8); padding-inline: var(--gap-4); }
 .srn-avatar { display: inline-grid; place-items: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-fill-azure-subtle); color: var(--color-text-azure-onsubtle); flex: none; }
@@ -130,3 +131,37 @@
   .srn-pane { margin: var(--gap-0); border-radius: var(--radius-container-none); }
   .srn-message { max-width: 90%; }
 }
+
+/* ---------- Micro-interactions (Serenity chapter 07 patterns, tokens only) ---------- */
+/* Load/Fade wraps the field on the first render. */
+.srn-start-field { width: 100%; }
+
+/* Scroll/Lift: the header gains a bottom divider while the conversation scrolls under it (motion-scroll-lift transitions it). */
+.srn-header { border-block-end: var(--stroke-default) solid transparent; }
+.srn-header[data-scrolled] { border-block-end-color: var(--color-stroke-subtle); }
+
+/* Disclosure: Activity: Feedback/Rotate turns the chevron 90°, right to down (Duration/Toggle, Easing/Default). */
+.srn-activity-chevron { transform: rotate(-90deg); transition: transform var(--motion-duration-toggle) var(--motion-easing-default); }
+.srn-activity-chevron[data-expanded] { transform: none; }
+
+/* dots-triangle-think: the three dots gather into one and spread again a third of a turn on,
+   Duration/Enter/L a step on Easing/Loop (Assets, Animated icons; Disclosure: Activity, Motion). */
+.srn-dots-think { overflow: visible; }
+.srn-dots-think [data-dot] { transform-box: view-box; transform-origin: 12px 12px; }
+.srn-dots-think.is-thinking { animation: srn-dots-turn calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; transform-origin: center; }
+.srn-dots-think.is-thinking [data-dot="0"] { animation: srn-dot-gather-0 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
+.srn-dots-think.is-thinking [data-dot="1"] { animation: srn-dot-gather-1 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
+.srn-dots-think.is-thinking [data-dot="2"] { animation: srn-dot-gather-2 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
+@keyframes srn-dots-turn { from { transform: rotate(0deg); } to { transform: rotate(120deg); } }
+@keyframes srn-dot-gather-0 { 50% { transform: translate(0, 6px); } }
+@keyframes srn-dot-gather-1 { 50% { transform: translate(-5.196px, -3px); } }
+@keyframes srn-dot-gather-2 { 50% { transform: translate(5.196px, -3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .srn-dots-think.is-thinking, .srn-dots-think.is-thinking [data-dot] { animation: none; }
+}
+
+/* Toolbar: Message: under older answers it appears on hover and focus within (Enter/Fade, Duration/Enter/S,
+   Easing/Enter); always under the latest answer and always on touch, where no gesture may hide an action. */
+.srn-response:not(.is-latest) .srn-toolbar-message { opacity: 0; transition: opacity var(--motion-duration-exit-s) var(--motion-easing-exit); }
+.srn-response:not(.is-latest):is(:hover, :focus-within) .srn-toolbar-message { opacity: 1; transition: opacity var(--motion-duration-enter-s) var(--motion-easing-enter); }
+@media (hover: none) { .srn-response:not(.is-latest) .srn-toolbar-message { opacity: 1; } }

@@ -9,7 +9,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "qa": "node qa/qa.mjs",
     "build:artifact": "node artifact/build.mjs",
-    "test:flow": "node artifact/qa.cjs"
+    "test:flow": "node artifact/qa.cjs",
+    "test:motion": "node artifact/qa-motion.cjs"
   },
   "dependencies": {
     "react": "18.3.1",

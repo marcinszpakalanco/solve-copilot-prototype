@@ -32,7 +32,8 @@ export function ButtonIcon({ icon, label, variant = 'ghost', tone = 'secondary',
 }
 
 // Serenity ToggleButton: Icon (aria-pressed). The selected state swaps to the filled look (Feedback/Select).
-export function ToggleButtonIcon({ icon, label, size = 'xs', className, ...props }) {
+// With iconOn the icon plays Feedback/Icon: the stroke icon gives way to the filled one with a pop (Scale/Celebrate).
+export function ToggleButtonIcon({ icon, iconOn, label, size = 'xs', className, ...props }) {
   return (
     <SrnTooltip label={label}>
       <ToggleButton
@@ -40,7 +41,12 @@ export function ToggleButtonIcon({ icon, label, size = 'xs', className, ...props
         {...props}
         className={({ isFocusVisible }) => cx('srn-button-icon', 'srn-toggle-icon', 'srn-button--ghost', 'srn-tone--secondary', `srn-size--${size}`, 'motion-feedback-press', 'motion-feedback-select', isFocusVisible && 'effect-focus-neutral', className)}
       >
-        <Icon name={icon} />
+        {iconOn ? (
+          <span className="motion-feedback-icon" data-motion-play={props.isSelected || undefined}>
+            <Icon name={icon} data-motion-part="off" />
+            <Icon name={iconOn} data-motion-part="on" />
+          </span>
+        ) : <Icon name={icon} />}
       </ToggleButton>
     </SrnTooltip>
   );
