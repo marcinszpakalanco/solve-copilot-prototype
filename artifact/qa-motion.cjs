@@ -10,6 +10,7 @@ const fs = require('fs');
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     await p.route('**fonts.g*/**', r => r.abort());
     await p.setContent(html); await p.waitForTimeout(150);
+    await p.evaluate(() => { window.__SOLVE_THINK_MS = 2600; }); // the real prototype thinks for two loader runs (51.2 s)
     const r = res[name] = {};
     r.loadFade = await p.locator('.motion-load-fade').count();
     await p.screenshot({ path: `artifact/out/m-${name}-0-load.png` });

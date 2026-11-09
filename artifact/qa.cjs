@@ -10,6 +10,7 @@ const { chromium, devices } = require('playwright');
     await p.route('**fonts.g*/**', r => r.abort());
     await p.setContent('<!doctype html><meta name=viewport content="width=device-width, initial-scale=1">' + require('fs').readFileSync('artifact/out/solve-copilot.html','utf8'));
     await p.waitForTimeout(500);
+    await p.evaluate(() => { window.__SOLVE_THINK_MS = 2600; });
     await p.screenshot({ path: `artifact/out/${scheme}-1-start.png` });
     await p.locator('textarea').fill('Does fasting lower blood pressure?');
     await p.getByRole('button', { name: 'Send' }).tap();

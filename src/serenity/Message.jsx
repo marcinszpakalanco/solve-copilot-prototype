@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Link } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
-import loaderDots from '../assets/loader-dots.svg';
+import loaderDots from '../assets/loader-dots.svg?raw';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -34,7 +34,7 @@ function ChangingLabel({ text, className }) {
   );
 }
 
-// The loading dots while the model works (Marcin's loader, loader-kropki-v1). When the model finishes the dots leave
+// The loading dots while the model works (Marcin's loader, loader-kropki-v1, its CSS scoped to .srn-loader-dots). When the model finishes the dots leave
 // with Exit/Pop (opacity, scale to Scale/Pop) while their space closes like Expand/Width, so the summary slides left
 // and lines up with the answer below. An answer that is already done shows no dots and no animation.
 // Under reduced motion the static dots-triangle stands in for the loader and leaves with a fade only.
@@ -46,7 +46,8 @@ function ActivityLead({ isWorking }) {
       onTransitionEnd={(e) => { if (!isWorking && e.target === e.currentTarget) setMounted(false); }}>
       {mounted && (
         <>
-          <span className="srn-loader-dots" style={{ '--srn-loader': `url("${loaderDots}")` }} />
+          {/* inline, so the loader starts from its first frame every time the model starts thinking */}
+          <span className="srn-loader-dots" dangerouslySetInnerHTML={{ __html: loaderDots }} />
           <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
         </>
       )}

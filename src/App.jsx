@@ -9,6 +9,11 @@ import { LogoSolve } from './serenity/Icon.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
+// One full run of the loading dots (loader-kropki-v1: 25.6 s); the model thinks for two runs.
+// Tests set window.__SOLVE_THINK_MS to keep their runs short.
+const LOADER_RUN_MS = 25600;
+const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS * 2;
+
 const PROJECTS = ['Cardiology research', 'Nutrition claims', 'Clinic onboarding'];
 const INITIAL_CHATS = [
   { id: 'fasting', title: 'Fasting and blood pressure' },
@@ -78,13 +83,16 @@ export function App({ initial }) {
   const patchLast = (fn) => setMessages((ms) => { const c = ms.slice(); c[c.length - 1] = fn(c[c.length - 1]); return c; });
 
   // Plays the answer: thinking, then streaming word by word, then done.
+  // Thinking lasts two full runs of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays twice.
   const play = useCallback(() => {
     clearTimers();
     const words = chunk(ANSWER.text);
-    later(() => patchLast((m) => ({ ...m, activityLabel: 'Reading 6 trials' })), 1400);
-    later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: 'Writing the answer' })), 2600);
-    words.forEach((w, i) => later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, chunks: [...m.chunks, w] } : m)), 2700 + i * 55));
-    later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, status: 'done', activityLabel: 'Checked 6 sources in 14 s' } : m)), 2800 + words.length * 55);
+    const think = THINK_MS();
+    const end = think + 200 + words.length * 55;
+    later(() => patchLast((m) => ({ ...m, activityLabel: 'Reading 6 trials' })), Math.round(think / 2));
+    later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: 'Writing the answer' })), think);
+    words.forEach((w, i) => later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, chunks: [...m.chunks, w] } : m)), think + 100 + i * 55));
+    later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, status: 'done', activityLabel: `Checked 6 sources in ${Math.round(end / 1000)} s` } : m)), end);
   }, []);
 
   const send = (text) => {

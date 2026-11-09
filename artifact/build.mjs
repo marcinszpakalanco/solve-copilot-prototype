@@ -11,7 +11,9 @@ const r = await build({
   plugins: [{ name: 'rac', setup(b) {
     b.onResolve({ filter: /^react-aria-components$/ }, () => ({ path: shim }));
     // an imported SVG becomes a base64 data URL here (Vite serves it as a file), safe inside CSS url("")
-    b.onLoad({ filter: /\.svg$/ }, (a) => ({ contents: `export default ${JSON.stringify('data:image/svg+xml;base64,' + fs.readFileSync(a.path).toString('base64'))};`, loader: 'js' }));
+    // Vite's ?raw import: the file's text
+    b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: new URL(a.path.replace(/\?raw$/, ''), 'file://' + a.resolveDir + '/').pathname, namespace: 'raw' }));
+    b.onLoad({ filter: /.*/, namespace: 'raw' }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8'), loader: 'text' }));
   } }],
 });
 const js = r.outputFiles.find(f => f.path.endsWith('.js')).text;
