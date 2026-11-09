@@ -4,7 +4,8 @@
 
 - Voice input: Dictate opens the recording row (cancel, waveform, timer, microphone, send). The waveform follows the PromptField component: bars 2 px wide (Size/2, Marcin's call; the component draws Size/4), Gap/2 apart, heights 4–20 in Icon/Primary, as many whole bars as the row holds. Pressing the microphone again transcribes (send pending) and puts the text in the field; send in the recording row does the same. The text goes to the chat only with the next Send. Esc cancels.
 - Files: Add files and the Analyze a document starter attach two sample files as tiles; sending shows the file messages and an answer that reads the PDF.
-- Code: a prompt about a script gets an answer with a CodeBlock (language, line numbers, Copy with the copy-check icon).
+- Code: a prompt about a script gets an answer with a CodeBlock (language, line numbers, Copy with the copy-check icon): a 13-line Python script in Code/Small with the component's syntax colours (keywords and names Text/Brand/Default, strings Text/Success, comments Text/Tertiary).
+- Source preview: Gap/12 padding, the texts Gap/4 apart and the link Gap/8 below them (Figma comment 17).
 - Image loading: a prompt about a chart shows Skeleton: Image with "Loading Figure 2…", then the chart.
 - Sources: hovering a citation previews the source (Popover: Source); pressing it opens the Sources panel, beside the thread from 1440 and as a Sheet from the end below.
 - Sharing: Share chat opens the Share dialog (add people, roles, general access, Copy link, Done) in a centred Modal, full width minus 16 at 390.

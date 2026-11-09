@@ -84,6 +84,25 @@ export function Banner({ tone = 'danger', icon = 'alert-circle', label, descript
   );
 }
 
+// Syntax colours as the CodeBlock component draws them: keywords and names Text/Brand/Default, strings Text/Success, the
+// rest Text/Primary; comments Text/Tertiary (our choice: the component shows none). Colour never carries meaning alone.
+const PY_KEYWORDS = /^(import|from|as|def|return|if|elif|else|for|in|while|with|class|lambda|and|or|not|True|False|None|print|round)$/;
+function highlight(code) {
+  const re = /(#[^\n]*)|("""[\s\S]*?"""|f?'[^'\n]*'|f?"[^"\n]*")|([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()|([A-Za-z_][A-Za-z0-9_]*)/g;
+  const out = []; let last = 0, m, k = 0;
+  while ((m = re.exec(code))) {
+    if (m.index > last) out.push(code.slice(last, m.index));
+    if (m[1]) out.push(<span key={k++} className="srn-code-comment">{m[1]}</span>);
+    else if (m[2]) out.push(<span key={k++} className="srn-code-string">{m[2]}</span>);
+    else if (m[3]) out.push(<span key={k++} className="srn-code-keyword">{m[3]}</span>);
+    else if (PY_KEYWORDS.test(m[4])) out.push(<span key={k++} className="srn-code-keyword">{m[4]}</span>);
+    else out.push(m[4]);
+    last = re.lastIndex;
+  }
+  out.push(code.slice(last));
+  return out;
+}
+
 // Serenity CodeBlock: Surface/Sunken with Stroke/Subtle, a header with the language and Copy (Feedback/Icon copy-check),
 // line numbers in Text/Tertiary and the code in Code/Medium; long lines scroll inside the block.
 export function CodeBlock({ language, code }) {
@@ -103,8 +122,8 @@ export function CodeBlock({ language, code }) {
           icon={<span className={cx('motion-feedback-icon', copied && 'is-on')} data-motion-play={copied || undefined}><Icon name="copy" data-motion-part="off" /><Icon name="check" data-motion-part="on" /></span>} />
       </figcaption>
       <div className="srn-codeblock-body">
-        <pre className="text-code-medium srn-codeblock-lines" aria-hidden="true">{lines.map((_, i) => i + 1).join('\n')}</pre>
-        <pre className="text-code-medium srn-codeblock-code"><code>{code}</code></pre>
+        <pre className="text-code-small srn-codeblock-lines" aria-hidden="true">{lines.map((_, i) => i + 1).join('\n')}</pre>
+        <pre className="text-code-small srn-codeblock-code"><code>{highlight(code)}</code></pre>
       </div>
       <span className="srn-visually-hidden" role="status" aria-live="polite">{copied ? 'Copied' : ''}</span>
     </figure>

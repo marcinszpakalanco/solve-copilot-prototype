@@ -236,7 +236,11 @@
 .srn-codeblock-body { display: flex; gap: var(--gap-16); padding: var(--gap-12) var(--gap-16) var(--gap-16); overflow-x: auto; }
 .srn-codeblock-body pre { margin: var(--gap-0); white-space: pre; }
 .srn-codeblock-lines { color: var(--color-text-tertiary); text-align: end; user-select: none; }
-.srn-codeblock-code { color: var(--color-text-brand-default); }
+.srn-codeblock-code { color: var(--color-text-primary); }
+.srn-codeblock-code code { font: inherit; }
+.srn-code-keyword { color: var(--color-text-brand-default); }
+.srn-code-string { color: var(--color-text-success); }
+.srn-code-comment { color: var(--color-text-tertiary); }
 .srn-response-text--outro { margin: var(--gap-0); }
 
 /* Figure in an answer: Skeleton: Image while it loads, then the chart */
@@ -271,7 +275,8 @@
 /* Popover: Source, the preview of a citation */
 .srn-citation-wrap { position: relative; display: inline-flex; }
 .srn-source-card { position: fixed; z-index: 20; width: calc(var(--size-160) + var(--size-128)); max-width: calc(100vw - var(--gap-16) * 2); background: var(--color-surface-floating); border-radius: var(--radius-container-l); }
-.srn-source-preview { display: flex; flex-direction: column; gap: var(--gap-4); padding: var(--gap-16); }
+.srn-source-preview { display: flex; flex-direction: column; gap: var(--gap-4); padding: var(--gap-12); }
+.srn-source-preview > .srn-link { margin-block-start: var(--gap-4); } /* the link Gap/8 below the texts (comment 17) */
 .srn-link { display: inline-flex; align-items: center; gap: var(--gap-4); color: var(--color-text-brand-default); text-decoration: none; margin-block-start: var(--gap-8); outline: none; }
 .srn-link[data-hovered] { text-decoration: underline; }
 
