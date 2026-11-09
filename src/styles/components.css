@@ -194,3 +194,6 @@
 .srn-button-icon--glass { background: var(--color-surface-frosted); border: var(--stroke-default) solid var(--color-stroke-subtle); color: var(--color-icon-primary); }
 .srn-button-icon--glass[data-hovered] { background: var(--color-surface-frostedfallback); }
 @supports not (backdrop-filter: blur(1px)) { .srn-button-icon--glass { background: var(--color-surface-frostedfallback); } }
+
+/* The disclaimer under the prompt is quieter: Text/Tertiary (6.1:1 Light, 6.3:1 Dark), Marcin's comment 10, Nov 9, 2026. */
+.srn-disclaimer { color: var(--color-text-tertiary); }
