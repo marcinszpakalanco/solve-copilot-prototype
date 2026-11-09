@@ -200,12 +200,12 @@ export function App({ initial }) {
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
   const openChat = (id) => { reset(); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
-  // Dictate: the recording row. The microphone pressed again stops, transcribes (send pending) and puts the text in the field
-  // to edit and send (Marcin, Nov 9, 2026); the send button transcribes and sends at once (PromptField spec).
+  // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
+  // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
   const SPOKEN = 'Does intermittent fasting lower blood pressure?';
   const TRANSCRIBE_MS = 900;
   const recordTranscribe = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); setPrompt((p) => (p.trim() ? `${p.trim()} ${SPOKEN}` : SPOKEN)); }, TRANSCRIBE_MS); };
-  const recordSend = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); send(prompt.trim() ? `${prompt.trim()} ${SPOKEN}` : SPOKEN); }, TRANSCRIBE_MS); };
+  const recordSend = recordTranscribe;
   const attach = () => setAttachments(SAMPLE_FILES);
   const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();

@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     r.recordingRow = await p.locator('.srn-recording').count(); r.timer = await p.locator('.srn-recording-time').innerText();
     await p.screenshot({ path: `artifact/out/st-${name}-voice.png` });
     const wave = await p.locator('.srn-waveform').evaluate(w => { const b = [...w.children]; const s = getComputedStyle(b[0]); const box = w.getBoundingClientRect(); return { barW: s.width, gap: getComputedStyle(w).columnGap, visible: b.filter(x => x.getBoundingClientRect().right <= box.right + 0.5).length, heights: [...new Set(b.slice(0, 48).map(x => x.style.getPropertyValue('--h')))].sort().join(','), color: s.backgroundColor }; });
-    r.wave = wave; if (wave.barW !== '4px' || wave.gap !== '2px') bad = 1;
+    r.wave = wave; if (wave.barW !== '2px' || wave.gap !== '2px') bad = 1;
     // the microphone pressed again: transcribing (send pending), then the text sits in the field, nothing is sent
     await p.getByRole('button', { name: 'Stop and transcribe' }).click(); await p.waitForTimeout(200);
     r.transcribingPending = await p.locator('.srn-recording[data-pending]').count();
@@ -24,10 +24,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await p.screenshot({ path: `artifact/out/st-${name}-transcribed.png` });
     await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     r.voiceSent = await p.locator('.srn-message').first().innerText();
-    // send in the recording row still transcribes and sends at once
+    // send in the recording row also only transcribes into the field
     await fresh(); await p.getByRole('button', { name: 'Dictate' }).click(); await p.waitForTimeout(300);
-    await p.getByRole('button', { name: 'Send recording' }).click(); await p.waitForTimeout(1200);
-    r.voiceSentDirect = await p.locator('.srn-message').count();
+    await p.getByRole('button', { name: 'Transcribe', exact: true }).click(); await p.waitForTimeout(1200);
+    r.sendRowTranscribes = { messages: await p.locator('.srn-message').count(), value: await p.locator('textarea').inputValue() };
+    if (r.sendRowTranscribes.messages || !r.sendRowTranscribes.value) bad = 1;
     // files: Analyze a document starter attaches, send
     await fresh(); await p.getByRole('button', { name: 'Analyze a document' }).click(); await p.waitForTimeout(300);
     r.tiles = await p.locator('.srn-file-tile').count(); r.promptAfterAttach = await p.locator('textarea').inputValue();

@@ -50,13 +50,13 @@ export function RecordingRow({ onCancel, onSend, onTranscribe, isPending }) {
   return (
     <div className="srn-recording motion-load-fade" role="group" aria-label="Recording" data-pending={isPending || undefined}>
       <ButtonIcon icon="close" label="Cancel recording" size="s" className="srn-rounded" onPress={onCancel} isDisabled={isPending} />
-      {/* Waveform: bars Size/4 wide, Gap/2 apart, heights 4–20 as drawn in the component, as many as the row holds (the rest clips). */}
+      {/* Waveform: bars Size/2 wide (Marcin, Nov 9, 2026; the component draws Size/4), Gap/2 apart, heights 4–20 as drawn in the component, as many as the row holds (the rest clips). */}
       <span className="srn-waveform" aria-hidden="true">{WAVE.map((h, i) => <span key={i} style={{ '--i': i, '--h': `${h}px` }} />)}</span>
       <span className="text-caption-strong-medium srn-recording-time" role="timer" aria-live="polite" aria-label={`Recording, ${seconds} seconds`}>{time}</span>
       {/* The microphone stays in Trailing: a second press stops and puts the transcript in the field, to edit before sending. */}
       <ButtonIcon icon="mic" label="Stop and transcribe" size="s" className="srn-rounded srn-recording-mic" onPress={onTranscribe} isDisabled={isPending} />
       {/* While the recording is transcribed the send button is pending (Feedback/Pending: the arrow gives way to Loop/Spin). */}
-      <ButtonIcon label={isPending ? 'Transcribing' : 'Send recording'} size="s" variant="solid" tone="primary" className="srn-rounded" onPress={onSend} isPending={isPending}
+      <ButtonIcon label={isPending ? 'Transcribing' : 'Transcribe'} size="s" variant="solid" tone="primary" className="srn-rounded" onPress={onSend} isPending={isPending}
         icon={<span className="motion-feedback-pending"><Icon name="arrow-up" data-motion-part="label" /><span className="srn-spinner srn-spinner--on-solid motion-loop-spin" data-motion-part="spinner" /></span>} />
     </div>
   );

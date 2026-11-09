@@ -222,7 +222,7 @@
 /* PromptField isRecording=on: cancel, waveform, duration, send */
 .srn-recording { display: flex; align-items: center; gap: var(--gap-12); }
 .srn-waveform { flex: 1; min-width: var(--gap-0); display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--gap-0) var(--gap-2); height: var(--size-20); overflow: hidden; } /* whole bars only: the ones that do not fit wrap out of sight */
-.srn-waveform > span { flex: none; width: var(--size-4); height: var(--h); border-radius: var(--radius-control-full); background: var(--color-icon-primary); transform-origin: center;
+.srn-waveform > span { flex: none; width: var(--size-2); height: var(--h); border-radius: var(--radius-control-full); background: var(--color-icon-primary); transform-origin: center;
   animation: srn-wave calc(var(--motion-duration-loop-shimmer) / 2) var(--motion-easing-loop) infinite alternate; animation-delay: calc(var(--i) * var(--motion-duration-stagger) * -1); }
 @keyframes srn-wave { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
 .srn-spinner--on-solid { border-color: transparent; border-top-color: currentColor; }
