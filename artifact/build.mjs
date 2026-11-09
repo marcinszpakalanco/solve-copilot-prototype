@@ -8,7 +8,11 @@ const r = await build({
   entryPoints: ['src/main.jsx'], bundle: true, minify: true, format: 'iife', write: false, outdir: 'artifact/out',
   jsx: 'automatic', loader: { '.js': 'jsx' }, nodePaths: local ? [] : ['/opt/npm-tools/node_modules'],
   define: { 'process.env.NODE_ENV': '"production"' }, target: ['es2020'],
-  plugins: [{ name: 'rac', setup(b) { b.onResolve({ filter: /^react-aria-components$/ }, () => ({ path: shim })); } }],
+  plugins: [{ name: 'rac', setup(b) {
+    b.onResolve({ filter: /^react-aria-components$/ }, () => ({ path: shim }));
+    // an imported SVG becomes a base64 data URL here (Vite serves it as a file), safe inside CSS url("")
+    b.onLoad({ filter: /\.svg$/ }, (a) => ({ contents: `export default ${JSON.stringify('data:image/svg+xml;base64,' + fs.readFileSync(a.path).toString('base64'))};`, loader: 'js' }));
+  } }],
 });
 const js = r.outputFiles.find(f => f.path.endsWith('.js')).text;
 const css = r.outputFiles.find(f => f.path.endsWith('.css')).text;

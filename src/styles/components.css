@@ -144,21 +144,16 @@
 .srn-activity-chevron { transform: rotate(-90deg); transition: transform var(--motion-duration-toggle) var(--motion-easing-default); }
 .srn-activity-chevron[data-expanded] { transform: none; }
 
-/* dots-triangle-think: the three dots gather into one and spread again a third of a turn on,
-   Duration/Enter/L a step on Easing/Loop (Assets, Animated icons; Disclosure: Activity, Motion). */
-.srn-dots-think { overflow: visible; }
-.srn-dots-think [data-dot] { transform-box: view-box; transform-origin: 12px 12px; }
-.srn-dots-think.is-thinking { animation: srn-dots-turn calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; transform-origin: center; }
-.srn-dots-think.is-thinking [data-dot="0"] { animation: srn-dot-gather-0 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
-.srn-dots-think.is-thinking [data-dot="1"] { animation: srn-dot-gather-1 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
-.srn-dots-think.is-thinking [data-dot="2"] { animation: srn-dot-gather-2 calc(var(--motion-duration-enter-l) * 2) var(--motion-easing-loop) infinite; }
-@keyframes srn-dots-turn { from { transform: rotate(0deg); } to { transform: rotate(120deg); } }
-@keyframes srn-dot-gather-0 { 50% { transform: translate(0, 6px); } }
-@keyframes srn-dot-gather-1 { 50% { transform: translate(-5.196px, -3px); } }
-@keyframes srn-dot-gather-2 { 50% { transform: translate(5.196px, -3px); } }
-@media (prefers-reduced-motion: reduce) {
-  .srn-dots-think.is-thinking, .srn-dots-think.is-thinking [data-dot] { animation: none; }
-}
+/* The loading dots (loader-kropki-v1): the SVG animates itself and paints through a mask in the text colour.
+   Reduced motion: the loader gives way to the static dots-triangle (the icon is added beside it in markup). */
+.srn-loader-dots { inline-size: var(--size-16); block-size: var(--size-16); flex: none; background: currentColor;
+  -webkit-mask: var(--srn-loader) center / contain no-repeat; mask: var(--srn-loader) center / contain no-repeat; }
+.srn-loader-rest { display: none; }
+@media (prefers-reduced-motion: reduce) { .srn-loader-dots { display: none; } .srn-loader-rest { display: inline-block; } }
+
+/* Disclosure: Activity collapsed: React Aria hides the panel with hidden="until-found", which keeps its box,
+   so the border and spacing go with it. */
+.srn-activity:not([data-expanded]) .srn-activity-panel { margin-block-start: var(--gap-0); padding-block: var(--gap-0); border-inline-start-color: transparent; }
 
 /* Toolbar: Message: under older answers it appears on hover and focus within (Enter/Fade, Duration/Enter/S,
    Easing/Enter); always under the latest answer and always on touch, where no gesture may hide an action. */

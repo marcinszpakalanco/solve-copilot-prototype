@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Link } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
+import loaderDots from '../assets/loader-dots.svg';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -33,16 +34,16 @@ function ChangingLabel({ text, className }) {
   );
 }
 
-// The thinking dots (Feedback/Icon, Loop kind: dots-triangle-think). While the model thinks the three dots gather into
-// one and spread again a third of a turn on, Duration/Enter/L a step on Easing/Loop; at rest the static dots-triangle.
-// Reduced motion: the dots rest (Disclosure: Activity, Interaction).
+// The loading dots while the model works (Marcin's loader, loader-kropki-v1, in place of the library's
+// dots-triangle-think). The SVG animates itself; it is used as a mask so it takes the text colour in Light and Dark.
+// At rest, and under reduced motion, the static dots-triangle of the library stays.
 function DotsThink({ isThinking }) {
-  // A Loop stops at the end of a cycle, never mid-step: keep turning until the current cycle ends.
-  const [running, setRunning] = useState(isThinking);
-  useEffect(() => { if (isThinking) setRunning(true); }, [isThinking]);
+  if (!isThinking) return <Icon name="dots-triangle" className="srn-icon srn-icon--s" />;
   return (
-    <Icon name="dots-triangle" className={cx('srn-icon', 'srn-icon--s', 'srn-dots-think', running && 'is-thinking')}
-      onAnimationIteration={() => { if (!isThinking) setRunning(false); }} />
+    <>
+      <span className="srn-loader-dots" style={{ '--srn-loader': `url("${loaderDots}")` }} aria-hidden="true" />
+      <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
+    </>
   );
 }
 
@@ -120,7 +121,7 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
   const text = chunks.join('');
   return (
     <article className={cx('srn-response', 'motion-enter-item', isLatest && 'is-latest')} style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">
-      <DisclosureActivity label={activityLabel} steps={steps} isPending={isPending} isThinking={status === 'thinking' && chunks.length === 0} />
+      <DisclosureActivity label={activityLabel} steps={steps} isPending={isPending} isThinking={isPending} />
       {(status !== 'thinking' || chunks.length > 0) && (
         <div className="srn-response-slot motion-enter-stream" aria-busy={status === 'streaming' || undefined}>
           {heading && chunks.length > 0 && <h2 className="text-subtitle-small srn-response-heading motion-enter-fade">{heading}</h2>}
