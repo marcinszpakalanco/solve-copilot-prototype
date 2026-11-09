@@ -31,6 +31,7 @@ function ScrollToLatest({ isShown, isWorking, onPress }) {
 // One full run of the loading dots (loader-kropki-v1: 25.6 s); the model thinks for one run.
 // Tests set window.__SOLVE_THINK_MS to keep their runs short.
 const LOADER_RUN_MS = 25600;
+const WORD_MS = 27; // one streamed word every 27 ms (twice the first speed, Marcin, Nov 9, 2026)
 const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS;
 
 const PROJECTS = ['Cardiology research', 'Nutrition claims', 'Clinic onboarding'];
@@ -110,10 +111,10 @@ export function App({ initial }) {
     clearTimers();
     const words = chunk(ANSWER.text);
     const think = THINK_MS();
-    const end = think + 200 + words.length * 55;
+    const end = think + 200 + words.length * WORD_MS;
     later(() => patchLast((m) => ({ ...m, activityLabel: 'Reading 6 trials' })), Math.round(think / 2));
     later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: 'Writing the answer' })), think);
-    words.forEach((w, i) => later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, chunks: [...m.chunks, w] } : m)), think + 100 + i * 55));
+    words.forEach((w, i) => later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, chunks: [...m.chunks, w] } : m)), think + 100 + i * WORD_MS));
     later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, status: 'done', activityLabel: `Checked 6 sources in ${Math.round(end / 1000)} s` } : m)), end);
   }, []);
 

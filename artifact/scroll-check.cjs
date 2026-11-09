@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     // label position: sample "Reading" and "Checked"
     await p.waitForFunction(() => document.querySelector('.srn-activity-label')?.innerText.includes('Reading'));
     const yReading = await p.locator('.srn-activity-label > span').last().evaluate(e => e.getBoundingClientRect().top);
-    await p.waitForTimeout(24000); // streaming well under way, the answer overflows
+    await p.waitForTimeout(11000); // streaming well under way, the answer overflows
     const r = res[name] = { errs };
     r.followsWhileAtBottom = await p.locator('.srn-thread').evaluate(t => Math.round(t.scrollHeight - t.scrollTop - t.clientHeight));
     const tb = await p.locator('.srn-thread').boundingBox(); await p.mouse.move(tb.x + tb.width / 2, tb.y + 200); await p.mouse.wheel(0, -2000); await p.waitForTimeout(600);
