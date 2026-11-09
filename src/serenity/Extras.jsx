@@ -62,7 +62,7 @@ export function RecordingRow({ onCancel, onSend, onTranscribe, isPending }) {
   );
 }
 const WAVE_PATTERN = [4,8,16,10,20,6,12,20,10,16,6,12,16,8,12,20,8,4,16,10,6,16,20,10,12,6,20,12,8,16,12,4,10,16,8,20,6,12,16,10,16,6,12,20,8,12,20,4];
-const WAVE = [...WAVE_PATTERN, ...WAVE_PATTERN, ...WAVE_PATTERN];
+const WAVE = Array.from({ length: 8 }, () => WAVE_PATTERN).flat(); // enough 1 px bars for the widest row; the rest wraps out of sight
 
 // Serenity Banner, variant=subtle, orientation=horizontal, placement=inline: icon, title and description, one Link with a
 // trailing arrow (size s). In Message: Response a failed answer is this Banner in place of the answer, tone=danger (2.11).
