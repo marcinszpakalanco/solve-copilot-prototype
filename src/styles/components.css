@@ -121,7 +121,7 @@
 .srn-prompt-field { display: flex; }
 .srn-prompt-input { flex: 1; resize: none; border: none; outline: none; background: transparent; color: var(--color-text-primary); padding: var(--gap-0); font-family: inherit; max-height: calc(var(--size-96) + var(--size-96)); overflow: auto; }
 .srn-prompt-input::placeholder { color: var(--color-text-placeholder); }
-.srn-prompt-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); margin-inline: var(--gap-neg-8); margin-block-end: var(--gap-neg-8); }
+.srn-prompt-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); margin-inline: var(--gap-neg-8); } /* same height as the recording row: the field never jumps (Marcin, Nov 9) */
 .srn-prompt-leading, .srn-prompt-trailing { display: flex; align-items: center; gap: var(--gap-4); }
 .srn-model-trigger { color: var(--color-text-secondary); }
 
