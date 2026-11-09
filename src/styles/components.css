@@ -97,7 +97,9 @@
 
 /* Disclosure: Activity */
 .srn-activity-heading { margin: var(--gap-0); font-size: inherit; font-weight: inherit; }
-.srn-activity-trigger { display: inline-flex; align-items: center; gap: var(--gap-6); padding: var(--gap-2) var(--gap-4); margin-inline-start: var(--gap-neg-4); border: none; border-radius: var(--radius-container-s); background: transparent; color: var(--color-text-secondary); cursor: pointer; outline: none; }
+/* display: flex (not inline-flex) so the trigger never sits on a text baseline: when the loading dots leave, the
+   baseline would move and shift everything below by a few pixels. width: fit-content keeps the hit area to the content. */
+.srn-activity-trigger { display: flex; inline-size: fit-content; align-items: center; gap: var(--gap-6); padding: var(--gap-2) var(--gap-4); margin-inline-start: var(--gap-neg-4); border: none; border-radius: var(--radius-container-s); background: transparent; color: var(--color-text-secondary); cursor: pointer; outline: none; }
 .srn-activity-trigger[data-hovered] { color: var(--color-text-primary); }
 .srn-spinner { width: var(--size-16); height: var(--size-16); border-radius: var(--radius-control-full); border: var(--stroke-strong) solid var(--color-stroke-subtle); border-top-color: var(--color-icon-secondary); flex: none; }
 .srn-activity-panel { border-inline-start: var(--size-2) solid var(--color-stroke-subtle); padding: var(--gap-4) var(--gap-0) var(--gap-4) var(--gap-16); margin-block-start: var(--gap-8); }
