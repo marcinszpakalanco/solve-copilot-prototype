@@ -15,13 +15,19 @@ export const SAMPLE_FILES = [
 // Serenity GridListItem: File, type=tile: a 64 px tile in PromptField attachments=on (content=image or icon), with a
 // remove control on hover and focus, always on touch. Enter/Item when it arrives.
 export function FileTile({ file, onRemove }) {
+  // Removing a tile plays Exit/Pop first; the parent drops it on animationend (a timeout backs it up).
+  const [leaving, setLeaving] = useState(false);
+  const done = useRef(false);
+  const finish = () => { if (!done.current) { done.current = true; onRemove?.(); } };
+  useEffect(() => { if (!leaving) return; const t = setTimeout(finish, 300); return () => clearTimeout(t); }, [leaving]);
   return (
-    <li className="srn-file-tile motion-enter-pop" aria-label={file.name}>
+    <li className={cx('srn-file-tile', 'motion-enter-pop', 'motion-exit-pop', leaving && 'is-exiting')} aria-label={file.name}
+      onAnimationEnd={(e) => { if (leaving && e.target === e.currentTarget) finish(); }}>
       <span className={cx('srn-file-tile-art', file.kind === 'image' && 'is-image')} aria-hidden="true">
         {file.kind === 'image' ? <Icon name="image" className="srn-icon" /> : <span className="text-caption-strong-small">PDF</span>}
       </span>
       {onRemove && (
-        <ButtonIcon icon="close" label={`Remove ${file.name}`} size="xxs" variant="solid" tone="secondary" className="srn-file-tile-remove" tooltip={false} onPress={onRemove} />
+        <ButtonIcon icon="close" label={`Remove ${file.name}`} size="xxs" variant="solid" tone="secondary" className="srn-file-tile-remove" tooltip={false} onPress={() => setLeaving(true)} isDisabled={leaving} />
       )}
     </li>
   );
@@ -43,6 +49,23 @@ export function FileMessage({ file, index = 0 }) {
 }
 
 // The recording row of PromptField isRecording=on: cancel, a live waveform, the duration and send. Load/Fade in.
+// Feedback/Value: each digit in a slot; a digit that changes leaves upward while the new one enters.
+export function Digits({ text }) {
+  const prev = useRef(text);
+  const old = prev.current;
+  useEffect(() => { prev.current = text; }, [text]);
+  return (
+    <span className="motion-feedback-value" aria-hidden="true">
+      {text.split('').map((ch, i) => (
+        <span key={i} data-motion-part="slot">
+          {old[i] !== ch && old[i] !== undefined && <span key={`l${old[i]}${text}`} data-motion-part="leave">{old[i]}</span>}
+          <span key={`e${ch}`} data-motion-part={old[i] !== ch ? 'enter' : undefined}>{ch}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function RecordingRow({ onCancel, onSend, onTranscribe, isPending }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { if (isPending) return; const t = setInterval(() => setSeconds((s) => s + 1), 1000); return () => clearInterval(t); }, [isPending]);
@@ -52,7 +75,7 @@ export function RecordingRow({ onCancel, onSend, onTranscribe, isPending }) {
       <ButtonIcon icon="close" label="Cancel recording" size="s" className="srn-rounded" onPress={onCancel} isDisabled={isPending} />
       {/* Waveform: bars Size/2 wide (Marcin, Nov 9, 2026; the component draws Size/4), Gap/2 apart, heights 4–20 as drawn in the component, as many as the row holds (the rest clips). */}
       <span className="srn-waveform" aria-hidden="true">{WAVE.map((h, i) => <span key={i} style={{ '--i': i, '--h': `${h}px` }} />)}</span>
-      <span className="text-caption-strong-medium srn-recording-time" role="timer" aria-live="polite" aria-label={`Recording, ${seconds} seconds`}>{time}</span>
+      <span className="text-caption-strong-medium srn-recording-time" role="timer" aria-live="polite" aria-label={`Recording, ${seconds} seconds`}><Digits text={time} /></span>
       {/* The microphone stays in Trailing: a second press stops and puts the transcript in the field, to edit before sending. */}
       <ButtonIcon icon="mic" label="Stop and transcribe" size="s" className="srn-rounded srn-recording-mic" onPress={onTranscribe} isDisabled={isPending} />
       {/* While the recording is transcribed the send button is pending (Feedback/Pending: the arrow gives way to Loop/Spin). */}
@@ -76,8 +99,8 @@ export function Banner({ tone = 'danger', icon = 'alert-circle', label, descript
         {description && <p className="text-body-small srn-banner-description">{description}</p>}
       </div>
       {actionLabel && (
-        <Link href="#" onPress={onAction} className={({ isFocusVisible }) => cx('srn-banner-link', 'text-label-small', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
-          {actionLabel}<Icon name="arrow-right" className="srn-icon srn-icon--xs" />
+        <Link href="#" onPress={onAction} className={({ isFocusVisible }) => cx('srn-banner-link', 'text-label-small', 'motion-feedback-hover', 'motion-feedback-nudge', isFocusVisible && 'effect-focus-neutral')}>
+          {actionLabel}<Icon name="arrow-right" className="srn-icon srn-icon--xs" data-motion-part="nudge" />
         </Link>
       )}
     </section>
@@ -217,8 +240,8 @@ export function SourcePreview({ source }) {
       <span className="text-caption-medium srn-text-secondary">Source</span>
       <span className="text-label-strong-medium">{source.title}</span>
       <span className="text-caption-medium srn-text-secondary">{source.authors}</span>
-      <Link href="#" onPress={() => {}} className={({ isFocusVisible }) => cx('srn-link', 'text-label-medium', isFocusVisible && 'effect-focus-neutral')}>
-        Open source <Icon name="arrow-up-right" className="srn-icon srn-icon--xs" />
+      <Link href="#" onPress={() => {}} className={({ isFocusVisible }) => cx('srn-link', 'text-label-medium', 'motion-feedback-nudge', isFocusVisible && 'effect-focus-neutral')}>
+        Open source <Icon name="arrow-up-right" className="srn-icon srn-icon--xs" data-motion-part="nudge" />
       </Link>
     </div>
   );

@@ -3,6 +3,7 @@ import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, M
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
 import { FileTile, RecordingRow } from './Extras.jsx';
+import { usePresence } from './usePresence.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -66,6 +67,11 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
   }, [isRecording, value]);
   const hasValue = value.trim().length > 0 || attachments.length > 0;
   const submit = () => { if (hasValue && !isPending) onSubmit(value.trim()); };
+  // The send button pops in with the first character and pops out when the field empties (Enter/Pop, Exit/Pop).
+  const [sendMounted, sendExiting, sendEnd] = usePresence(isPending || hasValue);
+  // After a recording the tool row comes back with Enter/Fade (the recording row came in with Load/Fade).
+  const [fromRecording, setFromRecording] = React.useState(false);
+  useEffect(() => { if (isRecording) setFromRecording(true); }, [isRecording]);
   return (
     <form
       className={cx('srn-prompt', `srn-prompt--${size}`, 'effect-field-default', 'motion-feedback-hover')}
@@ -88,7 +94,7 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
         />
       </TextField>
       {isRecording ? <RecordingRow onCancel={onRecordCancel} onSend={onRecordSend} onTranscribe={onRecordTranscribe} isPending={isTranscribing} /> : (
-      <div className="srn-prompt-actions">
+      <div className={cx('srn-prompt-actions', fromRecording && 'motion-enter-fade')}>
         <div className="srn-prompt-leading">
           <ButtonIcon icon="plus" label="Add files" onPress={onAttach} />
           <SrnTooltip label={webSearch ? 'Web search is on' : 'Search the web'}>
@@ -103,15 +109,17 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           <ButtonIcon icon="mic" label="Dictate" onPress={onRecord} isDisabled={isPending} />
           {/* One button: it pops in with the first character (Enter/Pop), and send turns into Stop while the answer
               streams (Feedback/Icon, Toggle kind: arrow-up-stop), so the button never jumps. */}
-          {(isPending || hasValue) && (
+          {sendMounted && (
+            <span className={cx('srn-send-slot', 'motion-exit-pop', sendExiting && 'is-exiting')} onAnimationEnd={sendEnd}>
             <ButtonIcon key="primary" label={isPending ? 'Stop' : 'Send'} variant="solid" tone="primary" className="motion-enter-pop"
-              type={isPending ? 'button' : 'submit'} onPress={isPending ? onStop : undefined}
+              type={isPending ? 'button' : 'submit'} onPress={isPending ? onStop : undefined} isDisabled={sendExiting}
               icon={
                 <span className={cx('motion-feedback-icon', isPending && 'is-on')} data-motion-play={isPending || undefined}>
                   <Icon name="arrow-up" data-motion-part="off" />
                   <Icon name="stop" data-motion-part="on" />
                 </span>
               } />
+            </span>
           )}
         </div>
       </div>

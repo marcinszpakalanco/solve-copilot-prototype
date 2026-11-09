@@ -314,3 +314,4 @@
 .srn-banner-link { display: inline-flex; align-items: center; gap: var(--gap-4); color: var(--color-text-primary); text-decoration: none; cursor: pointer; border-radius: var(--radius-control-s); white-space: nowrap; }
 .srn-banner-link:hover { text-decoration: underline; }
 @media (max-width: 599px) { .srn-banner { flex-wrap: wrap; } .srn-banner-link { margin-inline-start: calc(var(--size-24) + var(--gap-12)); } }
+.srn-send-slot { display: inline-flex; }

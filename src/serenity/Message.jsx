@@ -4,6 +4,7 @@ import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Li
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import loaderDots from '../assets/loader-dots.svg?raw';
+import { usePresence } from './usePresence.js';
 import { CodeBlock, AnswerFigure, SourcePreview, SOURCES, Banner } from './Extras.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -29,11 +30,14 @@ export function LinkCitation({ children, onPress, preview }) {
   // The card floats over the page (a Popover), under the chip, or above it when the space below runs out.
   useLayoutEffect(() => {
     if (!open || !wrap.current || !card.current) return;
+    // measured once per opening; the leaving card keeps its place
     const r = wrap.current.getBoundingClientRect(), c = card.current.getBoundingClientRect();
     const below = r.bottom + 8 + c.height <= window.innerHeight - 8;
     setPos({ top: below ? r.bottom + 8 : r.top - 8 - c.height, left: Math.max(16, Math.min(r.left, window.innerWidth - c.width - 16)), placement: below ? 'bottom' : 'top' });
   }, [open]);
   const pressed = useRef(false); // after a press the preview waits until the pointer leaves the chip
+  // The card leaves with Exit/Slide back toward the chip (it came in with Enter/Slide).
+  const [cardMounted, cardExiting, cardEnd] = usePresence(open, 200);
   const show = () => { if (pressed.current) return; clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 300); };
   const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 150); };
   const chip = (
@@ -49,10 +53,10 @@ export function LinkCitation({ children, onPress, preview }) {
       onFocus={(e) => { try { if (e.target.matches(':focus-visible')) setOpen(true); } catch (_) {} }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hide(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
       {chip}
-      {open && createPortal(
-        <span ref={card} className="srn-source-card effect-elevation-overlay motion-enter-slide" data-placement={pos?.placement ?? 'bottom'}
+      {cardMounted && createPortal(
+        <span ref={card} className={cx('srn-source-card', 'effect-elevation-overlay', 'motion-enter-slide', 'motion-exit-slide', cardExiting && 'is-exiting')} data-placement={pos?.placement ?? 'bottom'} onAnimationEnd={cardEnd}
           style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-          onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={hide}>{preview}</span>, document.body)}
+          onPointerEnter={() => { clearTimeout(timer.current); if (cardExiting) setOpen(true); }} onPointerLeave={hide}>{preview}</span>, document.body)}
     </span>
   );
 }
