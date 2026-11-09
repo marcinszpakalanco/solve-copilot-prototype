@@ -3,6 +3,7 @@ import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
+import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
 import { Button } from './serenity/Button.jsx';
 import { ButtonIcon } from './serenity/ButtonIcon.jsx';
 import { LogoSolve } from './serenity/Icon.jsx';
@@ -57,10 +58,36 @@ const ANSWER = {
     { icon: 'chart-bar', text: 'Compared the trials and flagged one with no control group.', sources: [] },
   ],
 };
+// The other scripted answers, one per Figma state (2.4 Files, 2.5 Code, 2.6 Image loading, 2.11 Couldn't answer).
+// A prompt is routed by its words (or its files) to one of them; anything else gets the fasting answer.
+const SCENARIOS = {
+  fasting: { thinking: ['Searching 3 medical databases', 'Reading 6 trials'], writing: 'Writing the answer', done: (s) => `Checked 6 sources in ${s} s`,
+    heading: ANSWER.heading, text: ANSWER.text, citation: ANSWER.citation, steps: ANSWER.steps },
+  files: { thinking: ['Reading Lipid panel results.pdf', 'Comparing with the usual ranges'], writing: 'Writing the answer', done: (s) => `Read 1 file in ${s} s`,
+    heading: 'LDL a little high, the rest in range',
+    text: 'Your LDL cholesterol is 3.4 mmol/L (131 mg/dL), a little above the 3.0 mmol/L most guidelines aim for. HDL is 1.5 mmol/L, which is good, and triglycerides are normal at 1.2 mmol/L. Your ratio of total cholesterol to HDL is 3.8, in the healthy range.\n\nA slightly high LDL on its own is common and usually starts with food and activity: less saturated fat, more fibre and regular exercise. Ask your doctor whether your other risks, such as blood pressure, smoking or family history, change what they would advise.',
+    citation: 'Lipid panel results.pdf', steps: [{ icon: 'file-text', text: 'Read the four values in Lipid panel results.pdf.', sources: ['Lipid panel results.pdf'] }, { icon: 'chart-bar', text: 'Compared each value with the usual adult ranges.', sources: [] }] },
+  code: { thinking: ['Thinking', 'Writing the script'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
+    text: 'Here is a short Python script. Export your sleep diary as diary.csv with a date and an hours column first.',
+    code: { language: 'Python', code: "import pandas as pd\n\ndf = pd.read_csv('diary.csv')\nprint(df.hours.mean().round(1))" },
+    outro: 'It prints your average, for example 6.8 hours a night.', steps: [{ icon: 'thought', text: 'Picked pandas, which reads a CSV in one line.', sources: [] }] },
+  image: { thinking: ['Thinking', 'Finding Figure 2'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
+    text: 'This is Figure 2 of Lee et al., 2025: systolic blood pressure over 12 weeks of time-restricted eating.',
+    figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Systolic blood pressure (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (grey).' },
+    citation: ANSWER.citation, steps: [{ icon: 'search-ai', text: 'Found Figure 2 in Lee et al., 2025.', sources: ['Lee et al., 2025'] }] },
+  fail: { thinking: ['Searching 3 medical databases'], fail: true },
+};
+const routeOf = (text, files) => (files?.length ? 'files' : /script|code|python|average/i.test(text) ? 'code' : /chart|figure|graph|image/i.test(text) ? 'image' : /couldn|fail/i.test(text) ? 'fail' : 'fasting');
+
 const chunk = (t) => t.match(/\S+\s*/g) ?? [];
 
-const doneAnswer = () => ({ role: 'assistant', status: 'done', activityLabel: 'Checked 6 sources in 14 s', heading: ANSWER.heading, chunks: chunk(ANSWER.text), citation: ANSWER.citation, steps: ANSWER.steps });
+const answerOf = (id, status = 'done') => { const c = SCENARIOS[id]; return { role: 'assistant', scenario: id, status, activityLabel: status === 'done' ? c.done(14) : c.thinking[0], heading: c.heading, chunks: status === 'done' ? chunk(c.text) : [], citation: c.citation, steps: c.steps ?? [], code: c.code, outro: c.outro, figure: c.figure }; };
+const doneAnswer = () => answerOf('fasting');
 const FASTING = [{ role: 'user', text: 'Does intermittent fasting lower blood pressure?' }, doneAnswer()];
+const LIPIDS = SAMPLE_FILES[1];
+const FILES = [{ role: 'user', file: LIPIDS }, { role: 'user', text: 'What do these results say about my cholesterol?' }];
+const CODE = [{ role: 'user', text: 'Write a script that averages my sleep diary' }];
+const IMAGE = [{ role: 'user', text: 'Show me the blood pressure chart from Lee et al.' }];
 
 // The screen map: every state is reachable by a control or by ?screen=<id>.
 const SCREENS = {
@@ -70,6 +97,15 @@ const SCREENS = {
   streaming: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'streaming', activityLabel: 'Reading 6 trials', chunks: chunk(ANSWER.text).slice(0, 14) }], hold: true },
   stopped: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'stopped', activityLabel: 'Stopped', chunks: chunk(ANSWER.text).slice(0, 14), citation: null }] },
   nav: { chat: null, messages: [], nav: true },
+  voice: { chat: 'fasting', messages: FASTING, recording: true },
+  files: { chat: 'labs', messages: [...FILES, { ...answerOf('files', 'streaming'), activityLabel: 'Reading Lipid panel results.pdf', chunks: chunk(SCENARIOS.files.text).slice(0, 4) }], hold: true },
+  'files-done': { chat: 'labs', messages: [...FILES, answerOf('files')] },
+  'files-attached': { chat: null, messages: [], attachments: SAMPLE_FILES, prompt: 'Check the claims in these two documents' },
+  code: { chat: 'tiktok', messages: [...CODE, answerOf('code')] },
+  image: { chat: 'keto', messages: [...IMAGE, answerOf('image')] },
+  sources: { chat: 'fasting', messages: FASTING, sources: true },
+  share: { chat: 'fasting', messages: FASTING, share: true },
+  failed: { chat: 'fasting', messages: [FASTING[0]], toast: 'fail' },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -84,7 +120,14 @@ export function App({ initial }) {
   const [chats, setChats] = useState(INITIAL_CHATS);
   const [chatId, setChatId] = useState(start.chat);
   const [messages, setMessages] = useState(start.messages);
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState(start.prompt ?? '');
+  const [attachments, setAttachments] = useState(start.attachments ?? []);
+  const [recording, setRecording] = useState(!!start.recording);
+  const [sourcesOpen, setSourcesOpen] = useState(!!start.sources);
+  const [shareOpen, setShareOpen] = useState(!!start.share);
+  const [toast, setToast] = useState(start.toast ?? null);
+  const lastSent = useRef('Does intermittent fasting lower blood pressure?');
+  const roomy = useWide('(min-width: 1440px)'); // the Sources pane sits beside the thread from 1440
   const [model, setModel] = useState('solve-1.5');
   const [webSearch, setWebSearch] = useState(false); // off by default (Marcin, Nov 9, 2026)
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -105,22 +148,32 @@ export function App({ initial }) {
 
   const patchLast = (fn) => setMessages((ms) => { const c = ms.slice(); c[c.length - 1] = fn(c[c.length - 1]); return c; });
 
-  // Plays the answer: thinking, then streaming word by word, then done.
+  // Plays the answer of a scenario: thinking, then streaming word by word, then done.
   // Thinking lasts one full run of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays once.
-  const play = useCallback(() => {
+  // A failed answer leaves the thread with the person's message and shows the Toast with Try again (2.11).
+  const play = useCallback((id = 'fasting') => {
     clearTimers();
-    const words = chunk(ANSWER.text);
+    const c = SCENARIOS[id];
     const think = THINK_MS();
+    if (c.thinking[1]) later(() => patchLast((m) => ({ ...m, activityLabel: c.thinking[1] })), Math.round(think / 2));
+    if (c.fail) { later(() => { setMessages((ms) => ms.slice(0, -1)); setToast('fail'); }, think); return; }
+    const words = chunk(c.text);
     const end = think + 200 + words.length * WORD_MS;
-    later(() => patchLast((m) => ({ ...m, activityLabel: 'Reading 6 trials' })), Math.round(think / 2));
-    later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: 'Writing the answer' })), think);
+    later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: c.writing })), think);
     words.forEach((w, i) => later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, chunks: [...m.chunks, w] } : m)), think + 100 + i * WORD_MS));
-    later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, status: 'done', activityLabel: `Checked 6 sources in ${Math.round(end / 1000)} s` } : m)), end);
+    later(() => patchLast((m) => (m.status === 'streaming' ? { ...m, status: 'done', activityLabel: c.done(Math.round(end / 1000)) } : m)), end);
   }, []);
 
-  const send = (text) => {
-    const pending = { role: 'assistant', status: 'thinking', activityLabel: 'Searching 3 medical databases', heading: ANSWER.heading, chunks: [], citation: ANSWER.citation, steps: ANSWER.steps };
-    setMessages((ms) => [...ms, { role: 'user', text }, pending]);
+  const send = (raw) => {
+    const files = attachments;
+    const text = raw || (files.length ? 'What do these results say about my cholesterol?' : '');
+    if (!text) return;
+    const id = routeOf(text, files);
+    lastSent.current = text;
+    setToast(null);
+    const pending = answerOf(id, 'thinking');
+    setMessages((ms) => [...ms, ...files.map((f) => ({ role: 'user', file: f })), { role: 'user', text }, pending]);
+    setAttachments([]);
     if (!chatId) {
       const id = `chat-${Date.now()}`;
       setChats((cs) => [{ id, isNew: true, title: text.length > 32 ? `${text.slice(0, 32).trim()}…` : text }, ...cs]);
@@ -131,16 +184,26 @@ export function App({ initial }) {
     setPrompt('');
     followLatest.current = true;
     forceLatest.current = true;
-    play();
+    play(id);
   };
+  // Try again after a failed answer sends the same question again.
+  const retry = () => { setToast(null); setMessages((ms) => [...ms, answerOf('fasting', 'thinking')]); forceLatest.current = true; play('fasting'); };
 
   const stop = () => { clearTimers(); patchLast((m) => ({ ...m, status: 'stopped', activityLabel: 'Stopped', citation: null })); };
 
   // The new answer replaces the old one in place and enters again (Message: Response, Motion: new answer, Enter/Item).
-  const regenerate = () => { patchLast((m) => ({ ...m, version: (m.version ?? 0) + 1, status: 'thinking', activityLabel: 'Searching 3 medical databases', chunks: [], citation: ANSWER.citation })); play(); };
+  const regenerate = () => { const id = last?.scenario ?? 'fasting'; patchLast((m) => ({ ...answerOf(id, 'thinking'), version: (m.version ?? 0) + 1 })); play(id); };
 
-  const newChat = () => { clearTimers(); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
-  const openChat = (id) => { clearTimers(); setChatId(id); setMessages(id === 'fasting' ? FASTING : [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setAttachments([]); };
+  const newChat = () => { reset(); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
+  // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
+  const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
+  const openChat = (id) => { reset(); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  // Dictate: the recording row; its send transcribes what was said and sends it.
+  const recordSend = () => { setRecording(false); send('Does intermittent fasting lower blood pressure?'); };
+  const attach = () => setAttachments(SAMPLE_FILES);
+  const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
+  const toastTimer = useRef();
 
   // Esc stops a streaming answer anywhere on the page.
   useEffect(() => { const on = (e) => { if (e.key === 'Escape' && isPending) stop(); }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, [isPending]);
@@ -181,11 +244,13 @@ export function App({ initial }) {
   const field = (
     <PromptField value={prompt} onChange={setPrompt} onSubmit={send} onStop={stop} isPending={isPending}
       size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} model={model} onModelChange={setModel}
-      webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={wide && messages.length === 0} />
+      webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={wide && messages.length === 0}
+      attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
+      isRecording={recording} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} />
   );
 
   return (
-    <div className={cx('srn-shell', showSidebar && 'has-sidebar')}>
+    <div className={cx('srn-shell', showSidebar && 'has-sidebar', sourcesOpen && roomy && 'has-sources')}>
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined} aria-hidden={!sidebarOpen || undefined} inert={!sidebarOpen ? '' : undefined}>{sidebar(false)}</div>}
       <main className="srn-pane" aria-label="Chat">
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
@@ -196,7 +261,7 @@ export function App({ initial }) {
             </div>
           )}
           <span className="srn-header-spacer" />
-          {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" />}
+          {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
           <ButtonIcon icon="more" label="More actions" />
           {!wide && <ButtonIcon icon="edit" label="New chat" onPress={newChat} />}
         </header>
@@ -209,7 +274,8 @@ export function App({ initial }) {
               <Heading level={1} id="start-title" className="text-subtitle-large srn-start-title motion-load-fade" style={{ '--i': 0 }}>How can I help you?</Heading>
               <div className="srn-start-field motion-load-fade" style={{ '--i': 1 }}>{field}</div>
               <div role="group" aria-label="Suggested prompts" className="srn-starters motion-load-fade" style={{ '--i': 2 }}>
-                {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => send(s)}>{s}</Button>)}
+                {/* Analyze a document needs the document: it attaches the sample files and waits for the prompt (PromptField recipe). */}
+                {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => (s === 'Analyze a document' ? (attach(), setPrompt('Check the claims in these two documents')) : send(s))}>{s}</Button>)}
               </div>
             </div>
           </section>
@@ -219,8 +285,8 @@ export function App({ initial }) {
               onScroll={onThreadScroll}>
               <div className="srn-column srn-thread-column">
                 {messages.map((m, i) => (m.role === 'user'
-                  ? <Message key={i}>{m.text}</Message>
-                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} />))}
+                  ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i}>{m.text}</Message>)
+                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onOpenSources={() => setSourcesOpen(true)} />))}
               </div>
             </section>
             <footer className="srn-footer">
@@ -231,6 +297,23 @@ export function App({ initial }) {
           </>
         )}
       </main>
+
+      {/* Sources from 1440: a pane beside the thread. */}
+      {roomy && sourcesOpen && <aside className="srn-sources-pane motion-enter-fade" aria-label="Sources"><SourcesPanel onClose={() => setSourcesOpen(false)} /></aside>}
+      {/* Below 1440: a Sheet position=end over the Scrim (Sources pattern: Sheet position=end). */}
+      <ModalOverlay isOpen={!roomy && sourcesOpen} onOpenChange={setSourcesOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-sheet motion-enter-sheet motion-exit-sheet" data-motion-edge="end">
+          <Dialog aria-label="Sources" className="srn-sheet-dialog"><SourcesPanel onClose={() => setSourcesOpen(false)} /></Dialog>
+        </Modal>
+      </ModalOverlay>
+      {/* Share chat: a Dialog in a centred Modal width=m, the full width minus Gap/16 at 390 (SR-058, SR-276). */}
+      <ModalOverlay isOpen={shareOpen} onOpenChange={setShareOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog aria-label="Share chat" className="srn-dialog-wrap">{({ close }) => <ShareDialog close={close} onCopyLink={copyLink} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
+      <Toast isOpen={toast === 'fail'} tone="danger" actionLabel="Try again" onAction={retry}>We couldn’t answer that</Toast>
+      <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
 
       {/* Below 1024 the Sidebar opens as a Sheet position=start over a modal Scrim (Enter/Sheet, Enter/Scrim). */}
       <ModalOverlay isOpen={!wide && navOpen} onOpenChange={setNavOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">

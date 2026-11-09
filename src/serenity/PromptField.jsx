@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, MenuItem, Button as AriaButton, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
+import { FileTile, RecordingRow } from './Extras.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -51,9 +52,11 @@ function ModelMenu({ model, onModelChange }) {
 
 // Serenity PromptField: the text area on top, the tool row below, the send button from focus or the first character.
 // While an answer streams (isPending) send turns into Stop. Enter sends, Shift+Enter breaks the line, Esc stops.
-export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', model, onModelChange, webSearch, onWebSearchChange, autoFocus }) {
+// attachments=on shows GridListItem: File tiles above the text; isRecording=on swaps the tool row for the recording row.
+export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', model, onModelChange, webSearch, onWebSearchChange, autoFocus,
+  attachments = [], onAttach, onRemoveAttachment, isRecording, onRecord, onRecordCancel, onRecordSend }) {
   const ref = useRef(null);
-  const hasValue = value.trim().length > 0;
+  const hasValue = value.trim().length > 0 || attachments.length > 0;
   const submit = () => { if (hasValue && !isPending) onSubmit(value.trim()); };
   return (
     <form
@@ -61,6 +64,11 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
       onSubmit={(e) => { e.preventDefault(); submit(); }}
       onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } }}
     >
+      {attachments.length > 0 && (
+        <ul className="srn-prompt-attachments" aria-label="Attached files">
+          {attachments.map((f) => <FileTile key={f.id} file={f} onRemove={() => onRemoveAttachment?.(f.id)} />)}
+        </ul>
+      )}
       <TextField aria-label="Prompt" value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>
         <TextArea
           ref={ref}
@@ -71,9 +79,10 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }}
         />
       </TextField>
+      {isRecording ? <RecordingRow onCancel={onRecordCancel} onSend={onRecordSend} /> : (
       <div className="srn-prompt-actions">
         <div className="srn-prompt-leading">
-          <ButtonIcon icon="plus" label="Add files" />
+          <ButtonIcon icon="plus" label="Add files" onPress={onAttach} />
           <SrnTooltip label={webSearch ? 'Web search is on' : 'Search the web'}>
             <ToggleButton aria-label="Search the web" isSelected={webSearch} onChange={onWebSearchChange}
               className={({ isFocusVisible }) => cx('srn-button-icon', 'srn-toggle-icon', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--s', 'motion-feedback-press', 'motion-feedback-select', isFocusVisible && 'effect-focus-neutral')}>
@@ -83,7 +92,7 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
         </div>
         <div className="srn-prompt-trailing">
           <ModelMenu model={model} onModelChange={onModelChange} />
-          <ButtonIcon icon="mic" label="Dictate" />
+          <ButtonIcon icon="mic" label="Dictate" onPress={onRecord} isDisabled={isPending} />
           {/* One button: it pops in with the first character (Enter/Pop), and send turns into Stop while the answer
               streams (Feedback/Icon, Toggle kind: arrow-up-stop), so the button never jumps. */}
           {(isPending || hasValue) && (
@@ -98,6 +107,7 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           )}
         </div>
       </div>
+      )}
     </form>
   );
 }

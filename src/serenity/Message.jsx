@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Link } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import loaderDots from '../assets/loader-dots.svg?raw';
+import { CodeBlock, AnswerFigure, SourcePreview, SOURCES } from './Extras.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -15,13 +17,43 @@ export function Message({ children, index = 0 }) {
   );
 }
 
-// Serenity Link: Citation: a source chip inside an answer.
-export function LinkCitation({ children }) {
-  return (
-    <Link href="#" onPress={() => {}} className={({ isFocusVisible }) => cx('srn-citation', 'text-caption-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+// Serenity Link: Citation: a source chip inside an answer. A press opens the Sources panel; hover or keyboard focus shows
+// the source in Popover: Source under the chip (Enter/Slide), which stays while the pointer is on it.
+export function LinkCitation({ children, onPress, preview }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const timer = useRef();
+  const wrap = useRef(null);
+  const card = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // The card floats over the page (a Popover), under the chip, or above it when the space below runs out.
+  useLayoutEffect(() => {
+    if (!open || !wrap.current || !card.current) return;
+    const r = wrap.current.getBoundingClientRect(), c = card.current.getBoundingClientRect();
+    const below = r.bottom + 8 + c.height <= window.innerHeight - 8;
+    setPos({ top: below ? r.bottom + 8 : r.top - 8 - c.height, left: Math.max(16, Math.min(r.left, window.innerWidth - c.width - 16)), placement: below ? 'bottom' : 'top' });
+  }, [open]);
+  const pressed = useRef(false); // after a press the preview waits until the pointer leaves the chip
+  const show = () => { if (pressed.current) return; clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 300); };
+  const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 150); };
+  const chip = (
+    <Link href="#" onPress={() => { pressed.current = true; clearTimeout(timer.current); setOpen(false); onPress?.(); }} aria-haspopup={onPress ? 'dialog' : undefined}
+      className={({ isFocusVisible }) => cx('srn-citation', 'text-caption-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
       <Icon name="file-text" className="srn-icon srn-icon--xs" />
       {children}
     </Link>
+  );
+  if (!preview) return chip;
+  return (
+    <span ref={wrap} className="srn-citation-wrap" onPointerEnter={(e) => { if (e.pointerType === 'mouse') show(); }} onPointerLeave={() => { pressed.current = false; hide(); }}
+      onFocus={(e) => { try { if (e.target.matches(':focus-visible')) setOpen(true); } catch (_) {} }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hide(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
+      {chip}
+      {open && createPortal(
+        <span ref={card} className="srn-source-card effect-elevation-overlay motion-enter-slide" data-placement={pos?.placement ?? 'bottom'}
+          style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+          onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={hide}>{preview}</span>, document.body)}
+    </span>
   );
 }
 
@@ -129,7 +161,7 @@ export function ToolbarMessage({ text, onRegenerate }) {
 }
 
 // Serenity Message: Response: the answer with no bubble. isPending streams with the caret (Enter/Stream).
-export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, index = 0, isLatest = true }) {
+export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, onOpenSources, code, outro, figure, index = 0, isLatest = true }) {
   const isPending = status === 'thinking' || status === 'streaming';
   const text = chunks.join('');
   return (
@@ -142,12 +174,20 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
             {chunks.map((c, i) => <span key={i} data-motion-part="chunk">{c}</span>)}
             <span className="srn-caret" data-motion-part="caret" aria-hidden="true" />
           </p>
-          {citation && !isPending && <div className="srn-response-citations motion-enter-fade"><LinkCitation>{citation}</LinkCitation></div>}
+          {status === 'done' && figure && <AnswerFigure caption={figure.caption} loadingLabel={figure.loading} />}
+          {status === 'done' && code && <CodeBlock language={code.language} code={code.code} />}
+          {status === 'done' && outro && <p className="text-body-large srn-response-text srn-response-text--outro motion-enter-fade">{outro}</p>}
+          {citation && !isPending && (
+            <div className="srn-response-citations motion-enter-fade">
+              <LinkCitation onPress={citation === SOURCES[0].citation ? onOpenSources : undefined}
+                preview={citation === SOURCES[0].citation ? <SourcePreview source={SOURCES[0]} /> : null}>{citation}</LinkCitation>
+            </div>
+          )}
           {status === 'stopped' && <p className="text-caption-medium srn-text-secondary motion-enter-fade">You stopped this answer.</p>}
         </div>
       )}
       {/* Under older answers the toolbar appears on hover and focus within (Enter/Fade); always on touch. */}
-      {!isPending && <ToolbarMessage text={`${heading ? heading + '\n\n' : ''}${text}`} onRegenerate={onRegenerate} />}
+      {!isPending && <ToolbarMessage text={`${heading ? heading + '\n\n' : ''}${text}${code ? '\n\n' + code.code : ''}${outro ? '\n\n' + outro : ''}`} onRegenerate={onRegenerate} />}
     </article>
   );
 }

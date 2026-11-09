@@ -41,9 +41,11 @@ export function TooltipTrigger({ children, delay = 600 }) {
   const timer = useRef(null);
   const show = (el, now) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setRect(el.getBoundingClientRect()); setOpen(true); }, now ? 0 : delay);
+    timer.current = setTimeout(() => { if (!el.isConnected) return; setRect(el.getBoundingClientRect()); setOpen(true); }, now ? 0 : delay);
   };
   const hide = () => { clearTimeout(timer.current); setOpen(false); };
+  // a trigger that re-renders (Copy to Copied) closes its tooltip
+  useEffect(() => { if (!open) return; const t = setTimeout(() => setOpen(false), 4000); return () => clearTimeout(t); }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const kids = React.Children.toArray(children);
   return (
@@ -196,6 +198,12 @@ export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
       className={call(className, {})}
     />
   );
+});
+
+export const Input = forwardRef(function Input({ className, ...p }, ref) {
+  const f = useContext(FieldCtx) || {};
+  const { st, handlers, data } = useInteractions();
+  return <input {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
 });
 
 // ---------- Disclosure ----------
@@ -353,7 +361,7 @@ export function ModalOverlay({ isOpen, onOpenChange, isDismissable, className, c
   return createPortal(
     <div className={call(className, {})} data-exiting={exiting || undefined}
       onPointerDown={(e) => { if (isDismissable && e.target === e.currentTarget) onOpenChange?.(false); }}>
-      <ModalCtx.Provider value={{ exiting }}>{children}</ModalCtx.Provider>
+      <ModalCtx.Provider value={{ exiting, close: () => onOpenChange?.(false) }}>{children}</ModalCtx.Provider>
     </div>, document.body);
 }
 export function Modal({ children, className, ...p }) {
@@ -361,7 +369,8 @@ export function Modal({ children, className, ...p }) {
   return <div {...p} className={call(className, {})} data-exiting={m?.exiting || undefined}>{children}</div>;
 }
 export function Dialog({ children, className, ...p }) {
+  const m = useContext(ModalCtx);
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
-  return <section {...p} ref={ref} role="dialog" aria-modal="true" tabIndex={-1} className={call(className, {})}>{call(children, { close: () => {} })}</section>;
+  return <section {...p} ref={ref} role="dialog" aria-modal="true" tabIndex={-1} className={call(className, {})}>{call(children, { close: () => m?.close?.() })}</section>;
 }
