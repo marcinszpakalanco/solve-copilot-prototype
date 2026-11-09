@@ -2,6 +2,7 @@
 
 ## Unreleased · more states
 
+- Sources pane (from 1440) opens and closes with Expand/Width like the Sidebar; the rows replay Enter/Item on each opening.
 - Motion pass: the send button pops out when the field empties (Exit/Pop); the recording timer digits roll (Feedback/Value); the tool row fades back in after a recording (Enter/Fade); a removed file tile pops out before it goes (Exit/Pop); the source preview slides away toward its chip (Exit/Slide); the arrows of Try again and Open source nudge on hover (Feedback/Nudge).
 
 - Voice input: Dictate opens the recording row (cancel, waveform, timer, microphone, send). The waveform follows the PromptField component: bars 2 px wide (Size/2, Marcin's call; the component draws Size/4), Gap/2 apart, heights 4–20 in Icon/Primary, as many whole bars as the row holds. Pressing the microphone again transcribes (send pending) and puts the text in the field; send in the recording row does the same. The text goes to the chat only with the next Send. Esc cancels.

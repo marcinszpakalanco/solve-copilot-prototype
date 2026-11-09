@@ -139,6 +139,8 @@ export function App({ initial }) {
   const [recording, setRecording] = useState(!!start.recording);
   const [transcribing, setTranscribing] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(!!start.sources);
+  const [sourcesRun, setSourcesRun] = useState(0); // a new opening replays the rows' Enter/Item
+  useEffect(() => { if (sourcesOpen) setSourcesRun((n) => n + 1); }, [sourcesOpen]);
   const [shareOpen, setShareOpen] = useState(!!start.share);
   const [toast, setToast] = useState(start.toast ?? null);
   const lastSent = useRef('Does intermittent fasting lower blood pressure?');
@@ -318,7 +320,11 @@ export function App({ initial }) {
       </main>
 
       {/* Sources from 1440: a pane beside the thread. */}
-      {roomy && sourcesOpen && <aside className="srn-sources-pane motion-enter-fade" aria-label="Sources"><SourcesPanel onClose={() => setSourcesOpen(false)} /></aside>}
+      {roomy && (
+        <div className="srn-sources-slot motion-expand-width" data-expanded={sourcesOpen || undefined} aria-hidden={!sourcesOpen || undefined} inert={!sourcesOpen ? '' : undefined}>
+          <aside className="srn-sources-pane" aria-label="Sources"><SourcesPanel key={sourcesRun} onClose={() => setSourcesOpen(false)} /></aside>
+        </div>
+      )}
       {/* Below 1440: a Sheet position=end over the Scrim (Sources pattern: Sheet position=end). */}
       <ModalOverlay isOpen={!roomy && sourcesOpen} onOpenChange={setSourcesOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">
         <Modal className="srn-sheet motion-enter-sheet motion-exit-sheet" data-motion-edge="end">

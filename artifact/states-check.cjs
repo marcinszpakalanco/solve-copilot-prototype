@@ -49,7 +49,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await fresh(); await sendText('Does intermittent fasting lower blood pressure?'); await p.waitForSelector('.srn-response-citations .srn-citation', { timeout: 30000 });
     if (name === 'desktop') { await p.locator('.srn-response-citations .srn-citation').last().hover(); await p.waitForTimeout(500); r.preview = await p.locator('.srn-source-card').count(); await p.screenshot({ path: `artifact/out/st-${name}-preview.png` }); }
     await p.locator('.srn-response-citations .srn-citation').last().click(); await p.waitForTimeout(500);
-    r.sourcesPane = await p.locator('.srn-sources-pane').count(); r.sourcesSheet = await p.locator('.srn-sheet[data-motion-edge=end]').count(); r.sourceRows = await p.locator('.srn-source').count();
+    r.sourcesPane = await p.locator('.srn-sources-slot[data-expanded] .srn-sources-pane').count(); r.sourcesSheet = await p.locator('.srn-sheet[data-motion-edge=end]').count(); r.sourceRows = await p.locator('.srn-source').count();
     await p.screenshot({ path: `artifact/out/st-${name}-sources.png` });
     await p.getByRole('button', { name: 'Close sources' }).click(); await p.waitForTimeout(500);
     // share

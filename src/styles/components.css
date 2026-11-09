@@ -264,8 +264,10 @@
 @media (max-width: 767px) { .srn-toast-region { inset-block-start: var(--gap-16); } }
 
 /* Sources: a pane beside the thread from 1440, a Sheet position=end below */
-.srn-shell.has-sources .srn-sources-pane { display: flex; }
-.srn-sources-pane { display: none; width: calc(var(--size-320) + var(--size-80)); flex: none; background: var(--color-surface-default); border-radius: var(--radius-container-l); overflow: auto; }
+/* Sources from 1440: a slot that opens with Expand/Width like the Sidebar; the pane inside keeps its width, so its content never reflows. */
+.srn-sources-slot { --disclosure-panel-width: var(--size-0); flex: none; display: flex; justify-content: flex-start; }
+.srn-sources-slot[data-expanded] { --disclosure-panel-width: calc(var(--size-320) + var(--size-80) + var(--gap-8)); }
+.srn-sources-pane { display: flex; width: calc(var(--size-320) + var(--size-80)); flex: none; background: var(--color-surface-default); border-radius: var(--radius-container-l); overflow: auto; }
 .srn-sources { display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-16); width: 100%; }
 .srn-sources-header { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); }
 .srn-source-list { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-4); }
@@ -301,8 +303,7 @@
 .srn-person-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 .srn-avatar, .srn-access-icon { display: flex; align-items: center; justify-content: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-surface-sunken); color: var(--color-text-secondary); flex: none; }
 .srn-popover--s { min-width: calc(var(--size-160)); }
-.srn-shell.has-sources .srn-pane { margin-inline-end: var(--gap-0); }
-.srn-sources-pane { margin: var(--gap-8); }
+.srn-sources-pane { margin: var(--gap-8) var(--gap-8) var(--gap-8) var(--gap-0); }
 
 /* Banner, subtle, horizontal, inline (2.11 Couldn't answer) */
 .srn-banner { display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-12) var(--gap-16); border-radius: var(--radius-container-m); border: var(--stroke-default) solid transparent; }
