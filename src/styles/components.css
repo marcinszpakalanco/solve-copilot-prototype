@@ -121,7 +121,7 @@
 .srn-prompt-field { display: flex; }
 .srn-prompt-input { flex: 1; resize: none; border: none; outline: none; background: transparent; color: var(--color-text-primary); padding: var(--gap-0); font-family: inherit; max-height: calc(var(--size-96) + var(--size-96)); overflow: auto; }
 .srn-prompt-input::placeholder { color: var(--color-text-placeholder); }
-.srn-prompt-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); margin-inline: var(--gap-neg-8); } /* same height as the recording row: the field never jumps (Marcin, Nov 9) */
+.srn-prompt-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); margin-inline: var(--gap-neg-8); margin-block-end: var(--gap-neg-8); }
 .srn-prompt-leading, .srn-prompt-trailing { display: flex; align-items: center; gap: var(--gap-4); }
 .srn-model-trigger { color: var(--color-text-secondary); }
 
@@ -220,7 +220,7 @@
 .srn-file-message-content { display: flex; flex-direction: column; }
 
 /* PromptField isRecording=on: cancel, waveform, duration, send */
-.srn-recording { display: flex; align-items: center; gap: var(--gap-12); }
+.srn-recording { display: flex; align-items: center; gap: var(--gap-12); margin-block-end: var(--gap-neg-8); } /* sits on the bottom edge like the tool row, so the field never changes height (Marcin, Nov 9) */
 .srn-waveform { flex: 1; min-width: var(--gap-0); display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--gap-0) var(--gap-2); height: var(--size-20); overflow: hidden; } /* whole bars only: the ones that do not fit wrap out of sight */
 .srn-waveform > span { flex: none; width: var(--stroke-default); /* 1 px, Marcin testing (Nov 9) */ height: var(--h); border-radius: var(--radius-control-full); background: var(--color-icon-primary); transform-origin: center;
   animation: srn-wave calc(var(--motion-duration-loop-shimmer) / 2) var(--motion-easing-loop) infinite alternate; animation-delay: calc(var(--i) * var(--motion-duration-stagger) * -1); }
