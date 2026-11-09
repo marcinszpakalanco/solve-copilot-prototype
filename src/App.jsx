@@ -9,10 +9,10 @@ import { LogoSolve } from './serenity/Icon.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
-// One full run of the loading dots (loader-kropki-v1: 25.6 s); the model thinks for two runs.
+// One full run of the loading dots (loader-kropki-v1: 25.6 s); the model thinks for one run.
 // Tests set window.__SOLVE_THINK_MS to keep their runs short.
 const LOADER_RUN_MS = 25600;
-const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS * 2;
+const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS;
 
 const PROJECTS = ['Cardiology research', 'Nutrition claims', 'Clinic onboarding'];
 const INITIAL_CHATS = [
@@ -83,7 +83,7 @@ export function App({ initial }) {
   const patchLast = (fn) => setMessages((ms) => { const c = ms.slice(); c[c.length - 1] = fn(c[c.length - 1]); return c; });
 
   // Plays the answer: thinking, then streaming word by word, then done.
-  // Thinking lasts two full runs of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays twice.
+  // Thinking lasts one full run of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays once.
   const play = useCallback(() => {
     clearTimers();
     const words = chunk(ANSWER.text);
