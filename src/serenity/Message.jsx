@@ -38,19 +38,24 @@ function ChangingLabel({ text, className }) {
 // with Exit/Pop (opacity, scale to Scale/Pop) while their space closes like Expand/Width, so the summary slides left
 // and lines up with the answer below. An answer that is already done shows no dots and no animation.
 // Under reduced motion the static dots-triangle stands in for the loader and leaves with a fade only.
+// The loading dots on their own, also used inside Scroll to latest while the model works.
+export function LoaderDots() {
+  return (
+    <>
+      <span className="srn-loader-dots" dangerouslySetInnerHTML={{ __html: loaderDots }} />
+      <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
+    </>
+  );
+}
+
 function ActivityLead({ isWorking }) {
   const [mounted, setMounted] = useState(isWorking);
   useEffect(() => { if (isWorking) setMounted(true); }, [isWorking]);
   return (
     <span className="srn-activity-lead" data-leaving={!isWorking || undefined} aria-hidden="true"
       onTransitionEnd={(e) => { if (!isWorking && e.target === e.currentTarget) setMounted(false); }}>
-      {mounted && (
-        <>
-          {/* inline, so the loader starts from its first frame every time the model starts thinking */}
-          <span className="srn-loader-dots" dangerouslySetInnerHTML={{ __html: loaderDots }} />
-          <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
-        </>
-      )}
+      {/* inline SVG, so the loader starts from its first frame every time the model starts thinking */}
+      {mounted && <LoaderDots />}
     </span>
   );
 }
@@ -65,7 +70,7 @@ export function DisclosureActivity({ label, steps, isPending, isThinking = isPen
           <Heading level={3} className="srn-activity-heading">
             <AriaButton slot="trigger" className={({ isFocusVisible }) => cx('srn-activity-trigger', 'text-body-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
               <ActivityLead isWorking={isThinking} />
-              <ChangingLabel text={label} className={isPending ? 'motion-loop-shimmer' : undefined} />
+              <ChangingLabel text={label} className={cx('srn-activity-label', isPending && 'motion-loop-shimmer')} />
               <Icon name="chevron-down-small" className="srn-icon srn-icon--s srn-activity-chevron" data-expanded={isExpanded || undefined} />
             </AriaButton>
           </Heading>

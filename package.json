@@ -10,7 +10,8 @@
     "qa": "node qa/qa.mjs",
     "build:artifact": "node artifact/build.mjs",
     "test:flow": "node artifact/qa.cjs",
-    "test:motion": "node artifact/qa-motion.cjs"
+    "test:motion": "node artifact/qa-motion.cjs",
+    "test:scroll": "node artifact/scroll-check.cjs"
   },
   "dependencies": {
     "react": "18.3.1",

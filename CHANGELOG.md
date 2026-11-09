@@ -2,6 +2,10 @@
 
 ## Unreleased · micro-interactions
 
+- A long sample answer (about 560 words) streams for about half a minute, so the thread can be scrolled while Solve works.
+- The thread follows the answer only while you are at the bottom; scroll up and it stays where you are (Enter/Stream rule).
+- Scroll to latest: a round glass button above the prompt while the newest message is off screen; it holds the loading dots while Solve works and the double chevron afterwards (Enter/Pop in, Exit/Fade out).
+- The activity status line changes in place (cross-fade), so "Checked 6 sources" sits exactly where "Reading 6 trials" stood.
 - Web search in the PromptField is off by default.
 - Good and Bad response play Feedback/Icon: the stroke thumb gives way to the filled one with a pop.
 - Send turns into Stop inside one button (arrow-up-stop) instead of swapping buttons.

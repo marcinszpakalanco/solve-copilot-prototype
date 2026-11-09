@@ -177,3 +177,20 @@
 .srn-response:not(.is-latest) .srn-toolbar-message { opacity: 0; transition: opacity var(--motion-duration-exit-s) var(--motion-easing-exit); }
 .srn-response:not(.is-latest):is(:hover, :focus-within) .srn-toolbar-message { opacity: 1; transition: opacity var(--motion-duration-enter-s) var(--motion-easing-enter); }
 @media (hover: none) { .srn-response:not(.is-latest) .srn-toolbar-message { opacity: 1; } }
+
+/* Activity status line: the label changes in place (cross-fade, no travel), so "Checked 6 sources" sits exactly where
+   "Reading 6 trials" stood (Marcin, Nov 9, 2026; the library's Feedback/Label travels Distance/S up). */
+.srn-activity-label > [data-motion-part="enter"] { animation-name: motion-enter-fade; }
+
+/* Long answers keep their paragraphs. */
+.srn-response-text { white-space: pre-line; }
+
+/* Scroll to latest (Message recipe): Button: Icon size m, isRounded, isBlurred (floating glass: Surface/Frosted,
+   Blur/Subtle), centred just above the prompt; Enter/Pop in, Exit/Fade out. */
+.srn-footer { position: relative; }
+.srn-scroll-latest { position: absolute; inset-inline: 0; inset-block-end: calc(100% + var(--gap-12)); display: flex; justify-content: center; pointer-events: none; }
+.srn-scroll-latest > * { pointer-events: auto; }
+.srn-button-icon.srn-size--m { width: var(--component-height-field-m); height: var(--component-height-field-m); }
+.srn-button-icon--glass { background: var(--color-surface-frosted); border: var(--stroke-default) solid var(--color-stroke-subtle); color: var(--color-icon-primary); }
+.srn-button-icon--glass[data-hovered] { background: var(--color-surface-frostedfallback); }
+@supports not (backdrop-filter: blur(1px)) { .srn-button-icon--glass { background: var(--color-surface-frostedfallback); } }
