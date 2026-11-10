@@ -69,7 +69,7 @@ function AccountMenu({ isRail, onOpenSettings }) {
   );
 }
 
-export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp }) {
+export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp, currentProject, onOpenProject }) {
   const isRail = !isExpanded && !inSheet;
   return (
     <nav className={cx('srn-sidebar', inSheet && 'srn-sidebar--sheet', isRail && 'is-rail')} aria-label="Chats and projects" id={inSheet ? undefined : 'main-nav'}>
@@ -108,7 +108,7 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
       </ul>
       <div className="srn-sidebar-tree">
         <NavigationTreeSection label="Projects">
-          {projects.map((p) => <NavigationTreeItem key={p} label={p} icon="folder" onPress={() => {}} isRail={isRail} />)}
+          {projects.map((p) => <NavigationTreeItem key={p.id} label={p.name} icon="folder" isCurrent={p.id === currentProject} onPress={() => onOpenProject?.(p.id)} isRail={isRail} />)}
         </NavigationTreeSection>
         <div className="srn-sidebar-history" inert={isRail ? '' : undefined} aria-hidden={isRail || undefined}>
           <NavigationTreeSection label="Chats">

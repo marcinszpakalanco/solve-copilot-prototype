@@ -405,3 +405,30 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-theme-changing .srn-toggle-group-plate { transition: transform var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), width var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), background-color var(--motion-duration-feedback) var(--motion-easing-default) !important; }
 .srn-toggle-group-plate { transition: transform var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), width var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing); }
 @media (prefers-reduced-motion: reduce) { .srn-toggle-group-plate, .srn-theme-changing .srn-toggle-group-plate { transition: none !important; } }
+
+/* ---------- 4. Projects ---------- */
+.srn-project { flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: auto; padding: var(--gap-0) var(--gap-16); }
+.srn-project > .srn-header { margin-inline: calc(var(--gap-16) * -1); }
+.srn-project > .srn-header { align-self: stretch; }
+.srn-project-column { display: flex; flex-direction: column; gap: var(--gap-24); padding-block: var(--gap-32) var(--gap-64); }
+.srn-project-title { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-project-title-field { display: flex; }
+.srn-project-title-input { width: 100%; margin: calc(var(--gap-4) * -1) calc(var(--gap-8) * -1); padding: var(--gap-4) var(--gap-8); border: none; border-radius: var(--radius-control-xl); background: var(--color-surface-default); color: var(--color-text-primary); outline: none; font: inherit;
+  box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
+.srn-field-group--area { align-items: flex-start; padding: var(--gap-8) var(--gap-12); min-height: var(--size-72); }
+.srn-project-instructions { resize: vertical; min-height: var(--size-56); line-height: inherit; }
+.srn-project-chats { display: flex; flex-direction: column; gap: var(--gap-2); margin: var(--gap-0); padding: var(--gap-0); list-style: none; }
+.srn-project-chat { display: flex; flex-direction: column; gap: var(--gap-2); padding: var(--gap-8) var(--gap-12); margin-inline: calc(var(--gap-12) * -1); border-radius: var(--radius-container-m); color: var(--color-text-primary); text-decoration: none; outline: none; }
+.srn-project-chat[data-hovered] { background: var(--color-fill-tertiary-hover); }
+.srn-empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--gap-4); padding: var(--gap-32) var(--gap-24); text-align: center; }
+.srn-empty-state .srn-icon { margin-block-end: var(--gap-8); }
+.srn-empty-state p { margin: var(--gap-0); }
+.srn-empty-state p:first-of-type { color: var(--color-text-primary); }
+.srn-project-popover { min-width: calc(var(--size-160) + var(--size-80)); }
+/* Delete project: Modal width=s; Cancel then the action, side by side (SR-060). */
+.srn-modal--s { width: min(calc(var(--size-320) + var(--size-80)), 100%); }
+.srn-dialog-text { margin: var(--gap-0); }
+.srn-dialog-actions { display: flex; justify-content: flex-end; gap: var(--gap-8); }
+.srn-button--solid.srn-tone--danger { background: var(--color-fill-danger-default); color: var(--color-text-ondanger-default); }
+.srn-button--solid.srn-tone--danger[data-hovered] { background: var(--color-fill-danger-hover); }
+.srn-button--solid.srn-tone--danger[data-pressed] { background: var(--color-fill-danger-pressed); }

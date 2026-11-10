@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
+import { INITIAL_PROJECTS, ProjectPage, ProjectMenu, DeleteProjectDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -37,7 +38,6 @@ const LOADER_RUN_MS = 25600;
 const WORD_MS = 27; // one streamed word every 27 ms (twice the first speed, Marcin, Nov 9, 2026)
 const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS;
 
-const PROJECTS = ['Cardiology research', 'Nutrition claims', 'Clinic onboarding'];
 const INITIAL_CHATS = [
   { id: 'fasting', title: 'Fasting and blood pressure' },
   { id: 'vitd', title: 'Vitamin D dosage claims' },
@@ -124,6 +124,9 @@ const SCREENS = {
   failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
   settings: { settings: 'account' },
   personalization: { settings: 'personalization' },
+  project: { project: 'nutrition' },
+  'project-chats': { project: 'cardio' },
+  'project-delete': { project: 'cardio', deleteProject: true },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -154,6 +157,13 @@ export function App({ initial }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
   const [settingsPage, setSettingsPage] = useState(start.settings ?? null);
+  // Projects (Figma 4.0 to 4.5): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
+  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const [projectId, setProjectId] = useState(start.project ?? null);
+  const [renaming, setRenaming] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
+  const project = projects.find((p) => p.id === projectId) ?? null;
+  const patchProject = (id, f) => setProjects((ps) => ps.map((p) => (p.id === id ? f(p) : p)));
   // Theme (Settings › Personalization): System follows the device; Light and Dark set data-theme on the root, kept in
   // localStorage for the next visit (a convenience: the page works without it). ?theme= still wins for QA.
   const [theme, setTheme] = useState(() => {
@@ -176,7 +186,7 @@ export function App({ initial }) {
     if (document.startViewTransition) { document.documentElement.classList.add('srn-theme-fade'); const vt = document.startViewTransition(go); vt.finished.finally(() => document.documentElement.classList.remove('srn-theme-fade')); return; }
     const root = document.documentElement; root.classList.add('srn-theme-changing'); go(); setTimeout(() => root.classList.remove('srn-theme-changing'), 450);
   };
-  const openSettings = (pg = 'account') => { setSettingsPage(pg); setNavOpen(false); setSourcesOpen(false); };
+  const openSettings = (pg = 'account') => { setSettingsPage(pg); setProjectId(null); setNavOpen(false); setSourcesOpen(false); };
   const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);
@@ -242,10 +252,19 @@ export function App({ initial }) {
   const regenerate = () => { const id = last?.scenario ?? 'fasting'; patchLast((m) => ({ ...answerOf(id, 'thinking'), version: (m.version ?? 0) + 1 })); play(id); };
 
   const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setTranscribing(false); setAttachments([]); };
-  const newChat = () => { reset(); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openProject = (id) => { reset(); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setRenaming(false); setProjectId(id); setNavOpen(false); setViewKey((k) => k + 1); };
+  // A prompt sent from a project starts a new chat and lists it in the project (Enter/Item when the project opens again).
+  const startInProject = (text) => {
+    const pid = projectId; const title = text.length > 32 ? `${text.slice(0, 32).trim()}…` : text;
+    patchProject(pid, (p) => ({ ...p, chats: [{ id: `p-${Date.now()}`, title, when: 'Just now', isNew: true }, ...p.chats] }));
+    setProjectId(null); setViewKey((k) => k + 1); send(text);
+  };
+  const openProjectChat = (c) => { const known = chats.find((x) => x.id === c.id || x.title === c.title); if (known) openChat(known.id); else { setProjectId(null); setChatId(null); setMessages([]); setViewKey((k) => k + 1); send(c.title); } };
+  const deleteProject = () => { const name = project?.name; setProjects((ps) => ps.filter((p) => p.id !== projectId)); newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
+  const newChat = () => { reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
-  const openChat = (id) => { reset(); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openChat = (id) => { reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
   // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
   // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
   const SPOKEN = 'Does intermittent fasting lower blood pressure?';
@@ -292,7 +311,7 @@ export function App({ initial }) {
   useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
-    <Sidebar projects={PROJECTS} chats={chats} currentChat={chatId} onNewChat={newChat} onOpenChat={openChat}
+    <Sidebar projects={projects} currentProject={settingsPage ? null : projectId} onOpenProject={openProject} chats={chats} currentChat={projectId || settingsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
       onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
       settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
@@ -315,6 +334,25 @@ export function App({ initial }) {
             header={!wide && (
               <header className="srn-header">
                 <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
+              </header>
+            )} />
+        </main>
+      ) : project ? (
+        <main className="srn-pane" aria-label="Project">
+          <ProjectPage project={project} renaming={renaming} setRenaming={setRenaming}
+            onRename={(v) => patchProject(project.id, (p) => ({ ...p, name: v }))}
+            onInstructions={(v) => patchProject(project.id, (p) => ({ ...p, instructions: v }))}
+            onOpenChat={openProjectChat}
+            field={<PromptField value={prompt} onChange={setPrompt} onSubmit={startInProject} onStop={stop} isPending={false}
+              size={wide ? 'l' : 'm'} placeholder="Start a chat in this project" model={model} onModelChange={setModel}
+              webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
+              onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
+              isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />}
+            header={(
+              <header className="srn-header srn-project-header">
+                {!wide && <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>}
+                <span className="srn-header-spacer" />
+                <ProjectMenu onRename={() => setRenaming(true)} onDelete={() => setDeleteOpen(true)} />
               </header>
             )} />
         </main>
@@ -386,6 +424,13 @@ export function App({ initial }) {
       </ModalOverlay>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
       <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>
+      <Toast isOpen={toast === 'deleted'} tone="neutral">Project deleted</Toast>
+      {/* Delete project: Dialog in Modal width=s, centred (SR-060). */}
+      <ModalOverlay isOpen={deleteOpen && !!project} onOpenChange={setDeleteOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog role="alertdialog" aria-label="Delete project" className="srn-dialog-wrap">{({ close }) => <DeleteProjectDialog project={project} close={close} onDelete={deleteProject} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
 
       {/* Below 1024 the Sidebar opens as a Sheet position=start over a modal Scrim (Enter/Sheet, Enter/Scrim). */}
       <ModalOverlay isOpen={!wide && navOpen} onOpenChange={setNavOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">
