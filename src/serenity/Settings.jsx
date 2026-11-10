@@ -45,11 +45,11 @@ function SettingsTextField({ label, optional, value, onChange, placeholder, pref
 
 // Serenity Select (and ComboBox for the city): the field with a chevron that opens a Menu of options in a Popover
 // (Enter/Pop, Exit/Pop); the chevron turns while it is open (Feedback/Rotate); the value cross-fades (Feedback/Label).
-function SettingsSelect({ label, optional, value, options, onChange }) {
+function SettingsSelect({ label, optional, value, options, onChange, hideLabel }) {
   const id = useRef(`sel-${Math.random().toString(36).slice(2, 8)}`).current;
   return (
     <div className="srn-field">
-      <span id={id} className="srn-label text-label-strong-medium">{label}{optional && <span className="text-label-medium srn-text-secondary"> Optional</span>}</span>
+      <span id={id} className={cx('srn-label', 'text-label-strong-medium', hideLabel && 'srn-visually-hidden')}>{label}{optional && <span className="text-label-medium srn-text-secondary"> Optional</span>}</span>
       <MenuTrigger>
         <AriaButton aria-labelledby={`${id} ${id}-v`} className={({ isFocusVisible }) => cx('srn-field-group', 'srn-field-select', 'effect-field-default', 'motion-feedback-hover', isFocusVisible && 'is-focused')}>
           <span id={`${id}-v`} className="srn-field-input text-body-large motion-feedback-label"><span key={value} data-motion-part="enter">{value}</span></span>
@@ -143,6 +143,69 @@ export function SettingsAccount({ onSaved }) {
   );
 }
 
+// Serenity ToggleButtonGroup, isRounded, size s, of ToggleButton: Icon: a Surface/Sunken track with Gap/2 padding and the
+// raised plate (SelectionIndicator) behind the selected button, which slides to the new one (Feedback/Indicator).
+// One tab stop; arrow keys move and select (single selection, as React Aria with disallowEmptySelection).
+function ThemeToggleGroup({ value, onChange }) {
+  const options = [['system', 'System', 'device-desktop'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
+  const refs = useRef([]);
+  const [plate, setPlate] = useState(null);
+  const idx = Math.max(0, options.findIndex(([id]) => id === value));
+  useEffect(() => { const b = refs.current[idx]; if (b) setPlate({ left: b.offsetLeft, width: b.offsetWidth }); }, [idx]);
+  const onKey = (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return; e.preventDefault();
+    const n = (idx + d + options.length) % options.length; onChange(options[n][0]); refs.current[n]?.focus();
+  };
+  return (
+    <div role="radiogroup" aria-label="Theme" className="srn-toggle-group motion-feedback-indicator" onKeyDown={onKey}>
+      {plate && <span className="srn-toggle-group-plate effect-elevation-raised" data-motion-part="indicator" style={{ transform: `translateX(${plate.left - 2}px)`, width: plate.width }} aria-hidden="true" />}
+      {options.map(([id, label, icon], i) => (
+        <SrnTooltipWrap key={id} label={label}>
+          <button ref={(el) => (refs.current[i] = el)} type="button" role="radio" aria-checked={id === value} aria-label={label} tabIndex={id === value ? 0 : -1}
+            className={cx('srn-toggle-group-item', 'motion-feedback-press')} data-motion-part="item" data-selected={id === value || undefined} onClick={() => onChange(id)}>
+            <Icon name={icon} className="srn-icon srn-icon--s" />
+          </button>
+        </SrnTooltipWrap>
+      ))}
+    </div>
+  );
+}
+const SrnTooltipWrap = ({ children }) => children;
+
+// Serenity settings row (SR-161): the label with a one-line description on the left, the control on the right.
+function SettingsRow({ label, description, children, id }) {
+  return (
+    <div className="srn-settings-item">
+      <div className="srn-settings-item-text">
+        <span id={id} className="text-body-strong-medium srn-settings-item-label">{label}</span>
+        {description && <span className="text-body-small srn-text-secondary">{description}</span>}
+      </div>
+      <div className="srn-settings-item-control">{children}</div>
+    </div>
+  );
+}
+
+// 3.1 Personalization: Appearance (Theme) and Language, groups Gap/40 apart without cards (SR-160); every setting applies
+// at once (SR-163). The theme changes the whole prototype and is kept for the next visit.
+export function SettingsPersonalization({ theme, onThemeChange }) {
+  const [language, setLanguage] = useState('English');
+  return (
+    <div className="srn-settings-panel srn-settings-groups">
+      <section className="srn-settings-group motion-load-fade" style={{ '--i': 0 }} aria-labelledby="grp-appearance">
+        <h2 id="grp-appearance" className="text-label-strong-medium srn-settings-group-title">Appearance</h2>
+        <SettingsRow label="Theme" description="Match your device, or keep Solve light or dark"><ThemeToggleGroup value={theme} onChange={onThemeChange} /></SettingsRow>
+      </section>
+      <section className="srn-settings-group motion-load-fade" style={{ '--i': 1 }} aria-labelledby="grp-language">
+        <h2 id="grp-language" className="text-label-strong-medium srn-settings-group-title">Language</h2>
+        <SettingsRow label="Language" description="Menus, buttons and answers">
+          <div className="srn-settings-select"><SettingsSelect label="Language" hideLabel value={language} options={['English', 'Polski', 'Español', 'Deutsch', 'Français']} onChange={setLanguage} /></div>
+        </SettingsRow>
+      </section>
+    </div>
+  );
+}
+
 // A page that is not drawn yet in Figma.
 export function SettingsEmpty({ page }) {
   return (
@@ -153,13 +216,15 @@ export function SettingsEmpty({ page }) {
   );
 }
 
-export function SettingsPage({ pageId, onSaved, header }) {
+export function SettingsPage({ pageId, onSaved, header, theme, onThemeChange }) {
   const page = SETTINGS_PAGES.find((x) => x.id === pageId) ?? SETTINGS_PAGES[0];
   return (
     <section key={page.id} className="srn-settings motion-navigate-fade" aria-labelledby="settings-title">
       {header}
       <div className="srn-page-header"><h1 id="settings-title" className="text-subtitle-medium">{page.label}</h1></div>
-      {page.id === 'account' ? <SettingsAccount onSaved={onSaved} /> : <SettingsEmpty page={page} />}
+      {page.id === 'account' ? <SettingsAccount onSaved={onSaved} />
+        : page.id === 'personalization' ? <SettingsPersonalization theme={theme} onThemeChange={onThemeChange} />
+        : <SettingsEmpty page={page} />}
     </section>
   );
 }

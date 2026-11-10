@@ -313,7 +313,7 @@
 .srn-person { display: flex; align-items: center; gap: var(--gap-12); }
 .srn-person-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 .srn-avatar, .srn-access-icon { display: flex; align-items: center; justify-content: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-surface-sunken); color: var(--color-text-secondary); flex: none; }
-.srn-popover--s { min-width: calc(var(--size-160)); }
+.srn-popover--s { min-width: var(--size-160); }
 .srn-sources-pane { margin: var(--gap-8) var(--gap-8) var(--gap-8) var(--gap-0); }
 
 /* Banner, subtle, horizontal, inline (2.11 Couldn't answer) */
@@ -374,3 +374,29 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-account-popover { min-width: calc(var(--size-160) + var(--size-80)); }
 .srn-menu-title { margin: var(--gap-0); padding: var(--gap-12) var(--gap-16) var(--gap-4); }
 @media (max-width: 1023px) { .srn-page-header { padding-inline: var(--gap-0); } .srn-page-header, .srn-settings-panel { max-width: var(--layout-container-reading); width: 100%; align-self: center; } }
+
+/* 3.1 Personalization: groups without cards, Gap/40 apart (SR-160); a row is label and description left, control right (SR-161). */
+.srn-settings-groups { gap: var(--gap-40); }
+.srn-settings-group { display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-settings-group-title { margin: var(--gap-0); padding-block: var(--gap-8); color: var(--color-text-secondary); }
+.srn-settings-item { display: flex; align-items: center; gap: var(--gap-16); min-height: var(--size-56); padding-block: var(--gap-8); }
+.srn-settings-item-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-settings-item-label { color: var(--color-text-primary); }
+.srn-settings-item-control { flex: none; }
+.srn-settings-select { width: var(--size-160); }
+.srn-settings-select .srn-field { gap: var(--gap-0); }
+.srn-settings-select .srn-field-group { min-height: var(--component-height-field-s); }
+/* ToggleButtonGroup, isRounded, size s: Surface/Sunken track, Gap/2 padding, 40 px buttons, the raised plate under the selected one. */
+.srn-toggle-group { position: relative; display: inline-flex; gap: var(--gap-0); padding: var(--gap-2); background: var(--color-surface-sunken); border-radius: var(--radius-control-full); }
+.srn-toggle-group-plate { position: absolute; inset-block: var(--gap-2); inset-inline-start: var(--gap-2); border-radius: var(--radius-control-full); background: var(--color-surface-default); }
+.srn-toggle-group-item { position: relative; display: inline-grid; place-items: center; width: var(--size-40); height: var(--size-40); border: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-icon-secondary); cursor: pointer; outline: none; }
+.srn-toggle-group-item:hover { color: var(--color-icon-primary); }
+.srn-toggle-group-item[data-selected] { color: var(--color-icon-primary); }
+.srn-toggle-group-item:focus-visible { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
+/* Theme change: the colours cross-fade for Duration/Feedback while data-theme changes, then the rule goes away. */
+.srn-theme-changing, .srn-theme-changing * { transition: background-color var(--motion-duration-feedback) var(--motion-easing-default), color var(--motion-duration-feedback) var(--motion-easing-default), border-color var(--motion-duration-feedback) var(--motion-easing-default) !important; }
+@media (prefers-reduced-motion: reduce) { .srn-theme-changing, .srn-theme-changing * { transition: none !important; } }
+/* the plate keeps its slide (Feedback/Indicator) while the colours cross-fade */
+.srn-theme-changing .srn-toggle-group-plate { transition: transform var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), width var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), background-color var(--motion-duration-feedback) var(--motion-easing-default) !important; }
+.srn-toggle-group-plate { transition: transform var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing), width var(--motion-spring-snappy-settle) var(--motion-spring-snappy-easing); }
+@media (prefers-reduced-motion: reduce) { .srn-toggle-group-plate, .srn-theme-changing .srn-toggle-group-plate { transition: none !important; } }

@@ -122,6 +122,7 @@ const SCREENS = {
   share: { chat: 'fasting', messages: FASTING, share: true },
   failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
   settings: { settings: 'account' },
+  personalization: { settings: 'personalization' },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -152,6 +153,21 @@ export function App({ initial }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
   const [settingsPage, setSettingsPage] = useState(start.settings ?? null);
+  // Theme (Settings › Personalization): System follows the device; Light and Dark set data-theme on the root, kept in
+  // localStorage for the next visit (a convenience: the page works without it). ?theme= still wins for QA.
+  const [theme, setTheme] = useState(() => {
+    const q = new URLSearchParams(location.search).get('theme'); if (q) return q;
+    try { return localStorage.getItem('solve-theme') || 'system'; } catch (e) { return 'system'; }
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    // the colours cross-fade while the theme changes (Duration/Feedback), then the transition is removed again
+    root.classList.add('srn-theme-changing');
+    if (theme === 'system') delete root.dataset.theme; else root.dataset.theme = theme;
+    try { localStorage.setItem('solve-theme', theme); } catch (e) { /* private window: the choice lasts this visit */ }
+    const t = setTimeout(() => root.classList.remove('srn-theme-changing'), 400);
+    return () => clearTimeout(t);
+  }, [theme]);
   const openSettings = (pg = 'account') => { setSettingsPage(pg); setNavOpen(false); setSourcesOpen(false); };
   const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
@@ -287,7 +303,7 @@ export function App({ initial }) {
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
       {settingsPage ? (
         <main className="srn-pane" aria-label="Settings">
-          <SettingsPage pageId={settingsPage} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
+          <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={setTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
             header={!wide && (
               <header className="srn-header">
                 <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
