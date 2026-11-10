@@ -2,7 +2,7 @@
 
 ## Unreleased · more states
 
-- Settings › Personalization (Figma 3.1): Appearance with the Theme row, a rounded ToggleButtonGroup (System, Light, Dark) whose plate slides to the choice (Feedback/Indicator); the whole prototype switches at once with a short colour cross-fade and keeps the choice for the next visit; Language as a Select. ?screen=personalization opens it.
+- Settings › Personalization (Figma 3.1): Appearance with the Theme row, a rounded ToggleButtonGroup (System, Light, Dark) whose plate slides to the choice (Feedback/Indicator); the whole prototype fades into the new theme (a View Transition over Duration/Enter/L; a colour cross-fade where View Transitions are missing; at once with reduced motion) and keeps the choice for the next visit; Language as a Select. ?screen=personalization opens it.
 
 - Settings (Figma 3.0 Account): the Avatar at the bottom of the Sidebar opens the Account menu (Settings ⌘,, Help, Sign out); Settings swaps the Sidebar for its navigation (Back to app, Search settings, Account, Security, Personalization, Privacy and data, AI assistant) and shows Account: photo with Change photo, Email with Change, Name, Role, Country (Select), City (follows the country), Phone with the country code prefix, LinkedIn, Save changes (Feedback/Pending, then the Toast "Changes saved") and Discard once something changed. The other pages say they are not designed yet. ?screen=settings opens it.
 

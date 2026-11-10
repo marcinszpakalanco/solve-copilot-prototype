@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
@@ -159,15 +160,22 @@ export function App({ initial }) {
     const q = new URLSearchParams(location.search).get('theme'); if (q) return q;
     try { return localStorage.getItem('solve-theme') || 'system'; } catch (e) { return 'system'; }
   });
-  useEffect(() => {
+  const applyTheme = (t) => {
     const root = document.documentElement;
-    // the colours cross-fade while the theme changes (Duration/Feedback), then the transition is removed again
-    root.classList.add('srn-theme-changing');
-    if (theme === 'system') delete root.dataset.theme; else root.dataset.theme = theme;
-    try { localStorage.setItem('solve-theme', theme); } catch (e) { /* private window: the choice lasts this visit */ }
-    const t = setTimeout(() => root.classList.remove('srn-theme-changing'), 400);
-    return () => clearTimeout(t);
-  }, [theme]);
+    if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
+    try { localStorage.setItem('solve-theme', t); } catch (e) { /* private window: the choice lasts this visit */ }
+  };
+  useEffect(() => { applyTheme(theme); }, []); // first paint
+  // A new theme fades in over the old one (Duration/Enter/L, Easing/Default) with a View Transition of the whole page;
+  // where View Transitions are missing the colours cross-fade instead; with reduced motion it switches at once.
+  const changeTheme = (next) => {
+    if (next === theme) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = () => { flushSync(() => setTheme(next)); applyTheme(next); };
+    if (reduce) return go();
+    if (document.startViewTransition) { document.documentElement.classList.add('srn-theme-fade'); const vt = document.startViewTransition(go); vt.finished.finally(() => document.documentElement.classList.remove('srn-theme-fade')); return; }
+    const root = document.documentElement; root.classList.add('srn-theme-changing'); go(); setTimeout(() => root.classList.remove('srn-theme-changing'), 450);
+  };
   const openSettings = (pg = 'account') => { setSettingsPage(pg); setNavOpen(false); setSourcesOpen(false); };
   const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
@@ -303,7 +311,7 @@ export function App({ initial }) {
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
       {settingsPage ? (
         <main className="srn-pane" aria-label="Settings">
-          <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={setTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
+          <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={changeTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
             header={!wide && (
               <header className="srn-header">
                 <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
