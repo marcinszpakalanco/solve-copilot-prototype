@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link, Button as AriaButton } from 'react-aria-components';
+import { Link, Button as AriaButton, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
+import { SETTINGS_PAGES } from './Settings.jsx';
 import { Icon, LogoSolve } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
 
@@ -43,7 +44,32 @@ function NavigationTreeSection({ label, children }) {
 // the logo itself is Expand sidebar (it shows the sidebar icon on hover and focus), every icon keeps its place on the same
 // axis and names itself in a Tooltip, section titles keep their box empty, and the chat history (rows without icons) waits
 // for the expanded Sidebar. Expand/Width moves between the two; nothing moves inside.
-export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet }) {
+// Account: the Avatar is a MenuTrigger Button, the only control of the Bottom row; its Menu opens above it in a Popover
+// (Enter/Pop, Exit/Pop) with the person's name as the title, then Settings, Help and Sign out (Sidebar › Account menu).
+function AccountMenu({ isRail, onOpenSettings }) {
+  return (
+    <MenuTrigger>
+      <AriaButton aria-label="Account, Amara Okafor" className={({ isFocusVisible }) => cx('srn-sidebar-account', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
+        <span className="srn-avatar text-caption-strong-medium" aria-hidden="true">AO</span>
+        <span className="text-body-medium srn-sidebar-name">Amara Okafor</span>
+      </AriaButton>
+      <Popover placement="top start" offset={8} className="srn-popover srn-account-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
+        <p className="srn-menu-title text-caption-medium srn-text-secondary">amara.okafor@example.com</p>
+        <Menu aria-label="Account" onAction={(k) => { if (k === 'settings') onOpenSettings?.(); }} className="srn-menu">
+          {[['settings', 'Settings', 'settings', '⌘,'], ['help', 'Help', 'help-circle'], ['signout', 'Sign out', 'log-out']].map(([id, label, icon, kbd]) => (
+            <MenuItem key={id} id={id} textValue={label} className={({ isFocused, isFocusVisible }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused', isFocusVisible && 'effect-focus-inset-neutral')}>
+              <Icon name={icon} className="srn-icon srn-icon--s srn-text-secondary" />
+              <Text slot="label" className="text-body-medium srn-menu-item-content">{label}</Text>
+              {kbd && <span className="text-caption-medium srn-text-secondary">{kbd}</span>}
+            </MenuItem>
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
+  );
+}
+
+export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp }) {
   const isRail = !isExpanded && !inSheet;
   return (
     <nav className={cx('srn-sidebar', inSheet && 'srn-sidebar--sheet', isRail && 'is-rail')} aria-label="Chats and projects" id={inSheet ? undefined : 'main-nav'}>
@@ -61,6 +87,21 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
           <ButtonIcon icon={inSheet ? 'close' : 'sidebar'} label={collapseLabel} onPress={onCollapse} aria-expanded={inSheet ? undefined : true} aria-controls={inSheet ? undefined : 'main-nav'} aria-keyshortcuts={inSheet ? undefined : 'Meta+B'} />
         </span>
       </div>
+      {settingsPage ? (
+        // Settings navigation (Figma 3. Settings): Back to app and Search settings, then one list of pages, the open one current.
+        <>
+          <ul className="srn-nav-list srn-sidebar-actions motion-enter-fade">
+            <NavigationTreeItem label="Back to app" icon="arrow-left" onPress={onBackToApp} isRail={isRail} />
+            <NavigationTreeItem label="Search settings" icon="search" onPress={() => {}} isRail={isRail} />
+          </ul>
+          <div className="srn-sidebar-tree motion-enter-fade">
+            <ul className="srn-nav-list" aria-label="Settings">
+              {SETTINGS_PAGES.map((pg, i) => <NavigationTreeItem key={pg.id} label={pg.label} icon={pg.icon} isCurrent={pg.id === settingsPage} onPress={() => onOpenSettingsPage?.(pg.id)} isRail={isRail} />)}
+            </ul>
+          </div>
+        </>
+      ) : (
+        <>
       <ul className="srn-nav-list srn-sidebar-actions">
         <NavigationTreeItem label="New chat" icon="plus" onPress={onNewChat} isRail={isRail} />
         <NavigationTreeItem label="Search chats" icon="search" onPress={() => {}} isRail={isRail} />
@@ -75,9 +116,10 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
           </NavigationTreeSection>
         </div>
       </div>
+        </>
+      )}
       <div className="srn-sidebar-bottom">
-        <span className="srn-avatar text-caption-strong-medium" role="img" aria-label="Amara Okafor">AO</span>
-        <span className="text-body-medium srn-sidebar-name">Amara Okafor</span>
+        <AccountMenu isRail={isRail} onOpenSettings={onOpenSettings} />
       </div>
     </nav>
   );

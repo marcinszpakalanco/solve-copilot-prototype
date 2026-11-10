@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
+import { SettingsPage } from './serenity/Settings.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -120,6 +121,7 @@ const SCREENS = {
   sources: { chat: 'fasting', messages: FASTING, sources: true },
   share: { chat: 'fasting', messages: FASTING, share: true },
   failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
+  settings: { settings: 'account' },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -148,6 +150,10 @@ export function App({ initial }) {
   const [model, setModel] = useState('solve-1.5');
   const [webSearch, setWebSearch] = useState(false); // off by default (Marcin, Nov 9, 2026)
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
+  const [settingsPage, setSettingsPage] = useState(start.settings ?? null);
+  const openSettings = (pg = 'account') => { setSettingsPage(pg); setNavOpen(false); setSourcesOpen(false); };
+  const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -226,8 +232,11 @@ export function App({ initial }) {
   const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();
 
-  // ⌘B (Ctrl+B) collapses and expands the Sidebar (Sidebar keyboard shortcuts).
-  useEffect(() => { const on = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setSidebarOpen((o) => !o); } }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, []);
+  // ⌘B (Ctrl+B) collapses and expands the Sidebar; ⌘, (Ctrl+,) opens Settings (Sidebar keyboard shortcuts).
+  useEffect(() => { const on = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setSidebarOpen((o) => !o); }
+    if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setSettingsPage((pg) => pg ?? 'account'); }
+  }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, []);
   // Esc stops a streaming answer anywhere on the page.
   useEffect(() => { const on = (e) => { if (e.key === 'Escape' && isPending) stop(); }; window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on); }, [isPending]);
   // Keep the newest message in view.
@@ -261,7 +270,8 @@ export function App({ initial }) {
   const sidebar = (inSheet) => (
     <Sidebar projects={PROJECTS} chats={chats} currentChat={chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
-      onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen} />
+      onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
+      settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
   );
   const showSidebar = wide; // from 1024 the Sidebar is always there: expanded or as the rail
   const field = (
@@ -275,6 +285,16 @@ export function App({ initial }) {
   return (
     <div className={cx('srn-shell', showSidebar && 'has-sidebar', sourcesOpen && roomy && 'has-sources')}>
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
+      {settingsPage ? (
+        <main className="srn-pane" aria-label="Settings">
+          <SettingsPage pageId={settingsPage} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
+            header={!wide && (
+              <header className="srn-header">
+                <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
+              </header>
+            )} />
+        </main>
+      ) : (
       <main className="srn-pane" aria-label="Chat">
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
           {!wide && (
@@ -320,6 +340,7 @@ export function App({ initial }) {
           </>
         )}
       </main>
+      )}
 
       {/* Sources from 1440: a pane beside the thread. */}
       {roomy && (
@@ -340,6 +361,7 @@ export function App({ initial }) {
         </Modal>
       </ModalOverlay>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
+      <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>
 
       {/* Below 1024 the Sidebar opens as a Sheet position=start over a modal Scrim (Enter/Sheet, Enter/Scrim). */}
       <ModalOverlay isOpen={!wide && navOpen} onOpenChange={setNavOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">

@@ -327,3 +327,50 @@
 .srn-banner-link:hover { text-decoration: underline; }
 @media (max-width: 599px) { .srn-banner { flex-wrap: wrap; } .srn-banner-link { margin-inline-start: calc(var(--size-24) + var(--gap-12)); } }
 .srn-send-slot { display: inline-flex; }
+
+/* ---------- 3. Settings (Figma 3.0 Account) ---------- */
+.srn-settings { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: var(--gap-16); padding: var(--gap-32) var(--gap-16) var(--gap-128); }
+.srn-settings > .srn-header { align-self: stretch; margin: calc(var(--gap-32) * -1) calc(var(--gap-16) * -1) var(--gap-0); }
+.srn-page-header { align-self: stretch; padding: var(--gap-8) var(--gap-16); }
+.srn-page-header h1 { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-settings-panel { width: 100%; max-width: var(--layout-container-reading); display: flex; flex-direction: column; gap: var(--gap-24); }
+.srn-settings-photo { display: flex; flex-direction: column; align-items: center; gap: var(--gap-12); text-align: center; }
+.srn-settings-photo .srn-link { margin-block-start: var(--gap-0); }
+.srn-settings-avatar { position: relative; width: var(--size-128); height: var(--size-128); }
+.srn-avatar--xxxl { width: var(--size-128); height: var(--size-128); background: var(--color-fill-azure-subtle); color: var(--color-text-azure-onsubtle); }
+.srn-settings-camera { position: absolute; inset-inline-end: var(--gap-0); inset-block-end: var(--gap-0); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default); }
+.srn-settings-identity { display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-settings-identity p { margin: var(--gap-0); }
+.srn-settings-name { color: var(--color-text-primary); }
+.srn-settings-row { display: flex; align-items: center; gap: var(--gap-16); }
+.srn-settings-row-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-4); color: var(--color-text-primary); }
+.srn-settings-row-text > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srn-settings-fields { display: flex; flex-direction: column; gap: var(--gap-24); }
+.srn-settings-actions { display: flex; align-items: center; gap: var(--gap-8); }
+.srn-settings-empty { align-items: center; padding-block: var(--gap-64); text-align: center; }
+.srn-settings-empty p { margin: var(--gap-0); }
+
+/* Serenity TextField / Select, size m: Label, then the Group box 44 high (Surface/Default, Stroke/Default, Control/XL,
+   Field/Default); hover darkens the stroke (Feedback/Hover), focus draws Focus/Neutral. */
+.srn-field { display: flex; flex-direction: column; gap: var(--gap-8); min-width: var(--gap-0); }
+.srn-label { color: var(--color-text-primary); }
+.srn-field-group { display: flex; align-items: center; gap: var(--gap-8); min-height: var(--component-height-field-m); padding: var(--gap-0) var(--gap-12); background: var(--color-surface-default); border: var(--stroke-default) solid var(--color-stroke-default);
+  border-radius: var(--radius-control-xl); color: var(--color-text-primary); transition: border-color var(--motion-duration-feedback) var(--motion-easing-default); }
+.srn-field-group:hover { border-color: var(--color-stroke-control); }
+.srn-field-group:focus-within, .srn-field-group.is-focused { border-color: var(--color-stroke-control); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
+.srn-field-input { flex: 1; min-width: var(--gap-0); border: none; background: transparent; color: inherit; outline: none; padding: var(--gap-0); font: inherit; text-align: start; }
+input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
+.srn-field-select { cursor: pointer; width: 100%; font: inherit; }
+.srn-field-select .srn-field-input { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srn-field-chevron { color: var(--color-icon-secondary); flex: none; }
+.srn-field-prefix { display: inline-flex; align-items: center; gap: var(--gap-4); padding: var(--gap-4) var(--gap-8); margin-inline-start: calc(var(--gap-4) * -1); border: none; border-inline-end: var(--stroke-default) solid var(--color-stroke-default); border-radius: var(--radius-control-m); background: transparent; color: var(--color-text-primary); cursor: pointer; font: inherit; outline: none; }
+.srn-field-prefix:hover { background: var(--color-fill-tertiary-hover); }
+.srn-field-popover { min-width: calc(var(--size-160) + var(--size-80)); max-height: var(--size-320); overflow: auto; }
+
+/* Account in the Sidebar's Bottom row: a MenuTrigger Button the width of the row, Avatar on the icon axis. */
+.srn-sidebar-account { display: flex; align-items: center; gap: var(--gap-8); flex: 1; min-width: var(--gap-0); padding: var(--gap-0); padding-inline-end: var(--gap-8); border: none; background: transparent; border-radius: var(--radius-control-full); color: inherit; cursor: pointer; text-align: start; font: inherit; outline: none; }
+.srn-sidebar-account[data-hovered] { background: var(--color-fill-tertiary-hover); }
+.srn-sidebar.is-rail .srn-sidebar-account { flex: none; width: var(--size-32); padding: var(--gap-0); }
+.srn-account-popover { min-width: calc(var(--size-160) + var(--size-80)); }
+.srn-menu-title { margin: var(--gap-0); padding: var(--gap-12) var(--gap-16) var(--gap-4); }
+@media (max-width: 1023px) { .srn-page-header { padding-inline: var(--gap-0); } .srn-page-header, .srn-settings-panel { max-width: var(--layout-container-reading); width: 100%; align-self: center; } }

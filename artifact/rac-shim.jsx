@@ -169,15 +169,17 @@ export const Link = forwardRef(function Link(props, ref) {
 // ---------- Plain wrappers ----------
 export function Heading({ level = 3, children, ...p }) { const H = `h${level}`; return <H {...p}>{children}</H>; }
 export function Text({ slot, children, elementType = 'span', ...p }) { const E = elementType; return <E {...p}>{children}</E>; }
-export function Label({ children, ...p }) { return <label {...p}>{children}</label>; }
+export function Label({ children, ...p }) { const f = useContext(FieldCtx); return <label htmlFor={f?.id} {...p}>{children}</label>; }
 export function Toolbar({ children, className, ...p }) { return <div role="toolbar" aria-orientation="horizontal" {...p} className={call(className, {})}>{children}</div>; }
 
 // ---------- TextField / TextArea ----------
 const FieldCtx = createContext(null);
-export function TextField({ children, value, onChange, className, autoFocus, ...p }) {
+let fieldUid = 0;
+export function TextField({ children, value, onChange, className, autoFocus, type, ...p }) {
+  const [id] = useState(() => `field-${++fieldUid}`);
   return (
     <div className={call(className, {})}>
-      <FieldCtx.Provider value={{ value, onChange, autoFocus, ariaLabel: p['aria-label'] }}>{children}</FieldCtx.Provider>
+      <FieldCtx.Provider value={{ value, onChange, autoFocus, ariaLabel: p['aria-label'], id, type }}>{children}</FieldCtx.Provider>
     </div>
   );
 }
@@ -204,7 +206,7 @@ export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
 export const Input = forwardRef(function Input({ className, ...p }, ref) {
   const f = useContext(FieldCtx) || {};
   const { st, handlers, data } = useInteractions();
-  return <input {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
+  return <input id={f.id} type={f.type} {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
 });
 
 // ---------- Disclosure ----------
