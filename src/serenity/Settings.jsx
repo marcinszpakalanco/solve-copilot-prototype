@@ -111,7 +111,7 @@ export function SettingsAccount({ onSaved }) {
       <div className="srn-settings-photo motion-load-fade" style={{ '--i': 0 }}>
         <div className="srn-settings-avatar">
           <span className="srn-avatar srn-avatar--xxxl text-subtitle-large" role="img" aria-label={p.name}>{p.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
-          <ButtonIcon icon="camera" label="Change photo" size="s" variant="solid" tone="secondary" className="srn-rounded srn-settings-camera" />
+          <ButtonIcon icon="camera" label="Change photo" size="s" variant="solid" tone="primary" className="srn-rounded srn-settings-camera" />
         </div>
         <a href="#" className="srn-link text-label-medium" onClick={(e) => e.preventDefault()}>Edit photo</a>
         <div className="srn-settings-identity">

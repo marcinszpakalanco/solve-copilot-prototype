@@ -432,3 +432,14 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-button--solid.srn-tone--danger { background: var(--color-fill-danger-default); color: var(--color-text-ondanger-default); }
 .srn-button--solid.srn-tone--danger[data-hovered] { background: var(--color-fill-danger-hover); }
 .srn-button--solid.srn-tone--danger[data-pressed] { background: var(--color-fill-danger-pressed); }
+/* Comment 31: Save changes sits Gap/40 below the last field, like the gap between groups (SR-160). */
+.srn-settings-actions { margin-block-start: var(--gap-16); }
+/* Comment 37: Instructions is taller on tablets and phones (TextArea size l). */
+@media (max-width: 1023px) { .srn-project-instructions { min-height: var(--size-96); } }
+/* Comments 33/34: below 1024 the Language row shows its value with a chevron (SR-161), not a field box. */
+@media (max-width: 1023px) {
+  .srn-settings-select { width: auto; }
+  .srn-settings-select .srn-field-group { border-color: transparent; background: transparent; box-shadow: none; padding-inline: var(--gap-8) var(--gap-0); gap: var(--gap-4); }
+  .srn-settings-select .srn-field-input { color: var(--color-text-secondary); text-align: end; }
+  .srn-settings-select .srn-field-chevron { transform: rotate(-90deg); }
+}
