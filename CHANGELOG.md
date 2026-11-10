@@ -2,6 +2,8 @@
 
 ## Unreleased · more states
 
+- New project in the Sidebar opens the New project Dialog (Project name, Instructions, Create project). Each project chat has a More menu: Rename (in place), Move to project › (the other projects), Remove from project (both with Undo in a Toast, SR-061) and Delete chat (Dialog, Modal width=s). Figma comments 40 and 41; ?screen=new-project.
+
 - Under the person's message: Toolbar: Message with Copy (copy-check) and Edit (the text goes back in the field, focused), on hover and focus within on desktop, always on touch (Figma comment 39).
 
 - Projects (Figma 4.0 to 4.5): a Sidebar project opens its page: the name, PromptField "Start a chat in this project" (the new chat joins the project's list), Instructions (saved as typed), the project's chats or the EmptyState; the More button opens Rename project (in place, Enter saves, Esc cancels) and Delete project (Dialog in Modal width=s, Cancel then a danger Delete, Toast "Project deleted"). ?screen=project, project-chats, project-delete.

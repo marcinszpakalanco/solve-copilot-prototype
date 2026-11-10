@@ -50,9 +50,86 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
   );
 }
 
+// Chat actions (Figma 4.6, 4.7): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
+// Move to project › (a second level with the other projects), Remove from project, Delete chat. Arrow keys move, Esc closes.
+function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
+  const [open, setOpen] = useState(false);
+  const [level, setLevel] = useState('main');
+  const wrap = useRef(null);
+  const panel = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    requestAnimationFrame(() => panel.current?.querySelector('[role=menuitem]')?.focus());
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open, level]);
+  const choose = (f) => { setOpen(false); setLevel('main'); f(); };
+  const onKey = (e) => {
+    const items = [...(panel.current?.querySelectorAll('[role=menuitem]') ?? [])]; const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    if (e.key === 'Escape') { e.preventDefault(); if (level === 'move') setLevel('main'); else { setOpen(false); wrap.current?.querySelector('button')?.focus(); } }
+    if (e.key === 'ArrowLeft' && level === 'move') { e.preventDefault(); setLevel('main'); }
+  };
+  const item = (label, onPress, extra) => (
+    <button type="button" role="menuitem" className="srn-menu-item motion-feedback-hover" onClick={onPress}>
+      <span className="text-body-medium srn-menu-item-content">{label}</span>{extra}
+    </button>
+  );
+  return (
+    <span ref={wrap} className="srn-chat-menu" data-open={open || undefined}>
+      <ButtonIcon icon="more" label={`Actions for ${chat.title}`} size="xs" aria-haspopup="menu" aria-expanded={open} onPress={() => { setLevel('main'); setOpen((o) => !o); }} />
+      {open && (
+        <div ref={panel} role="menu" aria-label={level === 'main' ? 'Chat actions' : 'Move to project'} className="srn-popover srn-chat-popover effect-elevation-overlay motion-enter-pop" onKeyDown={onKey}>
+          <div className="srn-menu" key={level}>
+            {level === 'main' ? (
+              <>
+                {item('Rename', () => choose(onRename))}
+                {item('Move to project', () => setLevel('move'), <Icon name="chevron-right" className="srn-icon srn-icon--s srn-text-secondary" />)}
+                {item('Remove from project', () => choose(onRemove))}
+                {item('Delete chat', () => choose(onDelete))}
+              </>
+            ) : (
+              <>
+                {projects.length ? projects.map((p) => item(p.name, () => choose(() => onMove(p)))) : <p className="text-body-small srn-text-secondary srn-menu-empty">No other projects</p>}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </span>
+  );
+}
+
+function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(chat.title);
+  const ref = useRef(null);
+  useEffect(() => { if (editing) { setValue(chat.title); requestAnimationFrame(() => { ref.current?.focus(); ref.current?.select(); }); } }, [editing]);
+  const save = () => { const v = value.trim(); if (v && v !== chat.title) onRename(v); setEditing(false); };
+  return (
+    <li className={cx('srn-project-chat-row', chat.isNew && 'motion-enter-item')}>
+      {editing ? (
+        <TextField aria-label="Chat name" value={value} onChange={setValue} className="srn-project-chat srn-project-chat--edit">
+          <Input ref={ref} className="srn-project-chat-input text-body-strong-medium" onBlur={save}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); setEditing(false); } }} />
+          <span className="text-body-small srn-text-secondary">{chat.when}</span>
+        </TextField>
+      ) : (
+        <Link href="#" onPress={() => onOpen(chat)} className={({ isFocusVisible }) => cx('srn-project-chat', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
+          <span className="text-body-strong-medium srn-project-chat-title">{chat.title}</span>
+          <span className="text-body-small srn-text-secondary">{chat.when}</span>
+        </Link>
+      )}
+      {!editing && <ChatMenu chat={chat} projects={projects} onRename={() => setEditing(true)} onMove={onMove} onRemove={onRemove} onDelete={onDelete} />}
+    </li>
+  );
+}
+
 // 4.0 / 4.2 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
 // typed), then the project's chats (GridListHeader over GridListItem rows, Gap/2, no card) or the EmptyState.
-export function ProjectPage({ project, field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming }) {
+export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete }) {
   return (
     <section key={project.id} className="srn-start srn-project motion-navigate-fade" aria-labelledby="project-title">
       {header}
@@ -72,13 +149,9 @@ export function ProjectPage({ project, field, header, onRename, onAskDelete, onI
           <section className="srn-settings-group motion-load-fade" style={{ '--i': 3 }} aria-labelledby="project-chats">
             <h2 id="project-chats" className="text-label-strong-medium srn-settings-group-title">Chats</h2>
             <ul className="srn-project-chats">
-              {project.chats.map((c, i) => (
-                <li key={c.id} className={c.isNew ? 'motion-enter-item' : undefined}>
-                  <Link href="#" onPress={() => onOpenChat(c)} className={({ isFocusVisible }) => cx('srn-project-chat', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-                    <span className="text-body-strong-medium srn-project-chat-title">{c.title}</span>
-                    <span className="text-body-small srn-text-secondary">{c.when}</span>
-                  </Link>
-                </li>
+              {project.chats.map((c) => (
+                <ChatRow key={c.id} chat={c} projects={otherProjects} onOpen={onOpenChat}
+                  onRename={(v) => onChatRename(c, v)} onMove={(p) => onChatMove(c, p)} onRemove={() => onChatRemove(c)} onDelete={() => onChatDelete(c)} />
               ))}
             </ul>
           </section>
@@ -95,6 +168,47 @@ export function ProjectPage({ project, field, header, onRename, onAskDelete, onI
 }
 
 export { ProjectMenu };
+
+// Delete chat (Figma 4.8): Dialog in Modal width=s; it cannot be undone (SR-060, SR-061).
+export function DeleteChatDialog({ chat, close, onDelete }) {
+  if (!chat) return null;
+  return (
+    <div className="srn-dialog">
+      <div className="srn-dialog-header"><Heading level={2} slot="title" className="text-subtitle-small">Delete {chat.title}?</Heading></div>
+      <p className="text-body-medium srn-text-secondary srn-dialog-text">This deletes the chat and its answers. You can’t undo this.</p>
+      <div className="srn-dialog-actions">
+        <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
+        <Button variant="solid" tone="danger" size="m" onPress={() => { onDelete(); close(); }}>Delete chat</Button>
+      </div>
+    </div>
+  );
+}
+
+// New project (Figma 4.1): Dialog in Modal width=s: Project name, Instructions (optional), Cancel and Create.
+export function NewProjectDialog({ close, onCreate }) {
+  const [name, setName] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const create = (e) => { e?.preventDefault(); if (!name.trim()) return; onCreate(name.trim(), instructions); close(); };
+  return (
+    <form className="srn-dialog" onSubmit={create}>
+      <div className="srn-dialog-header"><Heading level={2} slot="title" className="text-subtitle-small">New project</Heading></div>
+      <div className="srn-dialog-fields">
+        <TextField className="srn-field" value={name} onChange={setName} autoFocus>
+          <Label className="srn-label text-label-strong-small">Project name</Label>
+          <div className="srn-field-group effect-field-default"><Input className="srn-field-input text-body-medium" placeholder="For example: Cardiology research" /></div>
+        </TextField>
+        <TextField className="srn-field" value={instructions} onChange={setInstructions}>
+          <Label className="srn-label text-label-strong-small">Instructions<span className="text-label-small srn-text-secondary"> Optional</span></Label>
+          <div className="srn-field-group srn-field-group--area effect-field-default"><TextArea className="srn-field-input text-body-medium srn-project-instructions" rows={3} placeholder="How Solve should answer in this project" /></div>
+        </TextField>
+      </div>
+      <div className="srn-dialog-actions">
+        <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
+        <Button type="submit" variant="solid" tone="primary" size="m">Create project</Button>
+      </div>
+    </form>
+  );
+}
 
 // 4.5 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
 export function DeleteProjectDialog({ project, close, onDelete }) {

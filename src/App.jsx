@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
-import { INITIAL_PROJECTS, ProjectPage, ProjectMenu, DeleteProjectDialog } from './serenity/Project.jsx';
+import { INITIAL_PROJECTS, ProjectPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -127,6 +127,7 @@ const SCREENS = {
   project: { project: 'nutrition' },
   'project-chats': { project: 'cardio' },
   'project-delete': { project: 'cardio', deleteProject: true },
+  'new-project': { newProject: true },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -164,6 +165,19 @@ export function App({ initial }) {
   const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
   const project = projects.find((p) => p.id === projectId) ?? null;
   const patchProject = (id, f) => setProjects((ps) => ps.map((p) => (p.id === id ? f(p) : p)));
+  const [newProjectOpen, setNewProjectOpen] = useState(!!start.newProject);
+  const [chatToDelete, setChatToDelete] = useState(null);
+  // A Toast with Undo for what acts at once (move, remove; SR-061); the last text stays while it slides out.
+  const [undo, setUndo] = useState(null);
+  const undoText = useRef('');
+  const undoTimer = useRef();
+  const offerUndo = (text, revert) => { undoText.current = text; setUndo({ text, revert }); clearTimeout(undoTimer.current); undoTimer.current = setTimeout(() => setUndo(null), 5000); };
+  const createProject = (name, instructions) => { const id = `proj-${Date.now()}`; setProjects((ps) => [{ id, name, instructions, chats: [] }, ...ps]); openProject(id); };
+  const snapshot = () => projects;
+  const chatRename = (c, v) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.map((x) => (x.id === c.id ? { ...x, title: v } : x)) })); setChats((cs) => cs.map((x) => (x.id === c.id ? { ...x, title: v } : x))); };
+  const chatMove = (c, target) => { const before = snapshot(); setProjects((ps) => ps.map((p) => (p.id === projectId ? { ...p, chats: p.chats.filter((x) => x.id !== c.id) } : p.id === target.id ? { ...p, chats: [{ ...c, isNew: false }, ...p.chats] } : p))); offerUndo(`Moved to ${target.name}`, () => setProjects(before)); };
+  const chatRemove = (c) => { const before = snapshot(); patchProject(projectId, (p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id) })); offerUndo('Removed from project', () => setProjects(before)); };
+  const chatDelete = (c) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id) })); setChats((cs) => cs.filter((x) => x.id !== c.id && x.title !== c.title)); setToast('chat-deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
   // Theme (Settings › Personalization): System follows the device; Light and Dark set data-theme on the root, kept in
   // localStorage for the next visit (a convenience: the page works without it). ?theme= still wins for QA.
   const [theme, setTheme] = useState(() => {
@@ -313,7 +327,7 @@ export function App({ initial }) {
   useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
-    <Sidebar projects={projects} currentProject={settingsPage ? null : projectId} onOpenProject={openProject} chats={chats} currentChat={projectId || settingsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
+    <Sidebar projects={projects} currentProject={settingsPage ? null : projectId} onOpenProject={openProject} onNewProject={() => { setNavOpen(false); setNewProjectOpen(true); }} chats={chats} currentChat={projectId || settingsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
       onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
       settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
@@ -344,7 +358,8 @@ export function App({ initial }) {
           <ProjectPage project={project} renaming={renaming} setRenaming={setRenaming}
             onRename={(v) => patchProject(project.id, (p) => ({ ...p, name: v }))}
             onInstructions={(v) => patchProject(project.id, (p) => ({ ...p, instructions: v }))}
-            onOpenChat={openProjectChat}
+            onOpenChat={openProjectChat} otherProjects={projects.filter((p) => p.id !== project.id)}
+            onChatRename={chatRename} onChatMove={chatMove} onChatRemove={chatRemove} onChatDelete={(c) => setChatToDelete(c)}
             field={<PromptField value={prompt} onChange={setPrompt} onSubmit={startInProject} onStop={stop} isPending={false}
               size={wide ? 'l' : 'm'} placeholder="Start a chat in this project" model={model} onModelChange={setModel}
               webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
@@ -427,6 +442,18 @@ export function App({ initial }) {
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
       <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>
       <Toast isOpen={toast === 'deleted'} tone="neutral">Project deleted</Toast>
+      <Toast isOpen={toast === 'chat-deleted'} tone="neutral">Chat deleted</Toast>
+      <Toast isOpen={!!undo} tone="neutral" actionLabel="Undo" onAction={() => { undo?.revert(); setUndo(null); }}>{undo?.text ?? undoText.current}</Toast>
+      <ModalOverlay isOpen={!!chatToDelete} onOpenChange={(o) => { if (!o) setChatToDelete(null); }} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog role="alertdialog" aria-label="Delete chat" className="srn-dialog-wrap">{({ close }) => <DeleteChatDialog chat={chatToDelete} close={close} onDelete={() => chatDelete(chatToDelete)} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
+      <ModalOverlay isOpen={newProjectOpen} onOpenChange={setNewProjectOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog aria-label="New project" className="srn-dialog-wrap">{({ close }) => <NewProjectDialog close={close} onCreate={createProject} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
       {/* Delete project: Dialog in Modal width=s, centred (SR-060). */}
       <ModalOverlay isOpen={deleteOpen && !!project} onOpenChange={setDeleteOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
         <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
