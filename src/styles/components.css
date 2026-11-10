@@ -93,6 +93,11 @@
 
 /* Message, variant=subtle */
 .srn-message-row { display: flex; justify-content: flex-end; }
+.srn-message-row--person { flex-direction: column; align-items: flex-end; gap: var(--gap-4); }
+/* the person's Toolbar: Message fades in on hover and focus within; opacity, so it stays in the tab order; always on touch */
+.srn-toolbar-person { opacity: 0; transition: opacity var(--motion-duration-enter-s) var(--motion-easing-enter); }
+.srn-message-row--person:is(:hover, :focus-within) .srn-toolbar-person { opacity: 1; }
+@media (hover: none) { .srn-toolbar-person { opacity: 1; } }
 .srn-message { max-width: 80%; padding: var(--gap-10) var(--gap-16); border-radius: var(--radius-container-l); white-space: pre-wrap; }
 .srn-message--subtle { background: var(--color-surface-sunken); color: var(--color-text-primary); }
 

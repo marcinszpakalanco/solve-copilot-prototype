@@ -10,10 +10,25 @@ import { CodeBlock, AnswerFigure, SourcePreview, SOURCES, Banner } from './Extra
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Serenity Message, content=text, variant=subtle: the person's message, right-aligned (Enter/Item when it arrives).
-export function Message({ children, index = 0 }) {
+// Under it a Toolbar: Message with the person's own actions, Copy and Edit (rating and Regenerate are for answers only):
+// on desktop it fades in on hover and focus within (Enter/Fade, kept in the tab order), on touch it is always shown.
+export function Message({ children, index = 0, onEdit }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const text = typeof children === 'string' ? children : '';
+  const copy = async () => { try { await navigator.clipboard.writeText(text); } catch (e) { /* the prototype still confirms */ } setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 2000); };
   return (
-    <div className="srn-message-row motion-enter-item" style={{ '--i': index }}>
+    <div className="srn-message-row srn-message-row--person motion-enter-item" style={{ '--i': index }}>
       <div className="srn-message srn-message--subtle text-body-large">{children}</div>
+      {text && (
+        <Toolbar aria-label="Message actions" className="srn-toolbar-message srn-toolbar-person">
+          <ButtonIcon label={copied ? 'Copied' : 'Copy'} size="xs" onPress={copy}
+            icon={<span className={cx('motion-feedback-icon', copied && 'is-on')} data-motion-play={copied || undefined}><Icon name="copy" data-motion-part="off" /><Icon name="check" data-motion-part="on" /></span>} />
+          {onEdit && <ButtonIcon icon="edit" label="Edit" size="xs" onPress={() => onEdit(text)} />}
+          <span className="srn-visually-hidden" role="status" aria-live="polite">{copied ? 'Copied' : ''}</span>
+        </Toolbar>
+      )}
     </div>
   );
 }

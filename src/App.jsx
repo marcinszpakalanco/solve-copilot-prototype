@@ -259,6 +259,8 @@ export function App({ initial }) {
     patchProject(pid, (p) => ({ ...p, chats: [{ id: `p-${Date.now()}`, title, when: 'Just now', isNew: true }, ...p.chats] }));
     setProjectId(null); setViewKey((k) => k + 1); send(text);
   };
+  // Edit on the person's message puts its text back in the field, focused at the end, to change and send again.
+  const editMessage = (text) => { setPrompt(text); requestAnimationFrame(() => { const t = document.querySelector('.srn-pane .srn-prompt textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }); };
   const openProjectChat = (c) => { const known = chats.find((x) => x.id === c.id || x.title === c.title); if (known) openChat(known.id); else { setProjectId(null); setChatId(null); setMessages([]); setViewKey((k) => k + 1); send(c.title); } };
   const deleteProject = () => { const name = project?.name; setProjects((ps) => ps.filter((p) => p.id !== projectId)); newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
   const newChat = () => { reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
@@ -390,7 +392,7 @@ export function App({ initial }) {
               onScroll={onThreadScroll}>
               <div className="srn-column srn-thread-column">
                 {messages.map((m, i) => (m.role === 'user'
-                  ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i}>{m.text}</Message>)
+                  ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i} onEdit={editMessage}>{m.text}</Message>)
                   : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onRetry={retry} onOpenSources={() => setSourcesOpen(true)} />))}
               </div>
             </section>

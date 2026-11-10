@@ -2,6 +2,8 @@
 
 ## Unreleased · more states
 
+- Under the person's message: Toolbar: Message with Copy (copy-check) and Edit (the text goes back in the field, focused), on hover and focus within on desktop, always on touch (Figma comment 39).
+
 - Projects (Figma 4.0 to 4.5): a Sidebar project opens its page: the name, PromptField "Start a chat in this project" (the new chat joins the project's list), Instructions (saved as typed), the project's chats or the EmptyState; the More button opens Rename project (in place, Enter saves, Esc cancels) and Delete project (Dialog in Modal width=s, Cancel then a danger Delete, Toast "Project deleted"). ?screen=project, project-chats, project-delete.
 
 - Settings › Personalization (Figma 3.1): Appearance with the Theme row, a rounded ToggleButtonGroup (System, Light, Dark) whose plate slides to the choice (Feedback/Indicator); the whole prototype fades into the new theme (a View Transition over Duration/Enter/L; a colour cross-fade where View Transitions are missing; at once with reduced motion) and keeps the choice for the next visit; Language as a Select. ?screen=personalization opens it.
