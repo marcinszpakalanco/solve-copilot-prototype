@@ -8,7 +8,7 @@ GitHub is the source of truth. Vercel and the Claude artifact only show what is 
 2. **Branch and PR.** The work goes on a branch named `proto/<short-name>` and opens a PR that follows the template.
 3. **Preview.** Vercel builds a preview of every PR on its own address. After every push Claude also points the fixed address https://solve-copilot-preview.vercel.app at the newest preview, so Marcin only refreshes one link.
 4. **Review.** Marcin reviews the look and the code; Razvan can review the code too. One approval is needed to merge.
-5. **Merge.** `main` updates solve-copilot-prototype.vercel.app on its own. Claude then rebuilds and republishes the phone artifact.
+5. **Merge.** `main` updates https://solve-copilot-prototype-kappa.vercel.app on its own. Claude then rebuilds and republishes the phone artifact.
 6. **Close the loop.** Claude replies to the Figma comment with the link, resolves it and closes the issue.
 
 ## Checks on every PR
