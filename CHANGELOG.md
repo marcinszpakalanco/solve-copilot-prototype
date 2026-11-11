@@ -2,6 +2,7 @@
 
 ## Unreleased · doctor content
 
+- docs/serenity-mapping.md: a table for Razvan mapping each part of the Copilot UI to its Serenity 2.0 component, the prototype file that builds it and the open gaps (MenuItem danger tone, Menu spacing).
 - New project dialog: the submit button says Add project, not Create project (Serenity chapter 16, Marcin, Nov 11, 2026). Figma 4.x changed first.
 - Figma sync (Nov 11, 2026): list rows run 12 px past the column with 12 px inside on both sides (Figma 4.x, SR-285); the chat menu has icons (edit, folder, minus-circle, delete), the submenu chevron, a Separator and Delete chat in Text/Danger, and Move to project › lists New project, which moves the chat into the project it creates (4.17, 4.18); the Chat header More opens the same menu, with Remove from project only for a chat in a project, Rename in a Dialog (2.12); 4.1 No projects says "Add your first project to keep its chats and instructions together." with the action Add project.
 - Sample content now speaks to a doctor, not a patient (Marcin, Nov 11, 2026, after the Solve brief: Solve is an AI layer for clinicians). Figma first, then the prototype; layout and components unchanged.
