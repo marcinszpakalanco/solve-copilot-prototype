@@ -143,8 +143,9 @@
 .srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-out var(--motion-duration-enter-l) var(--motion-easing-default) both; }
 /* the new hint waits until the old one has gone (opacity 0 at the top), then rises from below */
 .srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-in var(--motion-duration-enter-l) var(--motion-easing-enter) var(--motion-duration-enter-l) both; }
-@keyframes srn-hint-in { from { opacity: 0; transform: translateY(50%); } to { opacity: 1; transform: none; } }
-@keyframes srn-hint-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
+/* opacity runs ahead of the movement: gone after 60 % of the way up, fully there halfway in */
+@keyframes srn-hint-in { 0% { opacity: 0; transform: translateY(50%); } 50% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes srn-hint-out { 0% { opacity: 1; transform: none; } 60% { opacity: 0; } 100% { opacity: 0; transform: translateY(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-fade-out var(--motion-duration-enter-l) linear both; }
   .srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-fade-in var(--motion-duration-enter-l) linear var(--motion-duration-enter-l) both; }
