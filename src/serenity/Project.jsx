@@ -304,7 +304,7 @@ export function NewProjectDialog({ close, onCreate }) {
       </div>
       <div className="srn-dialog-actions">
         <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
-        <Button type="submit" variant="solid" tone="primary" size="m">Create project</Button>
+        <Button type="submit" variant="solid" tone="primary" size="m">Add project</Button>
       </div>
     </form>
   );
