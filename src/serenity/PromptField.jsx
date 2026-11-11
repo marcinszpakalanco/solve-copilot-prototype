@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, MenuItem, Button as AriaButton, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
@@ -54,7 +54,26 @@ function ModelMenu({ model, onModelChange }) {
 // Serenity PromptField: the text area on top, the tool row below, the send button from focus or the first character.
 // While an answer streams (isPending) send turns into Stop. Enter sends, Shift+Enter breaks the line, Esc stops.
 // attachments=on shows GridListItem: File tiles above the text; isRecording=on swaps the tool row for the recording row.
-export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', model, onModelChange, webSearch, onWebSearchChange, autoFocus,
+// Rotating placeholder (as in Grok): on an empty field each hint stays HINT_MS, then leaves upward and fades out
+// (Duration/Exit/M, Easing/Exit) while the next comes up from below from opacity 0 (Duration/Enter/L, Easing/Enter).
+// It pauses while the person types; screen readers get one stable label. Reduced motion: the hints cross-fade in place.
+const HINT_MS = 3000;
+function RotatingPlaceholder({ hints, size }) {
+  const [i, setI] = useState(0);
+  const [prev, setPrev] = useState(null);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => { setPrev(n); return (n + 1) % hints.length; }), HINT_MS);
+    return () => clearInterval(t);
+  }, [hints.length]);
+  return (
+    <span className={cx('srn-prompt-hints', size === 'l' ? 'text-body-large' : 'text-body-medium')} aria-hidden="true">
+      {prev !== null && <span key={`out-${prev}-${i}`} className="srn-prompt-hint" data-motion-part="leave">{hints[prev]}</span>}
+      <span key={`in-${i}`} className="srn-prompt-hint" data-motion-part={prev === null ? undefined : 'enter'}>{hints[i]}</span>
+    </span>
+  );
+}
+
+export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', hints, model, onModelChange, webSearch, onWebSearchChange, autoFocus,
   attachments = [], onAttach, onRemoveAttachment, isRecording, isTranscribing, onRecord, onRecordCancel, onRecordSend, onRecordTranscribe }) {
   const ref = useRef(null);
   // After a transcription the text lands in the field: focus it with the caret at the end, ready to edit or send.
@@ -83,11 +102,12 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           {attachments.map((f) => <FileTile key={f.id} file={f} onRemove={() => onRemoveAttachment?.(f.id)} />)}
         </ul>
       )}
-      <TextField aria-label="Prompt" value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>
+      <TextField aria-label={hints ? 'Ask anything' : 'Prompt'} value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>
+        {hints && !value && <RotatingPlaceholder hints={hints} size={size} />}
         <TextArea
           ref={ref}
           rows={1}
-          placeholder={placeholder}
+          placeholder={hints ? '' : placeholder}
           className={cx('srn-prompt-input', size === 'l' ? 'text-body-large' : 'text-body-medium')}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
           onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }}

@@ -47,6 +47,8 @@ const INITIAL_CHATS = [
   { id: 'keto', title: 'Keto and cholesterol' },
 ];
 const STARTERS = ['Research a topic', 'Check a claim', 'Analyze a document', 'Check a video'];
+// The hints that rotate in the empty field of a new chat (Grok-style), one idea of what Solve can do at a time.
+const HINTS = ['Ask anything about health and science', 'Type @ to add context', 'Type / to use commands', 'Drop a lab report or a study to check it', 'Paste a link to fact-check a video'];
 
 // The scripted answer the prototype plays for any prompt.
 const ANSWER = {
@@ -335,7 +337,7 @@ export function App({ initial }) {
   const showSidebar = wide; // from 1024 the Sidebar is always there: expanded or as the rail
   const field = (
     <PromptField value={prompt} onChange={setPrompt} onSubmit={send} onStop={stop} isPending={isPending}
-      size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} model={model} onModelChange={setModel}
+      size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} hints={messages.length === 0 && !chatId ? HINTS : undefined} model={model} onModelChange={setModel}
       webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={wide && messages.length === 0}
       attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
       isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />
