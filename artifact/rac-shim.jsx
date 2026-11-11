@@ -41,9 +41,11 @@ export function TooltipTrigger({ children, delay = 600 }) {
   const timer = useRef(null);
   const show = (el, now) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setRect(el.getBoundingClientRect()); setOpen(true); }, now ? 0 : delay);
+    timer.current = setTimeout(() => { if (!el.isConnected) return; setRect(el.getBoundingClientRect()); setOpen(true); }, now ? 0 : delay);
   };
   const hide = () => { clearTimeout(timer.current); setOpen(false); };
+  // a trigger that re-renders (Copy to Copied) closes its tooltip
+  useEffect(() => { if (!open) return; const t = setTimeout(() => setOpen(false), 4000); return () => clearTimeout(t); }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const kids = React.Children.toArray(children);
   return (
@@ -72,6 +74,7 @@ export function Tooltip({ children, className, placement = 'bottom', offset = 6 
     let top = placement === 'top' ? r.top - t.height - offset : r.bottom + offset;
     if (top + t.height > innerHeight - 4) top = r.top - t.height - offset;
     let left = r.left + r.width / 2 - t.width / 2;
+    if (placement === 'end' || placement === 'right') { top = r.top + r.height / 2 - t.height / 2; left = r.right + offset; }
     left = Math.max(4, Math.min(left, innerWidth - t.width - 4));
     setPos({ top, left });
   }, [ctx?.open, ctx?.rect]);
@@ -166,17 +169,23 @@ export const Link = forwardRef(function Link(props, ref) {
 // ---------- Plain wrappers ----------
 export function Heading({ level = 3, children, ...p }) { const H = `h${level}`; return <H {...p}>{children}</H>; }
 export function Text({ slot, children, elementType = 'span', ...p }) { const E = elementType; return <E {...p}>{children}</E>; }
-export function Label({ children, ...p }) { return <label {...p}>{children}</label>; }
+export function Label({ children, ...p }) { const f = useContext(FieldCtx); return <label htmlFor={f?.id} {...p}>{children}</label>; }
 export function Toolbar({ children, className, ...p }) { return <div role="toolbar" aria-orientation="horizontal" {...p} className={call(className, {})}>{children}</div>; }
 
 // ---------- TextField / TextArea ----------
 const FieldCtx = createContext(null);
-export function TextField({ children, value, onChange, className, autoFocus, ...p }) {
+let fieldUid = 0;
+export function TextField({ children, value, onChange, className, autoFocus, type, style, onKeyDown, ...p }) {
+  const [id] = useState(() => `field-${++fieldUid}`);
   return (
-    <div className={call(className, {})}>
-      <FieldCtx.Provider value={{ value, onChange, autoFocus, ariaLabel: p['aria-label'] }}>{children}</FieldCtx.Provider>
+    <div className={call(className, {})} style={style} onKeyDown={onKeyDown}>
+      <FieldCtx.Provider value={{ value, onChange, autoFocus, ariaLabel: p['aria-label'], id, type }}>{children}</FieldCtx.Provider>
     </div>
   );
+}
+// SearchField: a TextField whose input is type=search; Esc clears it (as React Aria does).
+export function SearchField(props) {
+  return <TextField {...props} type="search" onKeyDown={(e) => { if (e.key === 'Escape' && props.value) { e.preventDefault(); props.onChange?.(''); } }} />;
 }
 export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
   const f = useContext(FieldCtx) || {};
@@ -196,6 +205,12 @@ export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
       className={call(className, {})}
     />
   );
+});
+
+export const Input = forwardRef(function Input({ className, ...p }, ref) {
+  const f = useContext(FieldCtx) || {};
+  const { st, handlers, data } = useInteractions();
+  return <input id={f.id} type={f.type} aria-label={f.ariaLabel} {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
 });
 
 // ---------- Disclosure ----------
@@ -315,6 +330,7 @@ export function Menu({ children, className, onAction, selectedKeys = [], selecti
     </MenuListCtx.Provider>
   );
 }
+export function Separator({ className, ...p }) { return <div role="separator" className={call(className, {})} {...p} />; }
 export function MenuItem({ id, children, className, textValue }) {
   const list = useContext(MenuListCtx);
   const { st, handlers, data } = useInteractions({ onPointerEnter: (e) => { if (e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); } });
@@ -353,7 +369,7 @@ export function ModalOverlay({ isOpen, onOpenChange, isDismissable, className, c
   return createPortal(
     <div className={call(className, {})} data-exiting={exiting || undefined}
       onPointerDown={(e) => { if (isDismissable && e.target === e.currentTarget) onOpenChange?.(false); }}>
-      <ModalCtx.Provider value={{ exiting }}>{children}</ModalCtx.Provider>
+      <ModalCtx.Provider value={{ exiting, close: () => onOpenChange?.(false) }}>{children}</ModalCtx.Provider>
     </div>, document.body);
 }
 export function Modal({ children, className, ...p }) {
@@ -361,7 +377,8 @@ export function Modal({ children, className, ...p }) {
   return <div {...p} className={call(className, {})} data-exiting={m?.exiting || undefined}>{children}</div>;
 }
 export function Dialog({ children, className, ...p }) {
+  const m = useContext(ModalCtx);
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
-  return <section {...p} ref={ref} role="dialog" aria-modal="true" tabIndex={-1} className={call(className, {})}>{call(children, { close: () => {} })}</section>;
+  return <section {...p} ref={ref} role="dialog" aria-modal="true" tabIndex={-1} className={call(className, {})}>{call(children, { close: () => m?.close?.() })}</section>;
 }

@@ -1,7 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, MenuItem, Button as AriaButton, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
+import { FileTile, RecordingRow } from './Extras.jsx';
+import { usePresence } from './usePresence.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -51,29 +53,73 @@ function ModelMenu({ model, onModelChange }) {
 
 // Serenity PromptField: the text area on top, the tool row below, the send button from focus or the first character.
 // While an answer streams (isPending) send turns into Stop. Enter sends, Shift+Enter breaks the line, Esc stops.
-export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', model, onModelChange, webSearch, onWebSearchChange, autoFocus }) {
+// attachments=on shows GridListItem: File tiles above the text; isRecording=on swaps the tool row for the recording row.
+// Rotating placeholder (as in Grok): each hint stays fully visible for HINT_HOLD_MS, then leaves upward, reaching
+// opacity 0 at the top (Duration/Enter/L), and only then the next comes up from below from opacity 0 to 100
+// (Duration/Enter/L, delayed by the exit). Marcin, Nov 11, 2026. It stops while the person types; screen readers get
+// one stable label. Reduced motion: the hints fade out and in, in place.
+const HINT_HOLD_MS = 3000;
+const HINT_MOVE_MS = 800; // 2 × Duration/Enter/L: a slow drift; the fade itself is quick (keyframes)
+const HINT_MS = HINT_HOLD_MS + HINT_MOVE_MS * 1.3; // the next starts once the old one has faded (30 %)
+function RotatingPlaceholder({ hints, size }) {
+  const [i, setI] = useState(0);
+  const [prev, setPrev] = useState(null);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => { setPrev(n); return (n + 1) % hints.length; }), HINT_MS);
+    return () => clearInterval(t);
+  }, [hints.length]);
+  return (
+    <span className={cx('srn-prompt-hints', size === 'l' ? 'text-body-large' : 'text-body-medium')} aria-hidden="true">
+      {prev !== null && <span key={`out-${prev}-${i}`} className="srn-prompt-hint" data-motion-part="leave">{hints[prev]}</span>}
+      <span key={`in-${i}`} className="srn-prompt-hint" data-motion-part={prev === null ? undefined : 'enter'}>{hints[i]}</span>
+    </span>
+  );
+}
+
+export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', hints, model, onModelChange, webSearch, onWebSearchChange, autoFocus,
+  attachments = [], onAttach, onRemoveAttachment, isRecording, isTranscribing, onRecord, onRecordCancel, onRecordSend, onRecordTranscribe }) {
   const ref = useRef(null);
-  const hasValue = value.trim().length > 0;
+  // After a transcription the text lands in the field: focus it with the caret at the end, ready to edit or send.
+  const wasRecording = useRef(isRecording);
+  useEffect(() => {
+    if (wasRecording.current && !isRecording && value && ref.current) {
+      const t = ref.current; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`;
+    }
+    wasRecording.current = isRecording;
+  }, [isRecording, value]);
+  const hasValue = value.trim().length > 0 || attachments.length > 0;
   const submit = () => { if (hasValue && !isPending) onSubmit(value.trim()); };
+  // The send button pops in with the first character and pops out when the field empties (Enter/Pop, Exit/Pop).
+  const [sendMounted, sendExiting, sendEnd] = usePresence(isPending || hasValue);
+  // After a recording the tool row comes back with Enter/Fade (the recording row came in with Load/Fade).
+  const [fromRecording, setFromRecording] = React.useState(false);
+  useEffect(() => { if (isRecording) setFromRecording(true); }, [isRecording]);
   return (
     <form
       className={cx('srn-prompt', `srn-prompt--${size}`, 'effect-field-default', 'motion-feedback-hover')}
       onSubmit={(e) => { e.preventDefault(); submit(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } else if (e.key === 'Escape' && isRecording && !isTranscribing) { e.preventDefault(); onRecordCancel?.(); } }}
     >
-      <TextField aria-label="Prompt" value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>
+      {attachments.length > 0 && (
+        <ul className="srn-prompt-attachments" aria-label="Attached files">
+          {attachments.map((f) => <FileTile key={f.id} file={f} onRemove={() => onRemoveAttachment?.(f.id)} />)}
+        </ul>
+      )}
+      <TextField aria-label={hints ? 'Ask anything' : 'Prompt'} value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>
+        {hints && !value && <RotatingPlaceholder hints={hints} size={size} />}
         <TextArea
           ref={ref}
           rows={1}
-          placeholder={placeholder}
+          placeholder={hints ? '' : placeholder}
           className={cx('srn-prompt-input', size === 'l' ? 'text-body-large' : 'text-body-medium')}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
           onInput={(e) => { const t = e.currentTarget; t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; }}
         />
       </TextField>
-      <div className="srn-prompt-actions">
+      {isRecording ? <RecordingRow onCancel={onRecordCancel} onSend={onRecordSend} onTranscribe={onRecordTranscribe} isPending={isTranscribing} /> : (
+      <div className={cx('srn-prompt-actions', fromRecording && 'motion-enter-fade')}>
         <div className="srn-prompt-leading">
-          <ButtonIcon icon="plus" label="Add files" />
+          <ButtonIcon icon="plus" label="Add files" onPress={onAttach} />
           <SrnTooltip label={webSearch ? 'Web search is on' : 'Search the web'}>
             <ToggleButton aria-label="Search the web" isSelected={webSearch} onChange={onWebSearchChange}
               className={({ isFocusVisible }) => cx('srn-button-icon', 'srn-toggle-icon', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--s', 'motion-feedback-press', 'motion-feedback-select', isFocusVisible && 'effect-focus-neutral')}>
@@ -83,21 +129,24 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
         </div>
         <div className="srn-prompt-trailing">
           <ModelMenu model={model} onModelChange={onModelChange} />
-          <ButtonIcon icon="mic" label="Dictate" />
+          <ButtonIcon icon="mic" label="Dictate" onPress={onRecord} isDisabled={isPending} />
           {/* One button: it pops in with the first character (Enter/Pop), and send turns into Stop while the answer
               streams (Feedback/Icon, Toggle kind: arrow-up-stop), so the button never jumps. */}
-          {(isPending || hasValue) && (
+          {sendMounted && (
+            <span className={cx('srn-send-slot', 'motion-exit-pop', sendExiting && 'is-exiting')} onAnimationEnd={sendEnd}>
             <ButtonIcon key="primary" label={isPending ? 'Stop' : 'Send'} variant="solid" tone="primary" className="motion-enter-pop"
-              type={isPending ? 'button' : 'submit'} onPress={isPending ? onStop : undefined}
+              type={isPending ? 'button' : 'submit'} onPress={isPending ? onStop : undefined} isDisabled={sendExiting}
               icon={
                 <span className={cx('motion-feedback-icon', isPending && 'is-on')} data-motion-play={isPending || undefined}>
                   <Icon name="arrow-up" data-motion-part="off" />
                   <Icon name="stop" data-motion-part="on" />
                 </span>
               } />
+            </span>
           )}
         </div>
       </div>
+      )}
     </form>
   );
 }

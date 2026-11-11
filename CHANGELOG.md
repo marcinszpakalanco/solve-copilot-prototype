@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased · more states
+
+- Feedback round (Marcin, Nov 11, 2026): 1) a project or chat row's hover fill covers the whole row, its pin and More too; 2) the chat menu in a project is no longer cut (the new row's height animation clipped it) and flips above its button when there is no room below; 3) American names everywhere (Emily Carter, Jake Miller, Miller et al.; profile New York, +1), Figma first; 4) the account shows the Avatar photo from Figma instead of initials, in the Sidebar, Settings and Share; 5) the account button is the Avatar alone, as in Figma, with a soft ring on hover; 6) New chat in the header (below 1024) is a plus, Figma and prototype.
+- Projects, full flow from Figma 4.0–4.9 (Marcin, Nov 11, 2026): pinned projects on top of the list and in Pinned in the Sidebar, in the same order; on a pinned row the filled pin is a ToggleButton (Tooltip Unpin) that unpins it; the row and project-page More menu is Pin or Unpin, Edit details, a Separator, Delete (Text/Danger); Edit details opens a Dialog (name, instructions, Save changes, Toast Changes saved); Delete from the list asks in a Dialog over the list and leaves Toast Project deleted with the delete icon. Archive left out for now. Icons unpin and delete exported from Serenity 2. Screens: ?screen=projects-edit, ?screen=projects-delete.
+- Projects rows (Marcin, Figma #43 to #46, Nov 11, 2026): a pinned project shows the filled pin first, an unpinned one no leading slot; the pin toggle is gone, pinning sits in the row's More menu. New project is Button size s (40, the PageHeader Bar height Field/S).
+- Projects list on Serenity patterns (Marcin, Nov 11, 2026): PageHeader (title Subtitle/Medium, SR-274; New project as its action, last; below 1024 the Bar holds the menu and New project over the title, SR-276), no Your projects heading, a folder icon on every row, and the empty states (SR-237): first use (EmptyState l, ?screen=projects-empty) and no results (EmptyState m with Clear search). Figma: 4.0 rebuilt with PageHeader, new 4.1 No projects and 4.2 No results, the project screens renumbered 4.3 to 4.11.
+- Figma section 4 renumbered (Marcin, Nov 11, 2026): 4.0 is now Projects, the list of every project with Projects current in the Sidebar; the single project and its states moved to 4.1 to 4.9. 4.2 New project opens over the list, and its Dialog drops the close X since it has Cancel (SR-059).
+- Projects (Marcin, Nov 11, 2026; like Claude): a Projects row under Search chats in the Sidebar opens 4.9 Projects: the title with New project, Search projects, and every project as a row with Pin (ToggleButton, pin / pin filled) and More (Pin, Delete). The Sidebar section is now Pinned and lists only pinned projects; the project menu gains Pin to sidebar. Figma: Projects row in all 70 sidebars, section renamed Pinned, new section 4.0 Projects at five widths. Icons pin and pin-filled exported from Serenity 2.
+- Removed the New project row from the Sidebar (Marcin, Nov 11, 2026: to be solved another way). The New project Dialog stays reachable with ?screen=new-project.
+
+- New chat: the field no longer takes focus on load, so no caret blinks over the rotating hints until the person clicks or tabs into it.
+
+- New chat: the empty field rotates its hint (Grok-style): each stays 3 s, then drifts up slowly (800 ms, 2 × Duration/Enter/L) while it fades out quickly (gone at 30 %); the next then drifts up from below, fully visible after 25 % of its way; it stops while typing; reduced motion cross-fades. The browser tab says "Solve".
+
+- New project in the Sidebar opens the New project Dialog (Project name, Instructions, Create project). Each project chat has a More menu: Rename (in place), Move to project › (the other projects), Remove from project (both with Undo in a Toast, SR-061) and Delete chat (Dialog, Modal width=s). Figma comments 40 and 41; ?screen=new-project.
+
+- Under the person's message: Toolbar: Message with Copy (copy-check) and Edit (the text goes back in the field, focused), on hover and focus within on desktop, always on touch (Figma comment 39).
+
+- Projects (Figma 4.0 to 4.5): a Sidebar project opens its page: the name, PromptField "Start a chat in this project" (the new chat joins the project's list), Instructions (saved as typed), the project's chats or the EmptyState; the More button opens Rename project (in place, Enter saves, Esc cancels) and Delete project (Dialog in Modal width=s, Cancel then a danger Delete, Toast "Project deleted"). ?screen=project, project-chats, project-delete.
+
+- Settings › Personalization (Figma 3.1): Appearance with the Theme row, a rounded ToggleButtonGroup (System, Light, Dark) whose plate slides to the choice (Feedback/Indicator); the whole prototype fades into the new theme (a View Transition over Duration/Enter/L; a colour cross-fade where View Transitions are missing; at once with reduced motion) and keeps the choice for the next visit; Language as a Select. ?screen=personalization opens it.
+
+- Settings (Figma 3.0 Account): the Avatar at the bottom of the Sidebar opens the Account menu (Settings ⌘,, Help, Sign out); Settings swaps the Sidebar for its navigation (Back to app, Search settings, Account, Security, Personalization, Privacy and data, AI assistant) and shows Account: photo with Change photo, Email with Change, Name, Role, Country (Select), City (follows the country), Phone with the country code prefix, LinkedIn, Save changes (Feedback/Pending, then the Toast "Changes saved") and Discard once something changed. The other pages say they are not designed yet. ?screen=settings opens it.
+
+- Sidebar collapses to the rail (56, size s) instead of disappearing: logo, New chat, Search, the project icons and the account stay on one axis with their names in Tooltips; the logo is Expand sidebar (sidebar icon on hover); the chat history waits for the expanded Sidebar; Expand/Width between the two; ⌘B / Ctrl+B toggles.
+- Sources pane (from 1440) opens and closes with Expand/Width like the Sidebar; the rows replay Enter/Item on each opening.
+- Motion pass: the send button pops out when the field empties (Exit/Pop); the recording timer digits roll (Feedback/Value); the tool row fades back in after a recording (Enter/Fade); a removed file tile pops out before it goes (Exit/Pop); the source preview slides away toward its chip (Exit/Slide); the arrows of Try again and Open source nudge on hover (Feedback/Nudge).
+
+- Voice input: Dictate opens the recording row (cancel, waveform, timer, microphone, send). The waveform follows the PromptField component: bars 2 px wide (Size/2, Marcin's call; the component draws Size/4), Gap/2 apart, heights 4–20 in Icon/Primary, as many whole bars as the row holds. Pressing the microphone again transcribes (send pending) and puts the text in the field; send in the recording row does the same. The text goes to the chat only with the next Send. Esc cancels.
+- Files: Add files and the Analyze a document starter attach two sample files as tiles; sending shows the file messages and an answer that reads the PDF.
+- Code: a prompt about a script gets an answer with a CodeBlock (language, line numbers, Copy with the copy-check icon): a 13-line Python script in Code/Small with the component's syntax colours (keywords and names Text/Brand/Default, strings Text/Success, comments Text/Tertiary).
+- Source preview: Gap/12 padding, the texts Gap/4 apart and the link Gap/8 below them (Figma comment 17).
+- Image loading: a prompt about a chart shows Skeleton: Image with "Loading Figure 2…", then the chart.
+- Sources: hovering a citation previews the source (Popover: Source); pressing it opens the Sources panel, beside the thread from 1440 and as a Sheet from the end below.
+- Sharing: Share chat opens the Share dialog (add people, roles, general access, Copy link, Done) in a centred Modal, full width minus 16 at 390.
+- Couldn't answer: a Banner (subtle, danger, horizontal) in place of the answer, "We couldn't answer that" with Try again, which writes the answer again in the same place (Message: Response spec).
+- PromptField focus ring as the library draws it; the disclaimer under the prompt in Text/Tertiary.
+- New ?screen= ids: voice, files, files-done, files-attached, code, image, sources, share, failed. Sidebar chats Lab report summary, TikTok sleep hack check and Keto and cholesterol open the files, code and image chats.
+
 ## Unreleased · micro-interactions
 
 - A long sample answer (about 560 words) streams for about half a minute, so the thread can be scrolled while Solve works.

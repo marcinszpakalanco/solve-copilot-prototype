@@ -18,7 +18,7 @@ const r = await build({
 });
 const js = r.outputFiles.find(f => f.path.endsWith('.js')).text;
 const css = r.outputFiles.find(f => f.path.endsWith('.css')).text;
-const html = `<title>Solve Copilot prototype</title>
+const html = `<title>Solve</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" />
 <style>${css}</style>
