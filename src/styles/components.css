@@ -140,12 +140,13 @@
 /* Rotating placeholder: hints stacked in one clipped line over the empty field */
 .srn-prompt-hints { position: absolute; inset: var(--gap-0); pointer-events: none; color: var(--color-text-placeholder); } /* not clipped, so the fade shows */
 .srn-prompt-hint { position: absolute; inset-inline: var(--gap-0); inset-block-start: var(--gap-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-out var(--motion-duration-enter-l) var(--motion-easing-default) both; }
+.srn-prompt-hints { --srn-hint-move: calc(var(--motion-duration-enter-l) * 2); --srn-hint-gap: calc(var(--srn-hint-move) * 0.3); } /* slow drift (2 × Duration/Enter/L), quick fade */
+.srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-out var(--srn-hint-move) var(--motion-easing-default) both; }
 /* the new hint waits until the old one has gone (opacity 0 at the top), then rises from below */
-.srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-in var(--motion-duration-enter-l) var(--motion-easing-enter) var(--motion-duration-enter-l) both; }
-/* opacity runs ahead of the movement: gone after 60 % of the way up, fully there halfway in */
-@keyframes srn-hint-in { 0% { opacity: 0; transform: translateY(50%); } 50% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-@keyframes srn-hint-out { 0% { opacity: 1; transform: none; } 60% { opacity: 0; } 100% { opacity: 0; transform: translateY(-50%); } }
+.srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-in var(--srn-hint-move) var(--motion-easing-default) var(--srn-hint-gap) both; }
+/* opacity runs well ahead of the slow movement: gone after 30 % of the way up, fully there after 25 % of the way in */
+@keyframes srn-hint-in { 0% { opacity: 0; transform: translateY(50%); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes srn-hint-out { 0% { opacity: 1; transform: none; } 30% { opacity: 0; } 100% { opacity: 0; transform: translateY(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-fade-out var(--motion-duration-enter-l) linear both; }
   .srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-fade-in var(--motion-duration-enter-l) linear var(--motion-duration-enter-l) both; }

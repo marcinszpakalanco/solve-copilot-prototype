@@ -59,8 +59,8 @@ function ModelMenu({ model, onModelChange }) {
 // (Duration/Enter/L, delayed by the exit). Marcin, Nov 11, 2026. It stops while the person types; screen readers get
 // one stable label. Reduced motion: the hints fade out and in, in place.
 const HINT_HOLD_MS = 3000;
-const HINT_MOVE_MS = 400; // Duration/Enter/L, for each leg
-const HINT_MS = HINT_HOLD_MS + HINT_MOVE_MS * 2;
+const HINT_MOVE_MS = 800; // 2 × Duration/Enter/L: a slow drift; the fade itself is quick (keyframes)
+const HINT_MS = HINT_HOLD_MS + HINT_MOVE_MS * 1.3; // the next starts once the old one has faded (30 %)
 function RotatingPlaceholder({ hints, size }) {
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState(null);
