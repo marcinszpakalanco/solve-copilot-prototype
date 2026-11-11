@@ -138,13 +138,13 @@
 .srn-prompt:focus-within { border-color: var(--color-stroke-control); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
 .srn-prompt-field { display: flex; position: relative; }
 /* Rotating placeholder: hints stacked in one clipped line over the empty field */
-.srn-prompt-hints { position: absolute; inset: var(--gap-0); overflow: hidden; pointer-events: none; color: var(--color-text-placeholder); }
+.srn-prompt-hints { position: absolute; inset: var(--gap-0); pointer-events: none; color: var(--color-text-placeholder); } /* not clipped, so the fade shows */
 .srn-prompt-hint { position: absolute; inset-inline: var(--gap-0); inset-block-start: var(--gap-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-out var(--motion-duration-enter-l) var(--motion-easing-default) both; }
 /* the new hint waits until the old one has gone (opacity 0 at the top), then rises from below */
 .srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-in var(--motion-duration-enter-l) var(--motion-easing-enter) var(--motion-duration-enter-l) both; }
-@keyframes srn-hint-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
-@keyframes srn-hint-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-100%); } }
+@keyframes srn-hint-in { from { opacity: 0; transform: translateY(50%); } to { opacity: 1; transform: none; } }
+@keyframes srn-hint-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .srn-prompt-hint[data-motion-part="leave"] { animation: srn-hint-fade-out var(--motion-duration-enter-l) linear both; }
   .srn-prompt-hint[data-motion-part="enter"] { animation: srn-hint-fade-in var(--motion-duration-enter-l) linear var(--motion-duration-enter-l) both; }
