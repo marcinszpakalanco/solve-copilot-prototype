@@ -54,10 +54,13 @@ function ModelMenu({ model, onModelChange }) {
 // Serenity PromptField: the text area on top, the tool row below, the send button from focus or the first character.
 // While an answer streams (isPending) send turns into Stop. Enter sends, Shift+Enter breaks the line, Esc stops.
 // attachments=on shows GridListItem: File tiles above the text; isRecording=on swaps the tool row for the recording row.
-// Rotating placeholder (as in Grok): on an empty field each hint stays HINT_MS, then leaves upward and fades out
-// (Duration/Exit/M, Easing/Exit) while the next comes up from below from opacity 0 (Duration/Enter/L, Easing/Enter).
-// It pauses while the person types; screen readers get one stable label. Reduced motion: the hints cross-fade in place.
-const HINT_MS = 3000;
+// Rotating placeholder (as in Grok): each hint stays fully visible for HINT_HOLD_MS, then leaves upward, reaching
+// opacity 0 at the top (Duration/Enter/L), and only then the next comes up from below from opacity 0 to 100
+// (Duration/Enter/L, delayed by the exit). Marcin, Nov 11, 2026. It stops while the person types; screen readers get
+// one stable label. Reduced motion: the hints fade out and in, in place.
+const HINT_HOLD_MS = 3000;
+const HINT_MOVE_MS = 400; // Duration/Enter/L, for each leg
+const HINT_MS = HINT_HOLD_MS + HINT_MOVE_MS * 2;
 function RotatingPlaceholder({ hints, size }) {
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState(null);

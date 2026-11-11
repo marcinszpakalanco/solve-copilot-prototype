@@ -2,7 +2,7 @@
 
 ## Unreleased · more states
 
-- New chat: the empty field rotates its hint every 3 s (Grok-style): the old one leaves upward and fades out, the next comes up from below from opacity 0; it stops while typing; reduced motion cross-fades. The browser tab says "Solve".
+- New chat: the empty field rotates its hint (Grok-style): each stays 3 s, then leaves upward over 400 ms reaching opacity 0 at the top, and only then the next rises from below from opacity 0 to 100 over 400 ms; it stops while typing; reduced motion cross-fades. The browser tab says "Solve".
 
 - New project in the Sidebar opens the New project Dialog (Project name, Instructions, Create project). Each project chat has a More menu: Rename (in place), Move to project › (the other projects), Remove from project (both with Undo in a Toast, SR-061) and Delete chat (Dialog, Modal width=s). Figma comments 40 and 41; ?screen=new-project.
 
