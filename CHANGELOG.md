@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased · doctor content
+
+- Sample content now speaks to a doctor, not a patient (Marcin, Nov 11, 2026, after the Solve brief: Solve is an AI layer for clinicians). Figma first, then the prototype; layout and components unchanged.
+- Sidebar chats: Time-restricted eating and BP, eGFR calculation script, Video: magnesium for sleep, Statins and cognitive decline, Lipid panel review, Miller 2025, Figure 2. Projects: Patient education instead of Nutrition claims; project chats and the instructions example written for clinicians.
+- Starters: Check the evidence, Fact-check a claim, Review lab results (attaches the sample files), Check a patient's video. The rotating hints follow.
+- The main answer is written for a clinician: RCTs, office SBP, GRADE certainty, medication review, a clinical takeaway; no "ask your doctor". The lipid panel answer reads LDL-C against targets and names what is missing for an ASCVD risk estimate.
+- Code: the script is the 2021 CKD-EPI creatinine equation (eGFR 46, stage G3a, for the sample patient) instead of a sleep diary average; the eGFR chat opens it.
+- Sources carry the study type, size and year; the account role is Family physician.
+
 ## v0.2.0 · more states, micro-interactions, projects · 2026-11-11
 
 ### More states

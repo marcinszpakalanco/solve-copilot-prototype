@@ -39,59 +39,59 @@ const WORD_MS = 27; // one streamed word every 27 ms (twice the first speed, Mar
 const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS) || LOADER_RUN_MS;
 
 const INITIAL_CHATS = [
-  { id: 'fasting', title: 'Fasting and blood pressure' },
-  { id: 'vitd', title: 'Vitamin D dosage claims' },
-  { id: 'tiktok', title: 'TikTok sleep hack check' },
-  { id: 'statins', title: 'Statins and memory' },
-  { id: 'labs', title: 'Lab report summary' },
-  { id: 'keto', title: 'Keto and cholesterol' },
+  { id: 'fasting', title: 'Time-restricted eating and BP' },
+  { id: 'vitd', title: 'eGFR calculation script' },
+  { id: 'tiktok', title: 'Video: magnesium for sleep' },
+  { id: 'statins', title: 'Statins and cognitive decline' },
+  { id: 'labs', title: 'Lipid panel review' },
+  { id: 'keto', title: 'Miller 2025, Figure 2' },
 ];
-const STARTERS = ['Research a topic', 'Check a claim', 'Analyze a document', 'Check a video'];
+const STARTERS = ['Check the evidence', 'Fact-check a claim', 'Review lab results', 'Check a patient\'s video'];
 // The hints that rotate in the empty field of a new chat (Grok-style), one idea of what Solve can do at a time.
-const HINTS = ['Ask anything about health and science', 'Type @ to add context', 'Type / to use commands', 'Drop a lab report or a study to check it', 'Paste a link to fact-check a video'];
+const HINTS = ['Ask about a patient, a drug or a study', 'Type @ to add context', 'Type / to use commands', 'Drop lab results or a study to review them', 'Paste a video link a patient sent to fact-check it'];
 
 // The scripted answer the prototype plays for any prompt.
 const ANSWER = {
-  heading: 'A small drop, mostly from weight loss',
+  heading: 'A modest effect, mostly through weight loss',
   // Long on purpose: it streams for about half a minute, so the thread can be scrolled while the model works.
-  text: 'In trials of 8 to 12 weeks, time-restricted eating lowered systolic blood pressure by about 3 to 5 mmHg. Most of the effect came from weight loss, so people who kept their weight saw little change. Ask your doctor before you fast if you take blood pressure medicine.\n\nWhat the trials tested. Most studies compared an eating window of 8 to 10 hours a day with eating as usual. A few tested alternate-day fasting, where people eat very little every second day. The groups were small, usually 20 to 140 adults, and most people taking part had overweight or obesity. Only two trials ran longer than six months, so we know little about what happens after a year.\n\nHow big the effect is. A drop of 3 to 5 mmHg in systolic pressure is modest, about what you would expect from losing 4 to 6 kg in any other way. It is smaller than the effect of most blood pressure medicines, which lower systolic pressure by roughly 8 to 10 mmHg each. Diastolic pressure fell less, by about 1 to 3 mmHg, and in three of the six trials the change was too small to tell apart from chance.\n\nWhy weight matters. When the researchers adjusted for weight loss, most of the difference between the groups disappeared. In the one trial that kept calories the same in both groups, blood pressure fell by about the same amount whether people ate in a short window or across the whole day. That suggests the timing itself does little, and eating less does most of the work.\n\nWho might benefit more. People who start with higher blood pressure tend to see larger drops, which is common to most lifestyle changes. Two small trials in people with type 2 diabetes reported drops of 6 to 9 mmHg, but both also reported more weight loss. There is not enough evidence yet for older adults over 70, for pregnant people or for anyone with a history of eating disorders, and fasting is generally not advised for them without medical supervision.\n\nSafety. Side effects in the trials were mild: hunger, headaches and tiredness in the first two weeks, which usually faded. The bigger risk is for people on medicines. Diuretics and some other blood pressure drugs can cause dizziness or low blood pressure when you eat and drink less, and insulin or sulfonylureas can cause low blood sugar. A doctor may need to change the dose or the timing before you start.\n\nHow strong the evidence is. The Cochrane review from 2024 rated the certainty as low. The trials were short, small and often not blinded, and one of the six had no proper control group, so I left it out of the numbers above. Newer, larger trials are running in Europe and the United States and should report in the next two years.\n\nWhat this means for you. If you want to try time-restricted eating, it seems safe for most healthy adults and may help you eat a little less. Expect a small change in blood pressure, mostly through weight loss. If your blood pressure is high, the approaches with the strongest evidence are still a lower salt intake, regular activity, less alcohol and, when your doctor advises it, medicine. Measure your blood pressure at home for a few weeks before and after, at the same time of day, so you can see whether it changes for you.',
+  text: 'In RCTs of 8 to 12 weeks, time-restricted eating (TRE) lowered office systolic BP by 3 to 5 mmHg versus usual eating. Most of the effect was mediated by weight loss; in isocaloric comparisons the difference largely disappeared. Patients on antihypertensives need a medication review before they start.\n\nTrials included. Six RCTs compared an 8 to 10 hour eating window with usual eating; two also tested alternate-day fasting. Samples were small (n = 20 to 140), mostly adults with overweight or obesity and a baseline SBP of 130 to 145 mmHg. Only two trials followed patients beyond six months, so durability past one year is unknown.\n\nEffect size. A 3 to 5 mmHg reduction in SBP is comparable to losing 4 to 6 kg by other means, and smaller than a standard dose of a single antihypertensive agent, roughly 8 to 10 mmHg. DBP fell by 1 to 3 mmHg and did not reach significance in three of the six trials.\n\nRole of weight loss. After adjustment for weight change, most between-group differences were no longer significant. In the one isocaloric trial, SBP fell by a similar amount in both arms, which suggests meal timing adds little beyond the energy deficit.\n\nSubgroups. Reductions were larger with a higher baseline SBP, as with most lifestyle interventions. Two small trials in type 2 diabetes reported reductions of 6 to 9 mmHg, with greater weight loss in both. Evidence is insufficient for adults over 70, pregnancy and patients with a history of eating disorders, and TRE is not advised in these groups without supervision.\n\nSafety. Adverse events were mild and transient: hunger, headache and fatigue in the first two weeks. The main risk is pharmacological. Diuretics and other antihypertensives can cause orthostatic hypotension when intake drops, and insulin or sulfonylureas raise the risk of hypoglycemia, so dose or timing may need adjusting.\n\nCertainty of evidence. The 2024 Cochrane review rated certainty as low (GRADE): short follow-up, small samples and frequent lack of blinding. One of the six trials had no adequate control group and is excluded from the estimates above. Larger RCTs in Europe and the US are expected to report within two years.\n\nClinical takeaway. TRE is a reasonable option for patients who find it easier than counting calories, with an expected SBP effect of a few mmHg, mostly through weight loss. For stage 1 hypertension, sodium reduction, physical activity, less alcohol and, where indicated, pharmacotherapy remain better supported. Ask patients to log home BP readings for two to four weeks before and after they start.',
   citation: 'Miller et al., 2025',
   steps: [
-    { icon: 'search-ai', text: 'Searched PubMed and Cochrane for trials of time-restricted eating and blood pressure.', sources: ['PubMed'] },
-    { icon: 'file-text', text: 'Read 6 trials from 2019 to 2025 and checked how each measured blood pressure.', sources: ['Miller et al., 2025', 'Cochrane review, 2024'] },
-    { icon: 'chart-bar', text: 'Compared the trials and flagged one with no control group.', sources: [] },
+    { icon: 'search-ai', text: 'Searched PubMed and the Cochrane Library for RCTs of time-restricted eating and blood pressure.', sources: ['PubMed'] },
+    { icon: 'file-text', text: 'Read 6 RCTs from 2019 to 2025 and checked how each measured office and home BP.', sources: ['Miller et al., 2025', 'Cochrane review, 2024'] },
+    { icon: 'chart-bar', text: 'Compared effect sizes and excluded one trial with no adequate control group.', sources: [] },
   ],
 };
 // The other scripted answers, one per Figma state (2.4 Files, 2.5 Code, 2.6 Image loading, 2.11 Couldn't answer).
 // A prompt is routed by its words (or its files) to one of them; anything else gets the fasting answer.
 const SCENARIOS = {
-  fasting: { thinking: ['Searching 3 medical databases', 'Reading 6 trials'], writing: 'Writing the answer', done: (s) => `Checked 6 sources in ${s} s`,
+  fasting: { thinking: ['Searching 3 medical databases', 'Reading 6 RCTs'], writing: 'Writing the answer', done: (s) => `Checked 6 sources in ${s} s`,
     heading: ANSWER.heading, text: ANSWER.text, citation: ANSWER.citation, steps: ANSWER.steps },
-  files: { thinking: ['Reading Lipid panel results.pdf', 'Comparing with the usual ranges'], writing: 'Writing the answer', done: (s) => `Read 1 file in ${s} s`,
-    heading: 'LDL a little high, the rest in range',
-    text: 'Your LDL cholesterol is 3.4 mmol/L (131 mg/dL), a little above the 3.0 mmol/L most guidelines aim for. HDL is 1.5 mmol/L, which is good, and triglycerides are normal at 1.2 mmol/L. Your ratio of total cholesterol to HDL is 3.8, in the healthy range.\n\nA slightly high LDL on its own is common and usually starts with food and activity: less saturated fat, more fibre and regular exercise. Ask your doctor whether your other risks, such as blood pressure, smoking or family history, change what they would advise.',
-    citation: 'Lipid panel results.pdf', steps: [{ icon: 'file-text', text: 'Read the four values in Lipid panel results.pdf.', sources: ['Lipid panel results.pdf'] }, { icon: 'chart-bar', text: 'Compared each value with the usual adult ranges.', sources: [] }] },
+  files: { thinking: ['Reading Lipid panel results.pdf', 'Comparing with reference ranges'], writing: 'Writing the answer', done: (s) => `Read 1 file in ${s} s`,
+    heading: 'LDL-C above target, the rest in range',
+    text: 'LDL-C is 3.4 mmol/L (131 mg/dL), above the 3.0 mmol/L (116 mg/dL) target for adults at low to moderate risk. HDL-C is 1.5 mmol/L and triglycerides are 1.2 mmol/L, both within range. The total cholesterol to HDL-C ratio is 3.8.\n\nWhether this calls for a statin depends on the 10-year ASCVD risk, which needs blood pressure, smoking status, diabetes and family history. None of these are in the document. If the risk is below 7.5%, lifestyle measures and a repeat panel in 3 to 6 months are a reasonable first step.',
+    citation: 'Lipid panel results.pdf', steps: [{ icon: 'file-text', text: 'Read the four values in Lipid panel results.pdf.', sources: ['Lipid panel results.pdf'] }, { icon: 'chart-bar', text: 'Compared each value with adult reference ranges and lipid targets.', sources: [] }] },
   code: { thinking: ['Thinking', 'Writing the script'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
-    text: 'Here is a short Python script. Export your sleep diary as diary.csv with a date and an hours column first.',
+    text: 'Here is a short Python script for the 2021 CKD-EPI creatinine equation, without the race coefficient.',
     code: { language: 'Python', code: [
-      'import pandas as pd',
+      '# CKD-EPI 2021 creatinine equation, without race',
+      'def egfr_ckd_epi_2021(scr, age, female):',
+      '    """eGFR in mL/min/1.73 m², creatinine in mg/dL."""',
+      '    k = 0.7 if female else 0.9',
+      '    a = -0.241 if female else -0.302',
+      '    egfr = 142 * min(scr / k, 1) ** a * max(scr / k, 1) ** -1.2',
+      '    egfr *= 0.9938 ** age',
+      '    if female:',
+      '        egfr *= 1.012',
+      '    return round(egfr)',
       '',
-      '# Read the sleep diary and keep the last 30 nights',
-      "diary = pd.read_csv('diary.csv', parse_dates=['date'])",
-      "recent = diary[diary['date'] >= diary['date'].max() - pd.Timedelta(days=30)]",
-      '',
-      'def average_hours(nights):',
-      '    """Average hours of sleep, rounded to one decimal."""',
-      "    return round(nights['hours'].mean(), 1)",
-      '',
-      "short = (recent['hours'] < 6).sum()",
-      "print(f'Average: {average_hours(recent)} h a night')",
-      "print(f'Nights under 6 h: {short}')",
+      '# A 62-year-old woman with creatinine 1.3 mg/dL',
+      'print(egfr_ckd_epi_2021(scr=1.3, age=62, female=True))',
     ].join('\n') },
-    outro: 'It prints your average for the last 30 nights, for example 6.8 hours, and how many nights were under 6 hours.', steps: [{ icon: 'thought', text: 'Picked pandas, which reads a CSV in one line.', sources: [] }] },
+    outro: 'It prints 46 mL/min/1.73 m², which is CKD stage G3a. Check the units: the equation expects creatinine in mg/dL.', steps: [{ icon: 'thought', text: 'Used the 2021 CKD-EPI equation, which most US labs now report.', sources: [] }] },
   image: { thinking: ['Thinking', 'Finding Figure 2'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
-    text: 'This is Figure 2 of Miller et al., 2025: systolic blood pressure over 12 weeks of time-restricted eating.',
-    figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Systolic blood pressure (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (grey).' },
+    text: 'Figure 2 of Miller et al., 2025 shows mean office SBP over 12 weeks in the TRE and usual eating arms.',
+    figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Mean office SBP (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (gray).' },
     citation: ANSWER.citation, steps: [{ icon: 'search-ai', text: 'Found Figure 2 in Miller et al., 2025.', sources: ['Miller et al., 2025'] }] },
   fail: { thinking: ['Searching 3 medical databases'], fail: true },
 };
@@ -101,25 +101,25 @@ const chunk = (t) => t.match(/\S+\s*/g) ?? [];
 
 const answerOf = (id, status = 'done') => { const c = SCENARIOS[id]; return { role: 'assistant', scenario: id, status, activityLabel: status === 'done' ? c.done(14) : c.thinking[0], heading: c.heading, chunks: status === 'done' ? chunk(c.text) : [], citation: c.citation, steps: c.steps ?? [], code: c.code, outro: c.outro, figure: c.figure }; };
 const doneAnswer = () => answerOf('fasting');
-const FASTING = [{ role: 'user', text: 'Does intermittent fasting lower blood pressure?' }, doneAnswer()];
+const FASTING = [{ role: 'user', text: 'Does time-restricted eating lower blood pressure in stage 1 hypertension?' }, doneAnswer()];
 const LIPIDS = SAMPLE_FILES[1];
-const FILES = [{ role: 'user', file: LIPIDS }, { role: 'user', text: 'What do these results say about my cholesterol?' }];
-const CODE = [{ role: 'user', text: 'Write a script that averages my sleep diary' }];
-const IMAGE = [{ role: 'user', text: 'Show me the blood pressure chart from Miller et al.' }];
+const FILES = [{ role: 'user', file: LIPIDS }, { role: 'user', text: 'Summarize this lipid panel and flag anything out of range.' }];
+const CODE = [{ role: 'user', text: 'Write a script that calculates eGFR from creatinine' }];
+const IMAGE = [{ role: 'user', text: 'Show the blood pressure figure from Miller et al., 2025' }];
 
 // The screen map: every state is reachable by a control or by ?screen=<id>.
 const SCREENS = {
   new: { chat: null, messages: [] },
   answered: { chat: 'fasting', messages: FASTING },
   thinking: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'thinking', activityLabel: 'Searching 3 medical databases', chunks: [] }], hold: true },
-  streaming: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'streaming', activityLabel: 'Reading 6 trials', chunks: chunk(ANSWER.text).slice(0, 14) }], hold: true },
+  streaming: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'streaming', activityLabel: 'Reading 6 RCTs', chunks: chunk(ANSWER.text).slice(0, 14) }], hold: true },
   stopped: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'stopped', activityLabel: 'Stopped', chunks: chunk(ANSWER.text).slice(0, 14), citation: null }] },
   nav: { chat: null, messages: [], nav: true },
   voice: { chat: 'fasting', messages: FASTING, recording: true },
   files: { chat: 'labs', messages: [...FILES, { ...answerOf('files', 'streaming'), activityLabel: 'Reading Lipid panel results.pdf', chunks: chunk(SCENARIOS.files.text).slice(0, 4) }], hold: true },
   'files-done': { chat: 'labs', messages: [...FILES, answerOf('files')] },
-  'files-attached': { chat: null, messages: [], attachments: SAMPLE_FILES, prompt: 'Check the claims in these two documents' },
-  code: { chat: 'tiktok', messages: [...CODE, answerOf('code')] },
+  'files-attached': { chat: null, messages: [], attachments: SAMPLE_FILES, prompt: 'Compare these two documents and flag any discrepancies' },
+  code: { chat: 'vitd', messages: [...CODE, answerOf('code')] },
   image: { chat: 'keto', messages: [...IMAGE, answerOf('image')] },
   sources: { chat: 'fasting', messages: FASTING, sources: true },
   share: { chat: 'fasting', messages: FASTING, share: true },
@@ -157,7 +157,7 @@ export function App({ initial }) {
   useEffect(() => { if (sourcesOpen) setSourcesRun((n) => n + 1); }, [sourcesOpen]);
   const [shareOpen, setShareOpen] = useState(!!start.share);
   const [toast, setToast] = useState(start.toast ?? null);
-  const lastSent = useRef('Does intermittent fasting lower blood pressure?');
+  const lastSent = useRef('Does time-restricted eating lower blood pressure in stage 1 hypertension?');
   const roomy = useWide('(min-width: 1440px)'); // the Sources pane sits beside the thread from 1440
   const [model, setModel] = useState('solve-1.5');
   const [webSearch, setWebSearch] = useState(false); // off by default (Marcin, Nov 9, 2026)
@@ -252,7 +252,7 @@ export function App({ initial }) {
 
   const send = (raw) => {
     const files = attachments;
-    const text = raw || (files.length ? 'What do these results say about my cholesterol?' : '');
+    const text = raw || (files.length ? 'Summarize this lipid panel and flag anything out of range.' : '');
     if (!text) return;
     const id = routeOf(text, files);
     lastSent.current = text;
@@ -294,11 +294,11 @@ export function App({ initial }) {
   const deleteProject = () => { setProjects((ps) => ps.filter((p) => p.id !== projectId)); if (projectsPage) setProjectId(null); else newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
   const newChat = () => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
-  const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
+  const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], vitd: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
   const openChat = (id) => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
   // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
   // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
-  const SPOKEN = 'Does intermittent fasting lower blood pressure?';
+  const SPOKEN = 'Does time-restricted eating lower blood pressure in stage 1 hypertension?';
   const TRANSCRIBE_MS = 900;
   const recordTranscribe = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); setPrompt((p) => (p.trim() ? `${p.trim()} ${SPOKEN}` : SPOKEN)); }, TRANSCRIBE_MS); };
   const recordSend = recordTranscribe;
@@ -416,8 +416,8 @@ export function App({ initial }) {
               <Heading level={1} id="start-title" className="text-subtitle-large srn-start-title motion-load-fade" style={{ '--i': 0 }}>How can I help you?</Heading>
               <div className="srn-start-field motion-load-fade" style={{ '--i': 1 }}>{field}</div>
               <div role="group" aria-label="Suggested prompts" className="srn-starters motion-load-fade" style={{ '--i': 2 }}>
-                {/* Analyze a document needs the document: it attaches the sample files and waits for the prompt (PromptField recipe). */}
-                {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => (s === 'Analyze a document' ? (attach(), setPrompt('Check the claims in these two documents')) : send(s))}>{s}</Button>)}
+                {/* Review lab results needs the document: it attaches the sample files and waits for the prompt (PromptField recipe). */}
+                {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => (s === 'Review lab results' ? (attach(), setPrompt('Compare these two documents and flag any discrepancies')) : send(s))}>{s}</Button>)}
               </div>
             </div>
           </section>

@@ -16,7 +16,7 @@ export const SETTINGS_PAGES = [
   { id: 'assistant', label: 'AI assistant', icon: 'chat' },
 ];
 
-export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Product designer', country: 'United States', city: 'New York', code: '+1', phone: '(212) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
+export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Family physician', country: 'United States', city: 'New York', code: '+1', phone: '(212) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
 const COUNTRIES = [
   { id: 'Spain', code: '+34' }, { id: 'Poland', code: '+48' }, { id: 'United Kingdom', code: '+44' }, { id: 'Germany', code: '+49' }, { id: 'France', code: '+33' }, { id: 'United States', code: '+1' },
 ];

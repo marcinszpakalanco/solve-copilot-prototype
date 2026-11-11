@@ -8,12 +8,12 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 
 export const INITIAL_PROJECTS = [
   { id: 'cardio', name: 'Cardiology research', instructions: '', pinned: true, updated: 'Updated today', chats: [
-    { id: 'statins', title: 'Statins and memory', when: 'Today' },
-    { id: 'p-beta', title: 'Beta blockers after a heart attack', when: 'Yesterday' },
+    { id: 'statins', title: 'Statins and cognitive decline', when: 'Today' },
+    { id: 'p-beta', title: 'Beta blockers after MI with preserved EF', when: 'Yesterday' },
     { id: 'p-afib', title: 'Caffeine and atrial fibrillation', when: '3 days ago' },
-    { id: 'p-chol', title: 'Cholesterol targets for over-70s', when: 'Last week' },
+    { id: 'p-chol', title: 'LDL targets in patients over 75', when: 'Last week' },
   ] },
-  { id: 'nutrition', name: 'Nutrition claims', instructions: '', pinned: true, updated: 'Updated yesterday', chats: [] },
+  { id: 'nutrition', name: 'Patient education', instructions: '', pinned: true, updated: 'Updated yesterday', chats: [] },
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
 ];
 
@@ -157,7 +157,7 @@ export function ProjectPage({ project, otherProjects = [], field, header, onRena
         <TextField className="srn-field motion-load-fade" style={{ '--i': 2 }} value={project.instructions} onChange={onInstructions}>
           <Label className="srn-label text-label-strong-small">Instructions<span className="text-label-small srn-text-secondary"> Optional</span></Label>
           <div className="srn-field-group srn-field-group--area effect-field-default">
-            <TextArea className="srn-field-input text-body-medium srn-project-instructions" rows={3} placeholder="For example: answer in plain words, cite trials from the last five years, flag small studies" />
+            <TextArea className="srn-field-input text-body-medium srn-project-instructions" rows={3} placeholder="For example: write for clinicians, cite RCTs from the last five years, flag small studies" />
           </div>
           <span className="text-body-small srn-text-secondary">Solve follows these in every chat of this project.</span>
         </TextField>

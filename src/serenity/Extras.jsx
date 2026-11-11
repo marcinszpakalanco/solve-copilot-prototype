@@ -206,9 +206,9 @@ export function Toast({ tone = 'danger', icon, children, actionLabel, onAction, 
 
 // The three sources of the fasting answer (2.7 in Figma).
 export const SOURCES = [
-  { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week trial', text: 'Systolic blood pressure fell by about 4 mmHg, mostly in people who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025' },
-  { site: 'example.net', title: 'Intermittent fasting for hypertension: a systematic review', text: 'Six trials, small effects, and no clear benefit beyond weight loss.' },
-  { site: 'example.com', title: 'Fasting while on blood pressure medicine: what to watch', text: 'Some medicines need a lower dose while you fast. Ask your doctor first.' },
+  { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week randomized trial', text: 'RCT, n = 116. Office SBP fell by 4 mmHg versus usual eating, mostly in participants who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025' },
+  { site: 'example.net', title: 'Intermittent fasting for hypertension: a Cochrane review', text: 'Systematic review of 6 RCTs, 2024. Small effects, low-certainty evidence, no clear benefit beyond weight loss.' },
+  { site: 'example.com', title: 'Adjusting medication during intermittent fasting: a clinical review', text: 'Narrative review, 2023. Diuretics, insulin and sulfonylureas may need dose or timing changes.' },
 ];
 
 // Serenity Sources panel: a header with the title and Close, the count, then GridListItem: Source rows.
