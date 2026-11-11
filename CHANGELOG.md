@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · more states
+## v0.2.0 · more states, micro-interactions, projects · 2026-11-11
+
+### More states
 
 - Feedback round (Marcin, Nov 11, 2026): 1) a project or chat row's hover fill covers the whole row, its pin and More too; 2) the chat menu in a project is no longer cut (the new row's height animation clipped it) and flips above its button when there is no room below; 3) American names everywhere (Emily Carter, Jake Miller, Miller et al.; profile New York, +1), Figma first; 4) the account shows the Avatar photo from Figma instead of initials, in the Sidebar, Settings and Share; 5) the account button is the Avatar alone, as in Figma, with a soft ring on hover; 6) New chat in the header (below 1024) is a plus, Figma and prototype.
 - Projects, full flow from Figma 4.0–4.9 (Marcin, Nov 11, 2026): pinned projects on top of the list and in Pinned in the Sidebar, in the same order; on a pinned row the filled pin is a ToggleButton (Tooltip Unpin) that unpins it; the row and project-page More menu is Pin or Unpin, Edit details, a Separator, Delete (Text/Danger); Edit details opens a Dialog (name, instructions, Save changes, Toast Changes saved); Delete from the list asks in a Dialog over the list and leaves Toast Project deleted with the delete icon. Archive left out for now. Icons unpin and delete exported from Serenity 2. Screens: ?screen=projects-edit, ?screen=projects-delete.
@@ -39,7 +41,7 @@
 - PromptField focus ring as the library draws it; the disclaimer under the prompt in Text/Tertiary.
 - New ?screen= ids: voice, files, files-done, files-attached, code, image, sources, share, failed. Sidebar chats Lab report summary, TikTok sleep hack check and Keto and cholesterol open the files, code and image chats.
 
-## Unreleased · micro-interactions
+### Micro-interactions
 
 - A long sample answer (about 560 words) streams for about half a minute, so the thread can be scrolled while Solve works.
 - The thread follows the answer only while you are at the bottom; scroll up and it stays where you are (Enter/Stream rule).
