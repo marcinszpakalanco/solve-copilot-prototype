@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Heading, TextField, SearchField, TextArea, Label, Input, Link, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
+import { Heading, TextField, SearchField, TextArea, Label, Input, Link, MenuTrigger, Popover, Menu, MenuItem, Text, Separator } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
-import { ButtonIcon } from './ButtonIcon.jsx';
+import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -17,19 +17,24 @@ export const INITIAL_PROJECTS = [
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
 ];
 
-// Project menu (Figma 4.6): the header More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Rename, Pin, Delete.
-function ProjectMenu({ onRename, onDelete, onTogglePin, isPinned, label = 'Project actions', size }) {
-  const items = [onRename && ['rename', 'Rename project'], onTogglePin && ['pin', isPinned ? 'Unpin from sidebar' : 'Pin to sidebar'], ['delete', 'Delete project']].filter(Boolean);
+// Project menu (Figma 4.3, 4.4, 4.14): the More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Pin or Unpin,
+// Edit details, a Separator, then Delete last and apart, in Text/Danger (Serenity Menu: Delete last, after a Separator).
+function ProjectMenu({ onEdit, onDelete, onTogglePin, isPinned, label = 'Project actions', size }) {
+  const item = (id, text, icon, danger) => (
+    <MenuItem key={id} id={id} textValue={text} className={({ isFocused, isFocusVisible }) => cx('srn-menu-item', 'srn-menu-item--icon', danger && 'srn-menu-item--danger', 'motion-feedback-hover', isFocused && 'is-focused', isFocusVisible && 'effect-focus-inset-neutral')}>
+      <Icon name={icon} className="srn-icon srn-icon--s" />
+      <Text slot="label" className="text-body-medium srn-menu-item-content">{text}</Text>
+    </MenuItem>
+  );
   return (
     <MenuTrigger>
       <ButtonIcon icon="more" label={label} size={size} />
-      <Popover placement="bottom end" offset={8} className="srn-popover srn-project-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
-        <Menu aria-label={label} onAction={(k) => (k === 'rename' ? onRename() : k === 'pin' ? onTogglePin() : onDelete())} className="srn-menu">
-          {items.map(([id, label]) => (
-            <MenuItem key={id} id={id} textValue={label} className={({ isFocused, isFocusVisible }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused', isFocusVisible && 'effect-focus-inset-neutral')}>
-              <Text slot="label" className="text-body-medium srn-menu-item-content">{label}</Text>
-            </MenuItem>
-          ))}
+      <Popover placement="bottom end" offset={4} className="srn-popover srn-project-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
+        <Menu aria-label={label} onAction={(k) => (k === 'pin' ? onTogglePin() : k === 'edit' ? onEdit() : onDelete())} className="srn-menu">
+          {item('pin', isPinned ? 'Unpin' : 'Pin', isPinned ? 'unpin' : 'pin')}
+          {item('edit', 'Edit details', 'edit')}
+          <Separator className="srn-menu-separator" />
+          {item('delete', 'Delete', 'delete', true)}
         </Menu>
       </Popover>
     </MenuTrigger>
@@ -176,10 +181,11 @@ const chatCount = (p) => (p.chats.length ? `${p.chats.length} chat${p.chats.leng
 // Subtitle/Medium, New project as its action, last; below 1024 its Bar holds the menu and New project over the title,
 // SR-276), SearchField, then every project as a GridListItem: a pinned one shows the filled pin first, an unpinned one
 // no leading slot (Marcin, Figma #43, #46); pinning lives in the row's More menu. Empty states (SR-237): 4.1 first use, 4.2 no results.
-export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onTogglePin, onAskDelete }) {
+export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onTogglePin, onEdit, onAskDelete }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const shown = q ? projects.filter((p) => p.name.toLowerCase().includes(q)) : projects;
+  const ordered = [...projects.filter((p) => p.pinned), ...projects.filter((p) => !p.pinned)]; // pinned on top (4.0, 4.7)
+  const shown = q ? ordered.filter((p) => p.name.toLowerCase().includes(q)) : ordered;
   const newButton = <Button variant="solid" tone="primary" size="s" iconLeading="plus" onPress={onNew}>New project</Button>;
   const title = <Heading level={1} id="projects-title" className="text-subtitle-medium srn-project-title">Projects</Heading>;
   return (
@@ -218,14 +224,14 @@ export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onToggle
                   {shown.map((p) => (
                     <li key={p.id} className={cx('srn-project-chat-row', 'srn-project-row', p.isNew && 'motion-enter-item')}>
                       <Link href="#" onPress={() => onOpen(p.id)} className={({ isFocusVisible }) => cx('srn-project-chat', 'srn-project-link', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-                        {p.pinned && <Icon name="pin-filled" className="srn-icon srn-project-row-icon" aria-label="Pinned" role="img" aria-hidden={undefined} />}
                         <span className="srn-project-row-text">
                           <span className="text-body-strong-medium srn-project-chat-title">{p.name}</span>
                           <span className="text-body-small srn-text-secondary">{chatCount(p)} · {p.updated ?? 'Updated just now'}</span>
                         </span>
                       </Link>
                       <span className="srn-project-row-actions">
-                        <ProjectMenu label={`Actions for ${p.name}`} size="s" isPinned={p.pinned} onTogglePin={() => onTogglePin(p.id)} onDelete={() => onAskDelete(p.id)} />
+                        {p.pinned && <ToggleButtonIcon icon="pin-filled" size="xs" label="Unpin" tooltipPlacement="top" className="srn-toggle-icon--plain" isSelected onChange={() => onTogglePin(p.id)} />}
+                        <ProjectMenu label={`Actions for ${p.name}`} size="s" isPinned={p.pinned} onTogglePin={() => onTogglePin(p.id)} onEdit={() => onEdit(p.id)} onDelete={() => onAskDelete(p.id)} />
                       </span>
                     </li>
                   ))}
@@ -287,7 +293,34 @@ export function NewProjectDialog({ close, onCreate }) {
   );
 }
 
-// 4.8 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
+// 4.8 Edit details: Dialog in Modal width=m with the project's name and instructions, Cancel and Save changes (SR-059).
+export function EditProjectDialog({ project, close, onSave }) {
+  const [name, setName] = useState(project?.name ?? '');
+  const [instructions, setInstructions] = useState(project?.instructions ?? '');
+  if (!project) return null;
+  const save = (e) => { e?.preventDefault(); if (!name.trim()) return; onSave(name.trim(), instructions); close(); };
+  return (
+    <form className="srn-dialog" onSubmit={save}>
+      <div className="srn-dialog-header"><Heading level={2} slot="title" className="text-subtitle-small">Edit details</Heading></div>
+      <div className="srn-dialog-fields">
+        <TextField className="srn-field" value={name} onChange={setName} autoFocus>
+          <Label className="srn-label text-label-strong-small">Project name</Label>
+          <div className="srn-field-group effect-field-default"><Input className="srn-field-input text-body-medium" /></div>
+        </TextField>
+        <TextField className="srn-field" value={instructions} onChange={setInstructions}>
+          <Label className="srn-label text-label-strong-small">Instructions<span className="text-label-small srn-text-secondary"> Optional</span></Label>
+          <div className="srn-field-group srn-field-group--area effect-field-default"><TextArea className="srn-field-input text-body-medium srn-project-instructions" rows={3} placeholder="How should Solve answer in this project?" /></div>
+        </TextField>
+      </div>
+      <div className="srn-dialog-actions">
+        <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
+        <Button type="submit" variant="solid" tone="primary" size="m">Save changes</Button>
+      </div>
+    </form>
+  );
+}
+
+// 4.9 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
 export function DeleteProjectDialog({ project, close, onDelete }) {
   if (!project) return null;
   const n = project.chats.length;

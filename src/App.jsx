@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
-import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog } from './serenity/Project.jsx';
+import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -132,6 +132,8 @@ const SCREENS = {
   'new-project': { projects: true, newProject: true },
   projects: { projects: true },
   'projects-empty': { projects: true, noProjects: true },
+  'projects-edit': { projects: true, editProject: 'clinic' },
+  'projects-delete': { projects: true, project: 'clinic', deleteProject: true },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -172,6 +174,10 @@ export function App({ initial }) {
   const project = projects.find((p) => p.id === projectId) ?? null;
   const patchProject = (id, f) => setProjects((ps) => ps.map((p) => (p.id === id ? f(p) : p)));
   const [newProjectOpen, setNewProjectOpen] = useState(!!start.newProject);
+  // 4.8 Edit details: the project whose name and instructions are being edited.
+  const [editId, setEditId] = useState(start.editProject ?? null);
+  const editProject = projects.find((p) => p.id === editId) ?? null;
+  const saveDetails = (name, instructions) => { patchProject(editId, (p) => ({ ...p, name, instructions })); setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); };
   const [chatToDelete, setChatToDelete] = useState(null);
   // A Toast with Undo for what acts at once (move, remove; SR-061); the last text stays while it slides out.
   const [undo, setUndo] = useState(null);
@@ -364,7 +370,7 @@ export function App({ initial }) {
         </main>
       ) : projectsPage ? (
         <main className="srn-pane" aria-label="Projects">
-          <ProjectsPage key={`projects-${viewKey}`} projects={projects} isWide={wide} onMenu={() => setNavOpen(true)} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin}
+          <ProjectsPage key={`projects-${viewKey}`} projects={projects} isWide={wide} onMenu={() => setNavOpen(true)} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin} onEdit={setEditId}
             onAskDelete={(id) => { setProjectId(id); setDeleteOpen(true); }} />
         </main>
       ) : project ? (
@@ -383,7 +389,7 @@ export function App({ initial }) {
               <header className="srn-header srn-project-header">
                 {!wide && <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>}
                 <span className="srn-header-spacer" />
-                <ProjectMenu onRename={() => setRenaming(true)} isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onDelete={() => setDeleteOpen(true)} />
+                <ProjectMenu isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onEdit={() => setEditId(project.id)} onDelete={() => setDeleteOpen(true)} />
               </header>
             )} />
         </main>
@@ -455,12 +461,17 @@ export function App({ initial }) {
       </ModalOverlay>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
       <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>
-      <Toast isOpen={toast === 'deleted'} tone="neutral">Project deleted</Toast>
+      <Toast isOpen={toast === 'deleted'} tone="neutral" icon="delete">Project deleted</Toast>
       <Toast isOpen={toast === 'chat-deleted'} tone="neutral">Chat deleted</Toast>
       <Toast isOpen={!!undo} tone="neutral" actionLabel="Undo" onAction={() => { undo?.revert(); setUndo(null); }}>{undo?.text ?? undoText.current}</Toast>
       <ModalOverlay isOpen={!!chatToDelete} onOpenChange={(o) => { if (!o) setChatToDelete(null); }} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
         <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
           <Dialog role="alertdialog" aria-label="Delete chat" className="srn-dialog-wrap">{({ close }) => <DeleteChatDialog chat={chatToDelete} close={close} onDelete={() => chatDelete(chatToDelete)} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
+      <ModalOverlay isOpen={!!editProject} onOpenChange={(o) => { if (!o) setEditId(null); }} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog aria-label="Edit details" className="srn-dialog-wrap">{({ close }) => <EditProjectDialog key={editId} project={editProject} close={close} onSave={saveDetails} />}</Dialog>
         </Modal>
       </ModalOverlay>
       <ModalOverlay isOpen={newProjectOpen} onOpenChange={setNewProjectOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">

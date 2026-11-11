@@ -186,7 +186,7 @@ export function AnswerFigure({ caption, loadingLabel, loadMs = 2400 }) {
 }
 
 // Serenity Toast at the top centre (SR-071), with one action. Enter/Toast in, Exit/Toast out.
-export function Toast({ tone = 'danger', children, actionLabel, onAction, onClose, isOpen }) {
+export function Toast({ tone = 'danger', icon, children, actionLabel, onAction, onClose, isOpen }) {
   const [mounted, setMounted] = useState(isOpen);
   useEffect(() => { if (isOpen) setMounted(true); }, [isOpen]);
   if (!mounted) return null;
@@ -194,6 +194,7 @@ export function Toast({ tone = 'danger', children, actionLabel, onAction, onClos
     <div className="srn-toast-region">
       <div role={tone === 'danger' ? 'alert' : 'status'} className={cx('srn-toast', `srn-toast--${tone}`, 'effect-elevation-overlay', 'motion-enter-toast', 'motion-exit-toast')}
         data-exiting={!isOpen || undefined} onAnimationEnd={(e) => { if (!isOpen && e.target === e.currentTarget) setMounted(false); }}>
+        {icon && <Icon name={icon} className="srn-icon srn-toast-icon" />}
         <span className="text-label-medium">{children}</span>
         {actionLabel && <Button variant="ghost" tone="secondary" size="xs" className="srn-on-solid" onPress={onAction}>{actionLabel}</Button>}
         {onClose && <ButtonIcon icon="close" label="Close" size="xs" className="srn-on-solid" tooltip={false} onPress={onClose} />}

@@ -330,6 +330,7 @@ export function Menu({ children, className, onAction, selectedKeys = [], selecti
     </MenuListCtx.Provider>
   );
 }
+export function Separator({ className, ...p }) { return <div role="separator" className={call(className, {})} {...p} />; }
 export function MenuItem({ id, children, className, textValue }) {
   const list = useContext(MenuListCtx);
   const { st, handlers, data } = useInteractions({ onPointerEnter: (e) => { if (e.pointerType === 'mouse') e.currentTarget.focus({ preventScroll: true }); } });

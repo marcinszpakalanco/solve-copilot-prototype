@@ -493,3 +493,12 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-empty-state--l { padding: var(--gap-96) var(--gap-48); gap: var(--gap-8); }
 .srn-empty-visual { display: grid; place-items: center; width: var(--size-64); height: var(--size-64); margin-block-end: var(--gap-16); border-radius: var(--radius-container-l); background: var(--color-fill-secondary-default); }
 .srn-empty-visual .srn-icon { margin: var(--gap-0); }
+
+/* Project menu (Figma 4.3): icon rows, a Separator between the groups, Delete last in Text/Danger. */
+.srn-menu-item--icon { gap: var(--gap-8); }
+.srn-menu-item--icon .srn-icon { flex: none; color: var(--color-icon-secondary); }
+.srn-menu-item--danger, .srn-menu-item--danger .srn-icon { color: var(--color-text-danger); }
+.srn-menu-separator { height: var(--stroke-default); margin: var(--gap-4) var(--gap-8); background: var(--color-stroke-subtle); }
+.srn-toast-icon { flex: none; }
+.srn-toggle-icon--plain[data-selected] { background: transparent; }
+.srn-toggle-icon--plain[data-selected][data-hovered] { background: var(--color-fill-tertiary-hover); }

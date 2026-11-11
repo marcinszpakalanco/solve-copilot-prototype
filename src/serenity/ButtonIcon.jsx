@@ -33,9 +33,9 @@ export function ButtonIcon({ icon, label, variant = 'ghost', tone = 'secondary',
 
 // Serenity ToggleButton: Icon (aria-pressed). The selected state swaps to the filled look (Feedback/Select).
 // With iconOn the icon plays Feedback/Icon: the stroke icon gives way to the filled one with a pop (Scale/Celebrate).
-export function ToggleButtonIcon({ icon, iconOn, label, size = 'xs', className, ...props }) {
+export function ToggleButtonIcon({ icon, iconOn, label, size = 'xs', className, tooltipPlacement, ...props }) {
   return (
-    <SrnTooltip label={label}>
+    <SrnTooltip label={label} placement={tooltipPlacement}>
       <ToggleButton
         aria-label={label}
         {...props}
