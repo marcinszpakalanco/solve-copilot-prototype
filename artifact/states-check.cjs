@@ -29,15 +29,15 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await p.getByRole('button', { name: 'Transcribe', exact: true }).click(); await p.waitForTimeout(1200);
     r.sendRowTranscribes = { messages: await p.locator('.srn-message').count(), value: await p.locator('textarea').inputValue() };
     if (r.sendRowTranscribes.messages || !r.sendRowTranscribes.value) bad = 1;
-    // files: Analyze a document starter attaches, send
-    await fresh(); await p.getByRole('button', { name: 'Analyze a document' }).click(); await p.waitForTimeout(300);
+    // files: Review lab results starter attaches, send
+    await fresh(); await p.getByRole('button', { name: 'Review lab results' }).click(); await p.waitForTimeout(300);
     r.tiles = await p.locator('.srn-file-tile').count(); r.promptAfterAttach = await p.locator('textarea').inputValue();
     await p.screenshot({ path: `artifact/out/st-${name}-attached.png` });
     await p.getByRole('button', { name: 'Send' }).click(); await p.waitForTimeout(600);
     r.fileMessages = await p.locator('.srn-file-message').count(); r.filesLabel = await p.locator('.srn-activity-label').last().innerText();
     await p.waitForSelector('.srn-toolbar-message', { timeout: 15000 }); r.filesDone = await p.locator('.srn-activity-label').last().innerText();
     // code
-    await fresh(); await sendText('Write a script that averages my sleep diary'); await p.waitForSelector('.srn-codeblock', { timeout: 15000 });
+    await fresh(); await sendText('Write a script that calculates eGFR from creatinine'); await p.waitForSelector('.srn-codeblock', { timeout: 15000 });
     r.code = await p.locator('.srn-codeblock-code').innerText(); r.codeDone = await p.locator('.srn-activity-label').last().innerText();
     await p.getByRole('button', { name: 'Copy code' }).click(); await p.waitForTimeout(300); r.codeCopied = await p.getByRole('button', { name: 'Copied' }).count();
     await p.screenshot({ path: `artifact/out/st-${name}-code.png` });
@@ -46,7 +46,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     r.imageLoading = await p.locator('.srn-figure [role=status]').innerText(); await p.screenshot({ path: `artifact/out/st-${name}-image-loading.png` });
     await p.waitForSelector('.srn-chart', { timeout: 8000 }); r.chart = 1; await p.screenshot({ path: `artifact/out/st-${name}-image.png` });
     // sources: citation press, preview on hover (desktop)
-    await fresh(); await sendText('Does intermittent fasting lower blood pressure?'); await p.waitForSelector('.srn-response-citations .srn-citation', { timeout: 30000 });
+    await fresh(); await sendText('Does time-restricted eating lower blood pressure in stage 1 hypertension?'); await p.waitForSelector('.srn-response-citations .srn-citation', { timeout: 30000 });
     if (name === 'desktop') { await p.locator('.srn-response-citations .srn-citation').last().hover(); await p.waitForTimeout(500); r.preview = await p.locator('.srn-source-card').count(); await p.screenshot({ path: `artifact/out/st-${name}-preview.png` }); }
     await p.locator('.srn-response-citations .srn-citation').last().click(); await p.waitForTimeout(500);
     r.sourcesPane = await p.locator('.srn-sources-slot[data-expanded] .srn-sources-pane').count(); r.sourcesSheet = await p.locator('.srn-sheet[data-motion-edge=end]').count(); r.sourceRows = await p.locator('.srn-source').count();
