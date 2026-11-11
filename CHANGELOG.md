@@ -2,6 +2,8 @@
 
 ## Unreleased · more states
 
+- Removed the New project row from the Sidebar (Marcin, Nov 11, 2026: to be solved another way). The New project Dialog stays reachable with ?screen=new-project.
+
 - New chat: the field no longer takes focus on load, so no caret blinks over the rotating hints until the person clicks or tabs into it.
 
 - New chat: the empty field rotates its hint (Grok-style): each stays 3 s, then drifts up slowly (800 ms, 2 × Duration/Enter/L) while it fades out quickly (gone at 30 %); the next then drifts up from below, fully visible after 25 % of its way; it stops while typing; reduced motion cross-fades. The browser tab says "Solve".

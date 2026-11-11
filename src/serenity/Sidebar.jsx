@@ -108,7 +108,6 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
       </ul>
       <div className="srn-sidebar-tree">
         <NavigationTreeSection label="Projects">
-          <NavigationTreeItem label="New project" icon="folder-add" onPress={onNewProject} isRail={isRail} />
           {projects.map((p) => <NavigationTreeItem key={p.id} label={p.name} icon="folder" isCurrent={p.id === currentProject} onPress={() => onOpenProject?.(p.id)} isRail={isRail} />)}
         </NavigationTreeSection>
         <div className="srn-sidebar-history" inert={isRail ? '' : undefined} aria-hidden={isRail || undefined}>
