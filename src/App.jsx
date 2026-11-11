@@ -338,7 +338,7 @@ export function App({ initial }) {
   const field = (
     <PromptField value={prompt} onChange={setPrompt} onSubmit={send} onStop={stop} isPending={isPending}
       size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} hints={messages.length === 0 && !chatId ? HINTS : undefined} model={model} onModelChange={setModel}
-      webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={wide && messages.length === 0}
+      webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={false}
       attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
       isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />
   );
