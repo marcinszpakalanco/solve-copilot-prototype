@@ -69,7 +69,7 @@ function AccountMenu({ isRail, onOpenSettings }) {
   );
 }
 
-export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp, currentProject, onOpenProject, onNewProject }) {
+export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp, currentProject, onOpenProject, onOpenProjects, isProjectsPage }) {
   const isRail = !isExpanded && !inSheet;
   return (
     <nav className={cx('srn-sidebar', inSheet && 'srn-sidebar--sheet', isRail && 'is-rail')} aria-label="Chats and projects" id={inSheet ? undefined : 'main-nav'}>
@@ -105,11 +105,15 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
       <ul className="srn-nav-list srn-sidebar-actions">
         <NavigationTreeItem label="New chat" icon="plus" onPress={onNewChat} isRail={isRail} />
         <NavigationTreeItem label="Search chats" icon="search" onPress={() => {}} isRail={isRail} />
+        <NavigationTreeItem label="Projects" icon="folder" isCurrent={isProjectsPage} onPress={onOpenProjects} isRail={isRail} />
       </ul>
       <div className="srn-sidebar-tree">
-        <NavigationTreeSection label="Projects">
-          {projects.map((p) => <NavigationTreeItem key={p.id} label={p.name} icon="folder" isCurrent={p.id === currentProject} onPress={() => onOpenProject?.(p.id)} isRail={isRail} />)}
-        </NavigationTreeSection>
+        {/* Pinned (Figma 4.9): only the projects pinned on the Projects page; the section goes when none is pinned. */}
+        {projects.some((p) => p.pinned) && (
+          <NavigationTreeSection label="Pinned">
+            {projects.filter((p) => p.pinned).map((p) => <NavigationTreeItem key={p.id} label={p.name} icon="folder" isNew={p.pinNew} isCurrent={p.id === currentProject} onPress={() => onOpenProject?.(p.id)} isRail={isRail} />)}
+          </NavigationTreeSection>
+        )}
         <div className="srn-sidebar-history" inert={isRail ? '' : undefined} aria-hidden={isRail || undefined}>
           <NavigationTreeSection label="Chats">
             {chats.map((c) => <NavigationTreeItem key={c.id} label={c.title} isNew={c.isNew} isCurrent={c.id === currentChat} onPress={() => onOpenChat(c.id)} />)}

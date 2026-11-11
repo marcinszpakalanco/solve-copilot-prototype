@@ -2,6 +2,7 @@
 
 ## Unreleased · more states
 
+- Projects (Marcin, Nov 11, 2026; like Claude): a Projects row under Search chats in the Sidebar opens 4.9 Projects: the title with New project, Search projects, and every project as a row with Pin (ToggleButton, pin / pin filled) and More (Pin, Delete). The Sidebar section is now Pinned and lists only pinned projects; the project menu gains Pin to sidebar. Figma: Projects row in all 70 sidebars, section renamed Pinned, new section 4.9 Projects at five widths. Icons pin and pin-filled exported from Serenity 2.
 - Removed the New project row from the Sidebar (Marcin, Nov 11, 2026: to be solved another way). The New project Dialog stays reachable with ?screen=new-project.
 
 - New chat: the field no longer takes focus on load, so no caret blinks over the rotating hints until the person clicks or tabs into it.

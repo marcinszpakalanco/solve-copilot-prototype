@@ -175,13 +175,17 @@ export function Toolbar({ children, className, ...p }) { return <div role="toolb
 // ---------- TextField / TextArea ----------
 const FieldCtx = createContext(null);
 let fieldUid = 0;
-export function TextField({ children, value, onChange, className, autoFocus, type, ...p }) {
+export function TextField({ children, value, onChange, className, autoFocus, type, style, onKeyDown, ...p }) {
   const [id] = useState(() => `field-${++fieldUid}`);
   return (
-    <div className={call(className, {})}>
+    <div className={call(className, {})} style={style} onKeyDown={onKeyDown}>
       <FieldCtx.Provider value={{ value, onChange, autoFocus, ariaLabel: p['aria-label'], id, type }}>{children}</FieldCtx.Provider>
     </div>
   );
+}
+// SearchField: a TextField whose input is type=search; Esc clears it (as React Aria does).
+export function SearchField(props) {
+  return <TextField {...props} type="search" onKeyDown={(e) => { if (e.key === 'Escape' && props.value) { e.preventDefault(); props.onChange?.(''); } }} />;
 }
 export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
   const f = useContext(FieldCtx) || {};
@@ -206,7 +210,7 @@ export const TextArea = forwardRef(function TextArea({ className, ...p }, ref) {
 export const Input = forwardRef(function Input({ className, ...p }, ref) {
   const f = useContext(FieldCtx) || {};
   const { st, handlers, data } = useInteractions();
-  return <input id={f.id} type={f.type} {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
+  return <input id={f.id} type={f.type} aria-label={f.ariaLabel} {...p} ref={ref} {...data} {...handlers} value={f.value} onChange={f.onChange ? (e) => f.onChange(e.target.value) : undefined} className={call(className, st)} />;
 });
 
 // ---------- Disclosure ----------

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
-import { INITIAL_PROJECTS, ProjectPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog } from './serenity/Project.jsx';
+import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -129,7 +129,8 @@ const SCREENS = {
   project: { project: 'nutrition' },
   'project-chats': { project: 'cardio' },
   'project-delete': { project: 'cardio', deleteProject: true },
-  'new-project': { newProject: true },
+  'new-project': { projects: true, newProject: true },
+  projects: { projects: true },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -163,6 +164,8 @@ export function App({ initial }) {
   // Projects (Figma 4.0 to 4.5): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [projectId, setProjectId] = useState(start.project ?? null);
+  // 4.9 Projects: the list of every project, opened from Projects in the Sidebar.
+  const [projectsPage, setProjectsPage] = useState(!!start.projects);
   const [renaming, setRenaming] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
   const project = projects.find((p) => p.id === projectId) ?? null;
@@ -174,7 +177,10 @@ export function App({ initial }) {
   const undoText = useRef('');
   const undoTimer = useRef();
   const offerUndo = (text, revert) => { undoText.current = text; setUndo({ text, revert }); clearTimeout(undoTimer.current); undoTimer.current = setTimeout(() => setUndo(null), 5000); };
-  const createProject = (name, instructions) => { const id = `proj-${Date.now()}`; setProjects((ps) => [{ id, name, instructions, chats: [] }, ...ps]); openProject(id); };
+  const createProject = (name, instructions) => { const id = `proj-${Date.now()}`; setProjects((ps) => [{ id, name, instructions, pinned: false, updated: 'Updated just now', chats: [] }, ...ps]); openProject(id); };
+  // Pin or unpin a project: it joins or leaves Pinned in the Sidebar at once (SR-061: reversible, no confirmation).
+  const togglePin = (id) => setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, pinned: !p.pinned, pinNew: !p.pinned } : p)));
+  const openProjects = () => { reset(); setSettingsPage(null); setProjectId(null); setChatId(null); setMessages([]); setRenaming(false); setProjectsPage(true); setNavOpen(false); setViewKey((k) => k + 1); };
   const snapshot = () => projects;
   const chatRename = (c, v) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.map((x) => (x.id === c.id ? { ...x, title: v } : x)) })); setChats((cs) => cs.map((x) => (x.id === c.id ? { ...x, title: v } : x))); };
   const chatMove = (c, target) => { const before = snapshot(); setProjects((ps) => ps.map((p) => (p.id === projectId ? { ...p, chats: p.chats.filter((x) => x.id !== c.id) } : p.id === target.id ? { ...p, chats: [{ ...c, isNew: false }, ...p.chats] } : p))); offerUndo(`Moved to ${target.name}`, () => setProjects(before)); };
@@ -202,7 +208,7 @@ export function App({ initial }) {
     if (document.startViewTransition) { document.documentElement.classList.add('srn-theme-fade'); const vt = document.startViewTransition(go); vt.finished.finally(() => document.documentElement.classList.remove('srn-theme-fade')); return; }
     const root = document.documentElement; root.classList.add('srn-theme-changing'); go(); setTimeout(() => root.classList.remove('srn-theme-changing'), 450);
   };
-  const openSettings = (pg = 'account') => { setSettingsPage(pg); setProjectId(null); setNavOpen(false); setSourcesOpen(false); };
+  const openSettings = (pg = 'account') => { setProjectsPage(false); setSettingsPage(pg); setProjectId(null); setNavOpen(false); setSourcesOpen(false); };
   const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);
@@ -268,7 +274,7 @@ export function App({ initial }) {
   const regenerate = () => { const id = last?.scenario ?? 'fasting'; patchLast((m) => ({ ...answerOf(id, 'thinking'), version: (m.version ?? 0) + 1 })); play(id); };
 
   const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setTranscribing(false); setAttachments([]); };
-  const openProject = (id) => { reset(); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setRenaming(false); setProjectId(id); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openProject = (id) => { setProjectsPage(false); reset(); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setRenaming(false); setProjectId(id); setNavOpen(false); setViewKey((k) => k + 1); };
   // A prompt sent from a project starts a new chat and lists it in the project (Enter/Item when the project opens again).
   const startInProject = (text) => {
     const pid = projectId; const title = text.length > 32 ? `${text.slice(0, 32).trim()}…` : text;
@@ -278,11 +284,11 @@ export function App({ initial }) {
   // Edit on the person's message puts its text back in the field, focused at the end, to change and send again.
   const editMessage = (text) => { setPrompt(text); requestAnimationFrame(() => { const t = document.querySelector('.srn-pane .srn-prompt textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }); };
   const openProjectChat = (c) => { const known = chats.find((x) => x.id === c.id || x.title === c.title); if (known) openChat(known.id); else { setProjectId(null); setChatId(null); setMessages([]); setViewKey((k) => k + 1); send(c.title); } };
-  const deleteProject = () => { const name = project?.name; setProjects((ps) => ps.filter((p) => p.id !== projectId)); newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
-  const newChat = () => { reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
+  const deleteProject = () => { setProjects((ps) => ps.filter((p) => p.id !== projectId)); if (projectsPage) setProjectId(null); else newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
+  const newChat = () => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], tiktok: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
-  const openChat = (id) => { reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openChat = (id) => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
   // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
   // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
   const SPOKEN = 'Does intermittent fasting lower blood pressure?';
@@ -329,7 +335,7 @@ export function App({ initial }) {
   useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
-    <Sidebar projects={projects} currentProject={settingsPage ? null : projectId} onOpenProject={openProject} onNewProject={() => { setNavOpen(false); setNewProjectOpen(true); }} chats={chats} currentChat={projectId || settingsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
+    <Sidebar projects={projects} currentProject={settingsPage || projectsPage ? null : projectId} onOpenProject={openProject} onOpenProjects={openProjects} isProjectsPage={projectsPage && !settingsPage} chats={chats} currentChat={projectId || settingsPage || projectsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
       onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
       settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
@@ -355,6 +361,16 @@ export function App({ initial }) {
               </header>
             )} />
         </main>
+      ) : projectsPage ? (
+        <main className="srn-pane" aria-label="Projects">
+          <ProjectsPage key={`projects-${viewKey}`} projects={projects} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin}
+            onAskDelete={(id) => { setProjectId(id); setDeleteOpen(true); }}
+            header={!wide && (
+              <header className="srn-header">
+                <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
+              </header>
+            )} />
+        </main>
       ) : project ? (
         <main className="srn-pane" aria-label="Project">
           <ProjectPage project={project} renaming={renaming} setRenaming={setRenaming}
@@ -371,7 +387,7 @@ export function App({ initial }) {
               <header className="srn-header srn-project-header">
                 {!wide && <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>}
                 <span className="srn-header-spacer" />
-                <ProjectMenu onRename={() => setRenaming(true)} onDelete={() => setDeleteOpen(true)} />
+                <ProjectMenu onRename={() => setRenaming(true)} isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onDelete={() => setDeleteOpen(true)} />
               </header>
             )} />
         </main>

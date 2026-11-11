@@ -475,3 +475,11 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-chat-popover .srn-menu-item:hover, .srn-chat-popover .srn-menu-item:focus-visible { background: var(--color-fill-tertiary-hover); outline: none; }
 .srn-menu-empty { margin: var(--gap-0); padding: var(--gap-8) var(--gap-12); }
 .srn-dialog-fields { display: flex; flex-direction: column; gap: var(--gap-16); margin-block-start: var(--gap-4); }
+
+/* 4.9 Projects: the title with New project on one row; each project row keeps Pin and More on the right (always shown,
+   so the pin state reads at a glance, on touch too). */
+.srn-projects-head { display: flex; align-items: center; gap: var(--gap-16); }
+.srn-projects-head .srn-project-title { flex: 1; min-width: var(--gap-0); }
+.srn-field-group--l { min-height: var(--component-height-field-l); }
+.srn-field-group input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+.srn-project-row-actions { display: flex; align-items: center; gap: var(--gap-4); flex: none; }
