@@ -497,7 +497,9 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 /* Project menu (Figma 4.3): icon rows, a Separator between the groups, Delete last in Text/Danger. */
 .srn-menu-item--icon { gap: var(--gap-8); }
 .srn-menu-item--icon .srn-icon { flex: none; color: var(--color-icon-secondary); }
-.srn-menu-item--danger, .srn-menu-item--danger .srn-icon { color: var(--color-text-danger); }
+/* A destructive item (Delete, Delete chat): label in Text/Danger and icon in Icon/Danger, in every menu (Figma 4.3, 4.17, 2.12). */
+.srn-menu-item.srn-menu-item--danger { color: var(--color-text-danger); }
+.srn-menu-item.srn-menu-item--danger .srn-icon { color: var(--color-icon-danger); }
 .srn-menu-separator { height: var(--stroke-default); margin: var(--gap-4) var(--gap-8); background: var(--color-stroke-subtle); }
 .srn-toast-icon { flex: none; }
 .srn-toggle-icon--plain[data-selected] { background: transparent; }
@@ -528,3 +530,49 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 /* The chat menu in the Chat header (2.12) opens under its button, aligned to its end edge. */
 .srn-header .srn-chat-popover { inset-block-start: calc(100% + var(--gap-4)); }
 .srn-chat-popover .srn-menu-separator { margin: var(--gap-4) var(--gap-8); }
+
+/* ---------- Nov 11, 2026: TopBar below 1024, offline bar, message states, doctor details (Figma 2.7.a, 2.13–2.21) ---------- */
+/* The page column: the offline bar (Banner placement=top, SR-073) over the shell. */
+.srn-app { display: flex; flex-direction: column; height: 100%; }
+.srn-app > .srn-shell { flex: 1; min-height: var(--size-0); height: auto; }
+.srn-banner-top { display: flex; align-items: center; gap: var(--gap-8); padding: var(--gap-10) var(--gap-16); color: var(--color-text-primary); border-radius: var(--radius-container-none); }
+.srn-banner-top--warning { background: var(--color-fill-warning-subtle); }
+.srn-banner-top--warning .srn-banner-top-icon { color: var(--color-icon-warning); }
+/* TopBar, breakpoint=mobile (RQ-038): menu, logo, then search and the account at the trailing edge. */
+.srn-topbar { display: flex; align-items: center; gap: var(--gap-4); padding: var(--gap-8) var(--gap-16); flex: none; }
+.srn-topbar-logo { display: inline-flex; align-items: center; margin-inline-start: var(--gap-4); color: var(--color-icon-primary); }
+.srn-topbar .srn-sidebar-account { margin-inline-start: var(--gap-4); }
+/* Banner subtle, tone=warning (2.16). */
+.srn-banner--subtle-warning { background: var(--color-fill-warning-subtle); }
+.srn-banner--subtle-warning .srn-banner-icon { color: var(--color-icon-warning); }
+/* Message isFailed (2.15). */
+.srn-message-failed-row { display: flex; align-items: center; gap: var(--gap-8); max-width: 100%; justify-content: flex-end; }
+.srn-icon-danger { color: var(--color-icon-danger); flex: none; }
+.srn-text-danger { color: var(--color-text-danger); }
+.srn-message-status { display: flex; align-items: center; gap: var(--gap-12); margin: var(--gap-0); }
+/* History loading (2.18). */
+.srn-history-skeleton { display: flex; flex-direction: column; gap: var(--gap-12); padding-block: var(--gap-24); }
+.srn-skeleton--line { display: block; height: var(--size-12); width: 100%; border-radius: var(--radius-control-full); }
+/* Source preview (2.7.a): PubMed and Open source in one row. */
+.srn-source-links { display: flex; flex-wrap: wrap; gap: var(--gap-16); margin-block-start: var(--gap-4); }
+/* GridListItem: File, type=row, isInvalid=on (2.17): one row per file, at every width. */
+.srn-prompt-file-rows { display: flex; flex-direction: column; gap: var(--gap-8); list-style: none; margin: var(--gap-0); padding: var(--gap-0); }
+.srn-file-row { display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-8) var(--gap-8) var(--gap-8) var(--gap-12); border: var(--stroke-default) solid var(--color-stroke-danger-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
+.srn-file-row-icon { display: inline-flex; color: var(--color-icon-danger); }
+.srn-file-row-text { flex: 1; min-width: var(--size-0); display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+/* Feedback Popover (2.20): padding Gap/16, blocks Gap/24 apart (SR-284), buttons Gap/12 apart. */
+.srn-toolbar-anchor { display: inline-flex; }
+.srn-feedback { position: fixed; z-index: 40; width: min(var(--size-320) + var(--size-40), calc(100vw - var(--gap-32))); background: var(--color-surface-floating); border-radius: var(--radius-container-l); outline: none; }
+.srn-feedback-form { display: flex; flex-direction: column; gap: var(--gap-24); padding: var(--gap-16); }
+.srn-feedback .srn-field { display: flex; flex-direction: column; gap: var(--gap-8); }
+.srn-feedback textarea { resize: vertical; width: 100%; border: none; background: transparent; color: var(--color-text-primary); font: inherit; outline: none; }
+.srn-feedback-actions { display: flex; justify-content: flex-end; gap: var(--gap-12); }
+.srn-checkbox-group { display: flex; flex-direction: column; gap: var(--gap-8); border: none; margin: var(--gap-0); padding: var(--gap-0); }
+.srn-checkbox-group legend { padding: var(--gap-0); margin-block-end: var(--gap-8); color: var(--color-text-primary); }
+.srn-checkbox { position: relative; display: flex; align-items: center; gap: var(--gap-8); color: var(--color-text-primary); cursor: pointer; }
+.srn-checkbox input { position: absolute; opacity: 0; width: var(--size-20); height: var(--size-20); margin: var(--gap-0); cursor: pointer; }
+.srn-checkbox-box { display: inline-grid; place-items: center; width: var(--size-20); height: var(--size-20); border: var(--stroke-default) solid var(--color-stroke-strong); border-radius: var(--radius-control-s); color: transparent; flex: none; transition: background var(--motion-duration-feedback) var(--motion-easing-default); }
+.srn-checkbox-box .srn-icon { width: var(--size-16); height: var(--size-16); }
+.srn-checkbox input:checked + .srn-checkbox-box { background: var(--color-fill-primary-default); border-color: var(--color-fill-primary-default); color: var(--color-text-onprimary-default); }
+.srn-checkbox input:focus-visible + .srn-checkbox-box { box-shadow: 0 0 0 var(--gap-2) var(--color-surface-default), 0 0 0 var(--gap-4) var(--color-stroke-strong); }

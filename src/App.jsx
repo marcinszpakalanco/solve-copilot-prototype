@@ -6,7 +6,8 @@ import { SettingsPage } from './serenity/Settings.jsx';
 import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, ChatMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog, RenameChatDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
-import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
+import { FileMessage, SAMPLE_FILES, FAILED_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
+import { TopBar, BannerTop } from './serenity/TopBar.jsx';
 import { Button } from './serenity/Button.jsx';
 import { ButtonIcon } from './serenity/ButtonIcon.jsx';
 import { LogoSolve } from './serenity/Icon.jsx';
@@ -94,8 +95,10 @@ const SCENARIOS = {
     figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Mean office SBP (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (gray).' },
     citation: ANSWER.citation, steps: [{ icon: 'search-ai', text: 'Found Figure 2 in Miller et al., 2025.', sources: ['Miller et al., 2025'] }] },
   fail: { thinking: ['Searching 3 medical databases'], fail: true },
+  // 2.16 Rate limit: refused at once, before any thinking; the question goes back into the field.
+  rate: { thinking: ['Searching 3 medical databases'], rate: true },
 };
-const routeOf = (text, files) => (files?.length ? 'files' : /script|code|python|average/i.test(text) ? 'code' : /chart|figure|graph|image/i.test(text) ? 'image' : /couldn|fail/i.test(text) ? 'fail' : 'fasting');
+const routeOf = (text, files) => (files?.length ? 'files' : /script|code|python|average/i.test(text) ? 'code' : /chart|figure|graph|image/i.test(text) ? 'image' : /couldn|fail/i.test(text) ? 'fail' : /too many|rate limit/i.test(text) ? 'rate' : 'fasting');
 
 const chunk = (t) => t.match(/\S+\s*/g) ?? [];
 
@@ -124,6 +127,15 @@ const SCREENS = {
   sources: { chat: 'fasting', messages: FASTING, sources: true },
   share: { chat: 'fasting', messages: FASTING, share: true },
   failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
+  // Message states (Figma 2.13 to 2.18) and doctor details (2.19 to 2.21).
+  interrupted: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'interrupted', chunks: chunk(ANSWER.text.split('\n\n')[0]) }] },
+  offline: { chat: 'fasting', messages: FASTING, offline: true },
+  'not-sent': { chat: 'fasting', messages: [{ ...FASTING[0], failed: true }] },
+  'rate-limit': { chat: 'fasting', messages: [FASTING[0], { role: 'assistant', scenario: 'rate', status: 'rate-limited', chunks: [], steps: [] }], prompt: FASTING[0].text },
+  'file-errors': { chat: null, messages: [], attachments: FAILED_FILES, prompt: 'Compare these two documents and flag any discrepancies' },
+  'history-loading': { chat: 'fasting', messages: FASTING, loadingHistory: true, hold: true },
+  copied: { chat: 'fasting', messages: FASTING, toast: 'copied-sources' },
+  'feedback-sent': { chat: 'fasting', messages: FASTING, toast: 'feedback' },
   settings: { settings: 'account' },
   personalization: { settings: 'personalization' },
   project: { project: 'nutrition' },
@@ -147,7 +159,7 @@ export function App({ initial }) {
   const wide = useWide();
   const [chats, setChats] = useState(INITIAL_CHATS);
   const [chatId, setChatId] = useState(start.chat);
-  const [messages, setMessages] = useState(start.messages);
+  const [messages, setMessages] = useState(start.messages ?? []);
   const [prompt, setPrompt] = useState(start.prompt ?? '');
   const [attachments, setAttachments] = useState(start.attachments ?? []);
   const [recording, setRecording] = useState(!!start.recording);
@@ -249,6 +261,15 @@ export function App({ initial }) {
 
   const patchLast = (fn) => setMessages((ms) => { const c = ms.slice(); c[c.length - 1] = fn(c[c.length - 1]); return c; });
 
+  // Offline (2.14): the browser's online state, or ?screen=offline. A stream that loses the connection stops where it
+  // is, with a Banner and Try again (2.13); a message sent while offline is Not sent (2.15).
+  const [offline, setOffline] = useState(() => !!start.offline || navigator.onLine === false);
+  useEffect(() => { const on = () => setOffline(false); const off = () => setOffline(true); window.addEventListener('online', on); window.addEventListener('offline', off); return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); }; }, []);
+  useEffect(() => { if (offline && isPending) { clearTimers(); patchLast((m) => ({ ...m, status: 'interrupted' })); } }, [offline]);
+  // 2.18 History loading: an opened chat shows Skeleton rows for a moment before its messages.
+  const [loadingHistory, setLoadingHistory] = useState(!!start.loadingHistory);
+  const showToast = (id, ms = 3000) => { setToast(id); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === id ? null : t)), ms); };
+
   // Plays the answer of a scenario: thinking, then streaming word by word, then done.
   // Thinking lasts one full run of the loading dots (Marcin, Nov 9, 2026), so the whole loader always plays once.
   // A failed answer turns into a Banner (subtle, danger) with Try again in place of the answer (2.11, Message: Response).
@@ -258,6 +279,7 @@ export function App({ initial }) {
     const think = THINK_MS();
     if (c.thinking[1]) later(() => patchLast((m) => ({ ...m, activityLabel: c.thinking[1] })), Math.round(think / 2));
     if (c.fail) { later(() => patchLast((m) => ({ ...m, status: 'failed' })), think); return; }
+    if (c.rate) { later(() => { patchLast((m) => ({ ...m, status: 'rate-limited', steps: [] })); setPrompt(lastSent.current); }, 400); return; }
     const words = chunk(c.text);
     const end = think + 200 + words.length * WORD_MS;
     later(() => patchLast((m) => ({ ...m, status: 'streaming', activityLabel: c.writing })), think);
@@ -266,14 +288,14 @@ export function App({ initial }) {
   }, []);
 
   const send = (raw) => {
-    const files = attachments;
+    const files = attachments.filter((f) => !f.error); // a file that did not attach is not sent (2.17)
     const text = raw || (files.length ? 'Summarize this lipid panel and flag anything out of range.' : '');
     if (!text) return;
     const id = routeOf(text, files);
     lastSent.current = text;
     setToast(null);
     const pending = answerOf(id, 'thinking');
-    setMessages((ms) => [...ms, ...files.map((f) => ({ role: 'user', file: f })), { role: 'user', text }, pending]);
+    setMessages((ms) => [...ms, ...files.map((f) => ({ role: 'user', file: f })), offline ? { role: 'user', text, failed: true } : { role: 'user', text }, ...(offline ? [] : [pending])]);
     setAttachments([]);
     if (!chatId) {
       const id = `chat-${Date.now()}`;
@@ -285,7 +307,19 @@ export function App({ initial }) {
     setPrompt('');
     followLatest.current = true;
     forceLatest.current = true;
-    play(id);
+    if (!offline) play(id);
+  };
+  // 2.15 Try again on a message that was not sent: back online it goes, and the answer starts.
+  const retrySend = (i) => {
+    if (offline) return;
+    const m = messages[i]; const id = routeOf(m.text);
+    setMessages((ms) => [...ms.slice(0, i), { role: 'user', text: m.text }, ...ms.slice(i + 1), answerOf(id, 'thinking')]);
+    lastSent.current = m.text; followLatest.current = true; forceLatest.current = true; play(id);
+  };
+  // 2.17 Try again on a file that did not upload: pending for a moment, then it attaches as a tile.
+  const retryAttachment = (fid) => {
+    setAttachments((a) => a.map((f) => (f.id === fid ? { ...f, retrying: true } : f)));
+    setTimeout(() => setAttachments((a) => a.map((f) => (f.id === fid ? { id: 'lipids', name: f.name, kind: f.kind, size: f.size } : f))), 900);
   };
   // Try again: the answer is written again in the same place (the prototype then succeeds with the fasting answer).
   const retry = () => { patchLast((m) => ({ ...answerOf('fasting', 'thinking'), version: (m.version ?? 0) + 1 })); play('fasting'); };
@@ -310,7 +344,8 @@ export function App({ initial }) {
   const newChat = () => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], vitd: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
-  const openChat = (id) => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  const historyTimer = useRef();
+  const openChat = (id) => { setLoadingHistory(true); clearTimeout(historyTimer.current); historyTimer.current = setTimeout(() => setLoadingHistory(false), 700); setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
   // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
   // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
   const SPOKEN = 'Does time-restricted eating lower blood pressure in stage 1 hypertension?';
@@ -320,6 +355,7 @@ export function App({ initial }) {
   const attach = () => setAttachments(SAMPLE_FILES);
   const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();
+  const copiedCount = useRef(3);
 
   // ⌘B (Ctrl+B) collapses and expands the Sidebar; ⌘, (Ctrl+,) opens Settings (Sidebar keyboard shortcuts).
   useEffect(() => { const on = (e) => {
@@ -367,29 +403,32 @@ export function App({ initial }) {
     <PromptField value={prompt} onChange={setPrompt} onSubmit={send} onStop={stop} isPending={isPending}
       size={wide ? 'l' : 'm'} placeholder={wide ? undefined : 'Ask anything'} hints={messages.length === 0 && !chatId ? HINTS : undefined} model={model} onModelChange={setModel}
       webSearch={webSearch} onWebSearchChange={setWebSearch} autoFocus={false}
-      attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
+      attachments={attachments} onAttach={attach} onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))} onRetryAttachment={retryAttachment}
       isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />
   );
 
+  // Below 1024 every page starts with the TopBar (RQ-038, SR-276); the page header under it keeps the page's actions.
+  const topBar = !wide && <TopBar onMenu={() => setNavOpen(true)} onOpenSettings={() => openSettings()} />;
+
   return (
+    <div className="srn-app">
+    {offline && <BannerTop tone="warning" label="You’re offline" />}
     <div className={cx('srn-shell', showSidebar && 'has-sidebar', sourcesOpen && roomy && 'has-sources')}>
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
       {settingsPage ? (
         <main className="srn-pane" aria-label="Settings">
-          <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={changeTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }}
-            header={!wide && (
-              <header className="srn-header">
-                <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
-              </header>
-            )} />
+          {topBar}
+          <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={changeTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }} />
         </main>
       ) : projectsPage ? (
         <main className="srn-pane" aria-label="Projects">
+          {topBar}
           <ProjectsPage key={`projects-${viewKey}`} projects={projects} isWide={wide} onMenu={() => setNavOpen(true)} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin} onEdit={setEditId}
             onAskDelete={(id) => { setProjectId(id); setDeleteOpen(true); }} />
         </main>
       ) : project ? (
         <main className="srn-pane" aria-label="Project">
+          {topBar}
           <ProjectPage project={project} renaming={renaming} setRenaming={setRenaming}
             onRename={(v) => patchProject(project.id, (p) => ({ ...p, name: v }))}
             onInstructions={(v) => patchProject(project.id, (p) => ({ ...p, instructions: v }))}
@@ -402,7 +441,6 @@ export function App({ initial }) {
               isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />}
             header={(
               <header className="srn-header srn-project-header">
-                {!wide && <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>}
                 <span className="srn-header-spacer" />
                 <ProjectMenu isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onEdit={() => setEditId(project.id)} onDelete={() => setDeleteOpen(true)} />
               </header>
@@ -410,13 +448,8 @@ export function App({ initial }) {
         </main>
       ) : (
       <main className="srn-pane" aria-label="Chat">
+        {topBar}
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
-          {!wide && (
-            <div className="srn-header-start motion-enter-fade">
-              <ButtonIcon icon={wide ? 'sidebar' : 'menu'} label={wide ? 'Open sidebar' : 'Open menu'} onPress={() => (wide ? setSidebarOpen(true) : setNavOpen(true))} />
-              {wide && <ButtonIcon icon="plus" label="New chat" onPress={newChat} />}
-            </div>
-          )}
           <span className="srn-header-spacer" />
           {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
           {currentChat ? (
@@ -445,9 +478,20 @@ export function App({ initial }) {
             <section key={`thread-${viewKey}`} ref={threadRef} className="srn-thread motion-navigate-fade" aria-label="Conversation" aria-live="polite"
               onScroll={onThreadScroll}>
               <div className="srn-column srn-thread-column">
-                {messages.map((m, i) => (m.role === 'user'
-                  ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i} onEdit={editMessage}>{m.text}</Message>)
-                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onRetry={retry} onOpenSources={() => setSourcesOpen(true)} />))}
+                {loadingHistory ? (
+                  // 2.18 History loading: Skeleton rows in the shape of a message and an answer (Loop/Shimmer).
+                  <div className="srn-history-skeleton" aria-busy="true" aria-label="Loading the chat">
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" style={{ width: '40%', alignSelf: 'flex-end' }} />
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" style={{ width: '55%' }} />
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" />
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" />
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" style={{ width: '92%' }} />
+                    <span className="srn-skeleton srn-skeleton--line motion-loop-shimmer" style={{ width: '70%' }} />
+                  </div>
+                ) : messages.map((m, i) => (m.role === 'user'
+                  ? (m.file ? <FileMessage key={i} file={m.file} /> : <Message key={i} onEdit={editMessage} isFailed={m.failed} onRetry={() => retrySend(i)}>{m.text}</Message>)
+                  : <MessageResponse key={`${i}-${m.version ?? 0}`} {...m} isLatest={i === messages.length - 1} onRegenerate={regenerate} onRetry={retry} onOpenSources={() => setSourcesOpen(true)}
+                      onCopied={(n) => { if (n) { copiedCount.current = n; showToast('copied-sources'); } }} onFeedbackSent={() => showToast('feedback', 4000)} />))}
               </div>
             </section>
             <footer className="srn-footer">
@@ -479,6 +523,8 @@ export function App({ initial }) {
         </Modal>
       </ModalOverlay>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
+      <Toast isOpen={toast === 'copied-sources'} tone="neutral">{`Copied with ${copiedCount.current} sources`}</Toast>
+      <Toast isOpen={toast === 'feedback'} tone="neutral">Thanks. Your feedback goes to the Solve team.</Toast>
       <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>
       <Toast isOpen={toast === 'deleted'} tone="neutral" icon="delete">Project deleted</Toast>
       <Toast isOpen={toast === 'chat-deleted'} tone="neutral">Chat deleted</Toast>
@@ -516,6 +562,7 @@ export function App({ initial }) {
           <Dialog aria-label="Chats and projects" className="srn-sheet-dialog">{sidebar(true)}</Dialog>
         </Modal>
       </ModalOverlay>
+    </div>
     </div>
   );
 }

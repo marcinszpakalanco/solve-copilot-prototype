@@ -206,7 +206,8 @@ export function Toast({ tone = 'danger', icon, children, actionLabel, onAction, 
 
 // The three sources of the fasting answer (2.7 in Figma).
 export const SOURCES = [
-  { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week randomized trial', text: 'RCT, n = 116. Office SBP fell by 4 mmHg versus usual eating, mostly in participants who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025' },
+  { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week randomized trial', text: 'RCT, n = 116. Office SBP fell by 4 mmHg versus usual eating, mostly in participants who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025',
+    evidence: 'RCT · n = 116 · 12 weeks · 2025', doi: '10.5555/htr.2025.0116' }, // 10.5555 is the test DOI prefix: no real article
   { site: 'example.net', title: 'Intermittent fasting for hypertension: a Cochrane review', text: 'Systematic review of 6 RCTs, 2024. Small effects, low-certainty evidence, no clear benefit beyond weight loss.' },
   { site: 'example.com', title: 'Adjusting medication during intermittent fasting: a clinical review', text: 'Narrative review, 2023. Diuretics, insulin and sulfonylureas may need dose or timing changes.' },
 ];
@@ -235,19 +236,47 @@ export function SourcesPanel({ onClose }) {
   );
 }
 
-// Popover: Source: the preview of a citation, on hover or keyboard focus of the chip (Enter/Slide from below).
+// Popover: Source: the preview of a citation, on hover or keyboard focus of the chip (Enter/Slide from below), 8 px
+// under the chip with left edges aligned (2.7.a). For a clinician it carries the study type, size, length and year,
+// the citation, the DOI, then PubMed and Open source.
 export function SourcePreview({ source }) {
+  const link = (label) => (
+    <Link href="#" onPress={() => {}} className={({ isFocusVisible }) => cx('srn-link', 'text-label-medium', 'motion-feedback-nudge', isFocusVisible && 'effect-focus-neutral')}>
+      {label} <Icon name="arrow-right" className="srn-icon srn-icon--xs" data-motion-part="nudge" />
+    </Link>
+  );
   return (
     <div className="srn-source-preview">
       <span className="text-caption-medium srn-text-secondary">Source</span>
       <span className="text-label-strong-medium">{source.title}</span>
+      {source.evidence && <span className="text-caption-medium srn-text-secondary">{source.evidence}</span>}
       <span className="text-caption-medium srn-text-secondary">{source.authors}</span>
-      <Link href="#" onPress={() => {}} className={({ isFocusVisible }) => cx('srn-link', 'text-label-medium', 'motion-feedback-nudge', isFocusVisible && 'effect-focus-neutral')}>
-        Open source <Icon name="arrow-up-right" className="srn-icon srn-icon--xs" data-motion-part="nudge" />
-      </Link>
+      {source.doi && <span className="text-caption-medium srn-text-secondary">doi:{source.doi}</span>}
+      <span className="srn-source-links">{link('PubMed')}{link('Open source')}</span>
     </div>
   );
 }
+
+// Serenity GridListItem: File, type=row, isInvalid=on (2.17 File errors): a file that did not attach shows the file icon
+// in Icon/Danger, its name, the error in Text/Danger (Upload failed; Over the 25 MB limit), Try again when retrying can
+// help, and Remove. Rows stack, one per line, at every width.
+export function FileErrorRow({ file, onRetry, onRemove }) {
+  return (
+    <li className="srn-file-row is-invalid motion-enter-item" aria-label={`${file.name}, ${file.error}`}>
+      <span className="srn-file-row-icon" aria-hidden="true"><Icon name="file" className="srn-icon srn-icon--s" /></span>
+      <span className="srn-file-row-text">
+        <span className="text-label-medium srn-file-row-name">{file.name}</span>
+        <span className="text-caption-medium srn-text-danger">{file.error}</span>
+      </span>
+      {file.canRetry && <Button variant="outlined" tone="secondary" size="xs" onPress={onRetry} isPending={file.retrying || undefined}>Try again</Button>}
+      <ButtonIcon icon="close" label={`Remove ${file.name}`} size="xs" onPress={onRemove} />
+    </li>
+  );
+}
+export const FAILED_FILES = [
+  { id: 'lipids-failed', name: 'Lipid panel results.pdf', kind: 'pdf', size: 'PDF, 487 KB', error: 'Upload failed', canRetry: true },
+  { id: 'letter-big', name: 'Discharge letter.pdf', kind: 'pdf', size: 'PDF, 31 MB', error: 'Over the 25 MB limit' },
+];
 
 // The Share chat dialog (Sharing template, 1. Share): add people, people with access and their role, general access,
 // then Copy link (outlined) and Done (solid, the one primary in the Dialog, SR-023).

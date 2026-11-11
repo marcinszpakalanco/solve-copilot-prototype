@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TextField, TextArea, Label, ToggleButton, MenuTrigger, Popover, Menu, MenuItem, Button as AriaButton, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
-import { FileTile, RecordingRow } from './Extras.jsx';
+import { FileTile, FileErrorRow, RecordingRow } from './Extras.jsx';
 import { usePresence } from './usePresence.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -77,7 +77,7 @@ function RotatingPlaceholder({ hints, size }) {
 }
 
 export function PromptField({ value, onChange, onSubmit, onStop, isPending, size = 'l', placeholder = 'Ask anything, type @ to add context or / for commands', hints, model, onModelChange, webSearch, onWebSearchChange, autoFocus,
-  attachments = [], onAttach, onRemoveAttachment, isRecording, isTranscribing, onRecord, onRecordCancel, onRecordSend, onRecordTranscribe }) {
+  attachments = [], onAttach, onRemoveAttachment, onRetryAttachment, isRecording, isTranscribing, onRecord, onRecordCancel, onRecordSend, onRecordTranscribe }) {
   const ref = useRef(null);
   // After a transcription the text lands in the field: focus it with the caret at the end, ready to edit or send.
   const wasRecording = useRef(isRecording);
@@ -100,9 +100,14 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
       onSubmit={(e) => { e.preventDefault(); submit(); }}
       onKeyDown={(e) => { if (e.key === 'Escape' && isPending) { e.preventDefault(); onStop(); } else if (e.key === 'Escape' && isRecording && !isTranscribing) { e.preventDefault(); onRecordCancel?.(); } }}
     >
-      {attachments.length > 0 && (
+      {attachments.some((f) => f.error) && (
+        <ul className="srn-prompt-file-rows" aria-label="Files that did not attach">
+          {attachments.filter((f) => f.error).map((f) => <FileErrorRow key={f.id} file={f} onRetry={() => onRetryAttachment?.(f.id)} onRemove={() => onRemoveAttachment?.(f.id)} />)}
+        </ul>
+      )}
+      {attachments.some((f) => !f.error) && (
         <ul className="srn-prompt-attachments" aria-label="Attached files">
-          {attachments.map((f) => <FileTile key={f.id} file={f} onRemove={() => onRemoveAttachment?.(f.id)} />)}
+          {attachments.filter((f) => !f.error).map((f) => <FileTile key={f.id} file={f} onRemove={() => onRemoveAttachment?.(f.id)} />)}
         </ul>
       )}
       <TextField aria-label={hints ? 'Ask anything' : 'Prompt'} value={value} onChange={onChange} className="srn-prompt-field" autoFocus={autoFocus}>

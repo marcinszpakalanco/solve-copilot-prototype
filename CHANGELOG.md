@@ -2,6 +2,18 @@
 
 ## Unreleased · doctor content
 
+- Figma states in code (Nov 11, 2026, Marcin: "rób tak, jak uważasz"):
+  - Below 1024 every page starts with the TopBar (menu, Solve logo, search, account; RQ-038, SR-276); the page header under it keeps its actions; Projects shows the title and New project in one row, as template 7 does.
+  - Offline (2.14): a full-width Banner placement=top, "You’re offline", one line (SR-073). A stream that loses the connection stops with "The answer stopped" and Try again (2.13); a message sent offline is Not sent with Try again (2.15).
+  - Rate limit (2.16): a warning Banner "Too many requests"; the question goes back into the field (send "too many" to see it).
+  - File errors (2.17): files that did not attach are rows with the error (Upload failed with Try again; Over the 25 MB limit) and are not sent.
+  - History loading (2.18): an opened chat shows Skeleton rows for a moment.
+  - Copy (2.19): an answer with sources is copied with them; Toast "Copied with 3 sources".
+  - Bad response (2.20, 2.21): a Popover asks what was wrong (four reasons, Details), Cancel or Send feedback, then the Toast "Thanks. Your feedback goes to the Solve team."
+  - Source preview (2.7.a): study type, size, length and year, the DOI (test prefix 10.5555) and a PubMed link beside Open source.
+  - Destructive menu items: label in Text/Danger and icon in Icon/Danger in every menu (the chat menu showed a black label).
+  - Empty state Add project is rounded (SR-024). Screens: ?screen=interrupted, offline, not-sent, rate-limit, file-errors, history-loading, copied, feedback-sent.
+  - Fix: screens without messages (projects, settings) no longer crash on load.
 - docs/serenity-mapping.md: a table for Razvan mapping each part of the Copilot UI to its Serenity 2.0 component, the prototype file that builds it and the open gaps (MenuItem danger tone, Menu spacing).
 - New project dialog: the submit button says Add project, not Create project (Serenity chapter 16, Marcin, Nov 11, 2026). Figma 4.x changed first.
 - Figma sync (Nov 11, 2026): list rows run 12 px past the column with 12 px inside on both sides (Figma 4.x, SR-285); the chat menu has icons (edit, folder, minus-circle, delete), the submenu chevron, a Separator and Delete chat in Text/Danger, and Move to project › lists New project, which moves the chat into the project it creates (4.17, 4.18); the Chat header More opens the same menu, with Remove from project only for a chat in a project, Rename in a Dialog (2.12); 4.1 No projects says "Add your first project to keep its chats and instructions together." with the action Add project.

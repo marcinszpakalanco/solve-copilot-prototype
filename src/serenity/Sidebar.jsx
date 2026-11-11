@@ -47,13 +47,13 @@ function NavigationTreeSection({ label, children }) {
 // for the expanded Sidebar. Expand/Width moves between the two; nothing moves inside.
 // Account: the Avatar is a MenuTrigger Button, the only control of the Bottom row; its Menu opens above it in a Popover
 // (Enter/Pop, Exit/Pop) with the person's name as the title, then Settings, Help and Sign out (Sidebar › Account menu).
-function AccountMenu({ isRail, onOpenSettings }) {
+export function AccountMenu({ isRail, onOpenSettings, placement = 'top start' }) {
   return (
     <MenuTrigger>
       <AriaButton aria-label="Account, Emily Carter" className={({ isFocusVisible }) => cx('srn-sidebar-account', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
         <img className="srn-avatar srn-avatar--photo" src={AVATAR} alt="" />
       </AriaButton>
-      <Popover placement="top start" offset={8} className="srn-popover srn-account-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
+      <Popover placement={placement} offset={8} className="srn-popover srn-account-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
         <p className="srn-menu-title text-caption-medium srn-text-secondary">emily.carter@example.com</p>
         <Menu aria-label="Account" onAction={(k) => { if (k === 'settings') onOpenSettings?.(); }} className="srn-menu">
           {[['settings', 'Settings', 'settings', '⌘,'], ['help', 'Help', 'help-circle'], ['signout', 'Sign out', 'log-out']].map(([id, label, icon, kbd]) => (

@@ -195,7 +195,7 @@ const chatCount = (p) => (p.chats.length ? `${p.chats.length} chat${p.chats.leng
 
 // 4.0 to 4.2 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. A PageHeader (title in
 // Subtitle/Medium, New project as its action, last; below 1024 its Bar holds the menu and New project over the title,
-// SR-276), SearchField, then every project as a GridListItem: a pinned one shows the filled pin first, an unpinned one
+// SR-276; the menu is in the TopBar), SearchField, then every project as a GridListItem: a pinned one shows the filled pin first, an unpinned one
 // no leading slot (Marcin, Figma #43, #46); pinning lives in the row's More menu. Empty states (SR-237): 4.1 first use, 4.2 no results.
 export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onTogglePin, onEdit, onAskDelete }) {
   const [query, setQuery] = useState('');
@@ -206,24 +206,19 @@ export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onToggle
   const title = <Heading level={1} id="projects-title" className="text-subtitle-medium srn-project-title">Projects</Heading>;
   return (
     <section className="srn-start srn-project srn-projects motion-navigate-fade" aria-labelledby="projects-title">
-      {!isWide && (
-        <header className="srn-header srn-page-header-bar">
-          <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={onMenu} /></div>
-          <span className="srn-header-spacer" />
-          {newButton}
-        </header>
-      )}
+      {/* Below 1024 the TopBar holds the menu; the page keeps one PageHeader row (breakpoint=desktop) with the title
+          and New project, as template 7 does (Figma 4.x at 768 and 390, Nov 11, 2026). */}
       <div className="srn-column srn-project-column">
         <div className="srn-projects-head motion-load-fade" style={{ '--i': 0 }}>
           {title}
-          {isWide && newButton}
+          {newButton}
         </div>
         {projects.length === 0 ? (
           <div className="srn-empty-state srn-empty-state--l motion-load-fade" style={{ '--i': 1 }}>
             <span className="srn-empty-visual"><Icon name="folder" className="srn-icon srn-text-secondary" /></span>
             <p className="text-subtitle-small">No projects yet</p>
             <p className="text-body-large srn-text-secondary">Add your first project to keep its chats and instructions together.</p>
-            <Button variant="outlined" tone="secondary" size="l" isRounded={false} onPress={onNew}>Add project</Button>
+            <Button variant="outlined" tone="secondary" size="l" onPress={onNew}>Add project</Button>
           </div>
         ) : (
           <>

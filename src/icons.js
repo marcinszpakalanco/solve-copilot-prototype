@@ -1,11 +1,14 @@
 // Serenity 2.0 icons, exported as SVG from the Serenity 2 library in Figma (Nov 9, 2026); never drawn by hand.
 // arrow-left, user, shield, sliders, chat, camera (Settings): same export, Nov 10, 2026.
+// alert-triangle (message not sent) and file (file errors): same export, Nov 11, 2026.
 // minus-circle (chat menu): same export, Nov 11, 2026.
 // unpin and delete (project menu): same export, Nov 11, 2026.
 // pin and pin-filled (Projects list): same export, Nov 11, 2026.
 // alert-circle and arrow-right (Banner): same export, Nov 9, 2026.
 // thumbs-up and thumbs-down filled, dots-triangle: same export, Nov 9, 2026 (dots-triangle split into its three dots for the think loop).
 export const ICONS = {
+ "alert-triangle": "<path d=\"M12 9.75V12.75M14.21 7.42L19.06 16.58C19.94 18.25 18.73 20.25 16.85 20.25H7.14999C5.26999 20.25 4.05999 18.25 4.93999 16.58L9.78999 7.42C10.73 5.65 13.27 5.65 14.21 7.42ZM12.75 16.5C12.75 16.91 12.41 17.25 12 17.25C11.59 17.25 11.25 16.91 11.25 16.5C11.25 16.09 11.59 15.75 12 15.75C12.41 15.75 12.75 16.09 12.75 16.5Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+ "file": "<path d=\"M14.4 3.4V6.1C14.4 6.93 15.07 7.6 15.9 7.6H18.6M9.5 3H13.69C13.89 3 14.08 3.08 14.22 3.22L18.78 7.78C18.92 7.92 19 8.11 19 8.31V16.5C19 20.1 18.1 21 14.5 21H9.5C5.9 21 5 20.1 5 16.5V7.5C5 3.9 5.9 3 9.5 3Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "minus-circle": "<path d=\"M8 12H16M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "unpin": "<path d=\"M3.5 3.5L20.5 20.5M11.73 7.48L14.73 3.62C15.33 2.85 16.47 2.78 17.16 3.47L20.53 6.84C21.22 7.53 21.15 8.67 20.38 9.27L16.52 12.27M15.26 15.26L14.99 16.95C14.78 18.25 13.18 18.77 12.24 17.84L6.17 11.76C5.23 10.82 5.75 9.22 7.05 9.01L8.74 8.74M9.2 14.8L3 21\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "delete": "<path d=\"M14 10.5V16.5M3.75 6.25H20.25M9 6.25V4.75C9 3.55 9.3 3.25 10.5 3.25H13.5C14.7 3.25 15 3.55 15 4.75V6.25M5.5 6.25L6.25 18.16C6.33 19.47 7.43 20.5 8.75 20.5H15.25C16.57 20.5 17.66 19.47 17.75 18.16L18.5 6.25M10 10.5V16.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
