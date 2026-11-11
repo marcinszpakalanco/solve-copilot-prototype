@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
-import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog } from './serenity/Project.jsx';
+import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, ChatMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog, RenameChatDialog } from './serenity/Project.jsx';
 import { PromptField } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
@@ -184,7 +184,22 @@ export function App({ initial }) {
   const undoText = useRef('');
   const undoTimer = useRef();
   const offerUndo = (text, revert) => { undoText.current = text; setUndo({ text, revert }); clearTimeout(undoTimer.current); undoTimer.current = setTimeout(() => setUndo(null), 5000); };
-  const createProject = (name, instructions) => { const id = `proj-${Date.now()}`; setProjects((ps) => [{ id, name, instructions, pinned: false, updated: 'Updated just now', chats: [] }, ...ps]); openProject(id); };
+  // A chat waiting for a new project (Move to project › New project): it moves into the project once it is created.
+  const pendingMove = useRef(null);
+  const createProject = (name, instructions) => {
+    const id = `proj-${Date.now()}`; const pm = pendingMove.current; pendingMove.current = null;
+    setProjects((ps) => [{ id, name, instructions, pinned: false, updated: 'Updated just now', chats: pm ? [{ ...pm, isNew: false, when: pm.when ?? 'Just now' }] : [] }, ...ps.map((p) => (pm ? { ...p, chats: p.chats.filter((x) => x.id !== pm.id && x.title !== pm.title) } : p))]);
+    openProject(id);
+  };
+  const newProjectFor = (c) => { pendingMove.current = { id: c.id, title: c.title, when: c.when }; setNewProjectOpen(true); };
+  // The chat open in the Chat view and the project that holds it (2.12: the header More opens the chat menu).
+  const [renameChat, setRenameChat] = useState(null);
+  const currentChat = messages.length ? (chats.find((c) => c.id === chatId) ?? { id: chatId ?? 'current', title: messages.find((m) => m.role === 'user')?.text?.slice(0, 40) ?? 'Chat' }) : null;
+  const inProject = (c) => projects.find((p) => p.chats.some((x) => x.id === c.id || x.title === c.title));
+  const holder = currentChat ? inProject(currentChat) : null;
+  const renameAnywhere = (c, v) => { setChats((cs) => cs.map((x) => (x.id === c.id ? { ...x, title: v } : x))); setProjects((ps) => ps.map((p) => ({ ...p, chats: p.chats.map((x) => (x.id === c.id || x.title === c.title ? { ...x, title: v } : x)) }))); };
+  const moveAnywhere = (c, target) => { const before = projects; setProjects((ps) => ps.map((p) => (p.id === target.id ? { ...p, chats: [{ id: c.id, title: c.title, when: c.when ?? 'Today' }, ...p.chats.filter((x) => x.id !== c.id && x.title !== c.title)] } : { ...p, chats: p.chats.filter((x) => x.id !== c.id && x.title !== c.title) }))); offerUndo(`Moved to ${target.name}`, () => setProjects(before)); };
+  const removeAnywhere = (c) => { const before = projects; setProjects((ps) => ps.map((p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id && x.title !== c.title) }))); offerUndo('Removed from project', () => setProjects(before)); };
   // Pin or unpin a project: it joins or leaves Pinned in the Sidebar at once (SR-061: reversible, no confirmation).
   const togglePin = (id) => setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, pinned: !p.pinned, pinNew: !p.pinned } : p)));
   const openProjects = () => { reset(); setSettingsPage(null); setProjectId(null); setChatId(null); setMessages([]); setRenaming(false); setProjectsPage(true); setNavOpen(false); setViewKey((k) => k + 1); };
@@ -192,7 +207,7 @@ export function App({ initial }) {
   const chatRename = (c, v) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.map((x) => (x.id === c.id ? { ...x, title: v } : x)) })); setChats((cs) => cs.map((x) => (x.id === c.id ? { ...x, title: v } : x))); };
   const chatMove = (c, target) => { const before = snapshot(); setProjects((ps) => ps.map((p) => (p.id === projectId ? { ...p, chats: p.chats.filter((x) => x.id !== c.id) } : p.id === target.id ? { ...p, chats: [{ ...c, isNew: false }, ...p.chats] } : p))); offerUndo(`Moved to ${target.name}`, () => setProjects(before)); };
   const chatRemove = (c) => { const before = snapshot(); patchProject(projectId, (p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id) })); offerUndo('Removed from project', () => setProjects(before)); };
-  const chatDelete = (c) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id) })); setChats((cs) => cs.filter((x) => x.id !== c.id && x.title !== c.title)); setToast('chat-deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
+  const chatDelete = (c) => { setProjects((ps) => ps.map((p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id && x.title !== c.title) }))); if (currentChat && (c.id === currentChat.id || c.title === currentChat.title)) newChat(); setChats((cs) => cs.filter((x) => x.id !== c.id && x.title !== c.title)); setToast('chat-deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
   // Theme (Settings › Personalization): System follows the device; Light and Dark set data-theme on the root, kept in
   // localStorage for the next visit (a convenience: the page works without it). ?theme= still wins for QA.
   const [theme, setTheme] = useState(() => {
@@ -379,7 +394,7 @@ export function App({ initial }) {
             onRename={(v) => patchProject(project.id, (p) => ({ ...p, name: v }))}
             onInstructions={(v) => patchProject(project.id, (p) => ({ ...p, instructions: v }))}
             onOpenChat={openProjectChat} otherProjects={projects.filter((p) => p.id !== project.id)}
-            onChatRename={chatRename} onChatMove={chatMove} onChatRemove={chatRemove} onChatDelete={(c) => setChatToDelete(c)}
+            onChatRename={chatRename} onChatMove={chatMove} onChatRemove={chatRemove} onChatDelete={(c) => setChatToDelete(c)} onChatNewProject={newProjectFor}
             field={<PromptField value={prompt} onChange={setPrompt} onSubmit={startInProject} onStop={stop} isPending={false}
               size={wide ? 'l' : 'm'} placeholder="Start a chat in this project" model={model} onModelChange={setModel}
               webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
@@ -404,7 +419,11 @@ export function App({ initial }) {
           )}
           <span className="srn-header-spacer" />
           {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
-          <ButtonIcon icon="more" label="More actions" />
+          {currentChat ? (
+            <ChatMenu chat={currentChat} label="Chat actions" size="s" projects={projects.filter((p) => p.id !== holder?.id)}
+              onRename={() => setRenameChat(currentChat)} onMove={(p) => moveAnywhere(currentChat, p)}
+              onRemove={holder ? () => removeAnywhere(currentChat) : undefined} onDelete={() => setChatToDelete(currentChat)} onNewProject={() => newProjectFor(currentChat)} />
+          ) : <ButtonIcon icon="more" label="More actions" />}
           {!wide && <ButtonIcon icon="plus" label="New chat" onPress={newChat} />}
         </header>
 
@@ -464,6 +483,11 @@ export function App({ initial }) {
       <Toast isOpen={toast === 'deleted'} tone="neutral" icon="delete">Project deleted</Toast>
       <Toast isOpen={toast === 'chat-deleted'} tone="neutral">Chat deleted</Toast>
       <Toast isOpen={!!undo} tone="neutral" actionLabel="Undo" onAction={() => { undo?.revert(); setUndo(null); }}>{undo?.text ?? undoText.current}</Toast>
+      <ModalOverlay isOpen={!!renameChat} onOpenChange={(o) => { if (!o) setRenameChat(null); }} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
+        <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
+          <Dialog aria-label="Rename chat" className="srn-dialog-wrap">{({ close }) => <RenameChatDialog key={renameChat?.id} chat={renameChat} close={close} onSave={(v) => renameAnywhere(renameChat, v)} />}</Dialog>
+        </Modal>
+      </ModalOverlay>
       <ModalOverlay isOpen={!!chatToDelete} onOpenChange={(o) => { if (!o) setChatToDelete(null); }} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
         <Modal className="srn-modal srn-modal--s effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
           <Dialog role="alertdialog" aria-label="Delete chat" className="srn-dialog-wrap">{({ close }) => <DeleteChatDialog chat={chatToDelete} close={close} onDelete={() => chatDelete(chatToDelete)} />}</Dialog>

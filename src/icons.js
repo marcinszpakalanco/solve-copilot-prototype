@@ -1,10 +1,12 @@
 // Serenity 2.0 icons, exported as SVG from the Serenity 2 library in Figma (Nov 9, 2026); never drawn by hand.
 // arrow-left, user, shield, sliders, chat, camera (Settings): same export, Nov 10, 2026.
+// minus-circle (chat menu): same export, Nov 11, 2026.
 // unpin and delete (project menu): same export, Nov 11, 2026.
 // pin and pin-filled (Projects list): same export, Nov 11, 2026.
 // alert-circle and arrow-right (Banner): same export, Nov 9, 2026.
 // thumbs-up and thumbs-down filled, dots-triangle: same export, Nov 9, 2026 (dots-triangle split into its three dots for the think loop).
 export const ICONS = {
+ "minus-circle": "<path d=\"M8 12H16M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "unpin": "<path d=\"M3.5 3.5L20.5 20.5M11.73 7.48L14.73 3.62C15.33 2.85 16.47 2.78 17.16 3.47L20.53 6.84C21.22 7.53 21.15 8.67 20.38 9.27L16.52 12.27M15.26 15.26L14.99 16.95C14.78 18.25 13.18 18.77 12.24 17.84L6.17 11.76C5.23 10.82 5.75 9.22 7.05 9.01L8.74 8.74M9.2 14.8L3 21\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "delete": "<path d=\"M14 10.5V16.5M3.75 6.25H20.25M9 6.25V4.75C9 3.55 9.3 3.25 10.5 3.25H13.5C14.7 3.25 15 3.55 15 4.75V6.25M5.5 6.25L6.25 18.16C6.33 19.47 7.43 20.5 8.75 20.5H15.25C16.57 20.5 17.66 19.47 17.75 18.16L18.5 6.25M10 10.5V16.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "pin": "<path d=\"M9.2 14.8L3 21M17.16 3.47L20.53 6.84C21.22 7.53 21.15 8.67 20.38 9.27L16.04 12.65C15.78 12.85 15.6 13.14 15.55 13.47L14.99 16.95C14.78 18.25 13.18 18.77 12.24 17.84L6.17 11.76C5.23 10.82 5.75 9.22 7.05 9.01L10.53 8.45C10.86 8.4 11.15 8.22 11.35 7.96L14.73 3.62C15.33 2.85 16.47 2.78 17.16 3.47Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",

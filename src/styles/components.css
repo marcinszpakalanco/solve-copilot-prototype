@@ -506,7 +506,7 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 /* Chat menu flips above its button when the list has no room under it (feedback 2, Nov 11, 2026). */
 .srn-chat-popover[data-placement="top"] { inset-block-start: auto; inset-block-end: calc(100% + var(--gap-4)); }
 /* Row hover covers the whole row, its pin and More too (feedback 1): the row carries the inset and the fill. */
-.srn-project-chat-row { margin-inline: calc(var(--gap-12) * -1); padding-inline-end: var(--gap-4); border-radius: var(--radius-container-m); }
+.srn-project-chat-row { margin-inline: calc(var(--gap-12) * -1); padding-inline-end: var(--gap-12); border-radius: var(--radius-container-m); }
 .srn-project-chat-row > .srn-project-chat { margin-inline: var(--gap-0); }
 .srn-project-chat-row:hover, .srn-project-chat-row:has(.srn-chat-menu[data-open]), .srn-project-chat-row:has([aria-expanded="true"]) { background: var(--color-fill-tertiary-hover); }
 .srn-project-chat-row .srn-project-chat[data-hovered] { background: transparent; }
@@ -524,3 +524,7 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 /* NavigationTreeItem isCurrent: the strong label and a heavier icon stroke, 1.75 against 1.25 at rest (Figma). */
 .srn-nav-item.is-current .srn-icon { stroke-width: 2.1; }
 .srn-nav-item.is-current .srn-icon * { stroke-width: 2.1; }
+
+/* The chat menu in the Chat header (2.12) opens under its button, aligned to its end edge. */
+.srn-header .srn-chat-popover { inset-block-start: calc(100% + var(--gap-4)); }
+.srn-chat-popover .srn-menu-separator { margin: var(--gap-4) var(--gap-8); }

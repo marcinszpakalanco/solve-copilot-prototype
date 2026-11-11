@@ -58,7 +58,7 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
 
 // Chat actions (Figma 4.9, 4.10): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
 // Move to project › (a second level with the other projects), Remove from project, Delete chat. Arrow keys move, Esc closes.
-function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
+export function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete, onNewProject, size = 'xs', label, align = 'end' }) {
   const [open, setOpen] = useState(false);
   const [level, setLevel] = useState('main');
   const [placement, setPlacement] = useState('bottom');
@@ -88,27 +88,33 @@ function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
     if (e.key === 'Escape') { e.preventDefault(); if (level === 'move') setLevel('main'); else { setOpen(false); wrap.current?.querySelector('button')?.focus(); } }
     if (e.key === 'ArrowLeft' && level === 'move') { e.preventDefault(); setLevel('main'); }
   };
-  const item = (label, onPress, extra) => (
-    <button type="button" role="menuitem" className="srn-menu-item motion-feedback-hover" onClick={onPress}>
-      <span className="text-body-medium srn-menu-item-content">{label}</span>{extra}
+  // Figma 4.17, 4.18, 2.12: every command has its icon; Move to project carries the submenu chevron; Delete chat is
+  // last, after a Separator, in Text/Danger.
+  const item = (text, icon, onPress, extra, danger) => (
+    <button key={text} type="button" role="menuitem" className={cx('srn-menu-item', 'srn-menu-item--icon', danger && 'srn-menu-item--danger', 'motion-feedback-hover')} onClick={onPress}>
+      <Icon name={icon} className="srn-icon srn-icon--s" />
+      <span className="text-body-medium srn-menu-item-content">{text}</span>{extra}
     </button>
   );
   return (
     <span ref={wrap} className="srn-chat-menu" data-open={open || undefined}>
-      <ButtonIcon icon="more" label={`Actions for ${chat.title}`} size="xs" aria-haspopup="menu" aria-expanded={open} onPress={() => { setLevel('main'); setOpen((o) => !o); }} />
+      <ButtonIcon icon="more" label={label ?? `Actions for ${chat.title}`} size={size} aria-haspopup="menu" aria-expanded={open} onPress={() => { setLevel('main'); setOpen((o) => !o); }} />
       {open && (
-        <div ref={panel} role="menu" data-placement={placement} aria-label={level === 'main' ? 'Chat actions' : 'Move to project'} className="srn-popover srn-chat-popover effect-elevation-overlay motion-enter-pop" onKeyDown={onKey}>
+        <div ref={panel} role="menu" data-placement={placement} data-align={align} aria-label={level === 'main' ? 'Chat actions' : 'Move to project'} className="srn-popover srn-chat-popover effect-elevation-overlay motion-enter-pop" onKeyDown={onKey}>
           <div className="srn-menu" key={level}>
             {level === 'main' ? (
               <>
-                {item('Rename', () => choose(onRename))}
-                {item('Move to project', () => setLevel('move'), <Icon name="chevron-right" className="srn-icon srn-icon--s srn-text-secondary" />)}
-                {item('Remove from project', () => choose(onRemove))}
-                {item('Delete chat', () => choose(onDelete))}
+                {item('Rename', 'edit', () => choose(onRename))}
+                {item('Move to project', 'folder', () => setLevel('move'), <Icon name="chevron-right-small" className="srn-icon srn-icon--s srn-text-secondary" />)}
+                {onRemove && item('Remove from project', 'minus-circle', () => choose(onRemove))}
+                <div role="separator" className="srn-menu-separator" />
+                {item('Delete chat', 'delete', () => choose(onDelete), null, true)}
               </>
             ) : (
               <>
-                {projects.length ? projects.map((p) => item(p.name, () => choose(() => onMove(p)))) : <p className="text-body-small srn-text-secondary srn-menu-empty">No other projects</p>}
+                {projects.map((p) => item(p.name, 'folder', () => choose(() => onMove(p))))}
+                {onNewProject && item('New project', 'folder-add', () => choose(onNewProject))}
+                {!projects.length && !onNewProject && <p className="text-body-small srn-text-secondary srn-menu-empty">No other projects</p>}
               </>
             )}
           </div>
@@ -118,7 +124,7 @@ function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
   );
 }
 
-function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete }) {
+function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete, onNewProject }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(chat.title);
   const ref = useRef(null);
@@ -138,14 +144,14 @@ function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete 
           <span className="text-body-small srn-text-secondary">{chat.when}</span>
         </Link>
       )}
-      {!editing && <ChatMenu chat={chat} projects={projects} onRename={() => setEditing(true)} onMove={onMove} onRemove={onRemove} onDelete={onDelete} />}
+      {!editing && <ChatMenu chat={chat} projects={projects} onRename={() => setEditing(true)} onMove={onMove} onRemove={onRemove} onDelete={onDelete} onNewProject={onNewProject} />}
     </li>
   );
 }
 
 // 4.3 / 4.5 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
 // typed), then the project's chats (GridListHeader over GridListItem rows, Gap/2, no card) or the EmptyState.
-export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete }) {
+export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete, onChatNewProject }) {
   return (
     <section key={project.id} className="srn-start srn-project motion-navigate-fade" aria-labelledby="project-title">
       {header}
@@ -167,7 +173,7 @@ export function ProjectPage({ project, otherProjects = [], field, header, onRena
             <ul className="srn-project-chats">
               {project.chats.map((c) => (
                 <ChatRow key={c.id} chat={c} projects={otherProjects} onOpen={onOpenChat}
-                  onRename={(v) => onChatRename(c, v)} onMove={(p) => onChatMove(c, p)} onRemove={() => onChatRemove(c)} onDelete={() => onChatDelete(c)} />
+                  onRename={(v) => onChatRename(c, v)} onMove={(p) => onChatMove(c, p)} onRemove={() => onChatRemove(c)} onDelete={() => onChatDelete(c)} onNewProject={onChatNewProject && (() => onChatNewProject(c))} />
               ))}
             </ul>
           </section>
@@ -216,7 +222,8 @@ export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onToggle
           <div className="srn-empty-state srn-empty-state--l motion-load-fade" style={{ '--i': 1 }}>
             <span className="srn-empty-visual"><Icon name="folder" className="srn-icon srn-text-secondary" /></span>
             <p className="text-subtitle-small">No projects yet</p>
-            <p className="text-body-large srn-text-secondary">Keep the chats, files and instructions for one topic together in a project.</p>
+            <p className="text-body-large srn-text-secondary">Add your first project to keep its chats and instructions together.</p>
+            <Button variant="outlined" tone="secondary" size="l" isRounded={false} onPress={onNew}>Add project</Button>
           </div>
         ) : (
           <>
@@ -325,6 +332,28 @@ export function EditProjectDialog({ project, close, onSave }) {
       <div className="srn-dialog-actions">
         <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
         <Button type="submit" variant="solid" tone="primary" size="m">Save changes</Button>
+      </div>
+    </form>
+  );
+}
+
+// Rename chat (from the chat header menu, 2.12): Dialog in Modal width=s, Chat name, Cancel and Save (SR-059).
+export function RenameChatDialog({ chat, close, onSave }) {
+  const [name, setName] = useState(chat?.title ?? '');
+  if (!chat) return null;
+  const save = (e) => { e?.preventDefault(); const v = name.trim(); if (v) onSave(v); close(); };
+  return (
+    <form className="srn-dialog" onSubmit={save}>
+      <div className="srn-dialog-header"><Heading level={2} slot="title" className="text-subtitle-small">Rename chat</Heading></div>
+      <div className="srn-dialog-fields">
+        <TextField className="srn-field" value={name} onChange={setName} autoFocus>
+          <Label className="srn-label text-label-strong-small">Chat name</Label>
+          <div className="srn-field-group effect-field-default"><Input className="srn-field-input text-body-medium" /></div>
+        </TextField>
+      </div>
+      <div className="srn-dialog-actions">
+        <Button variant="outlined" tone="secondary" size="m" onPress={close}>Cancel</Button>
+        <Button type="submit" variant="solid" tone="primary" size="m">Save</Button>
       </div>
     </form>
   );
