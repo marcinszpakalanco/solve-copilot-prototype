@@ -84,11 +84,18 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
         <div className="srn-prompt-trailing">
           <ModelMenu model={model} onModelChange={onModelChange} />
           <ButtonIcon icon="mic" label="Dictate" />
-          {isPending ? (
-            <ButtonIcon key="stop" icon="stop" label="Stop" variant="solid" tone="primary" className="motion-enter-pop" onPress={onStop} />
-          ) : hasValue ? (
-            <ButtonIcon key="send" icon="arrow-up" label="Send" variant="solid" tone="primary" type="submit" className="motion-enter-pop" />
-          ) : null}
+          {/* One button: it pops in with the first character (Enter/Pop), and send turns into Stop while the answer
+              streams (Feedback/Icon, Toggle kind: arrow-up-stop), so the button never jumps. */}
+          {(isPending || hasValue) && (
+            <ButtonIcon key="primary" label={isPending ? 'Stop' : 'Send'} variant="solid" tone="primary" className="motion-enter-pop"
+              type={isPending ? 'button' : 'submit'} onPress={isPending ? onStop : undefined}
+              icon={
+                <span className={cx('motion-feedback-icon', isPending && 'is-on')} data-motion-play={isPending || undefined}>
+                  <Icon name="arrow-up" data-motion-part="off" />
+                  <Icon name="stop" data-motion-part="on" />
+                </span>
+              } />
+          )}
         </div>
       </div>
     </form>

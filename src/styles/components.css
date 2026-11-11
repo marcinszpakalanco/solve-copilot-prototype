@@ -54,7 +54,8 @@
 .srn-nav-list { display: flex; flex-direction: column; gap: var(--gap-2); }
 .srn-nav-item { display: flex; align-items: center; gap: var(--gap-8); min-height: var(--component-height-field-xs); padding-inline: var(--gap-8); border-radius: var(--radius-container-m); color: var(--color-text-primary); text-decoration: none; outline: none; }
 .srn-nav-item[data-hovered] { background: var(--color-fill-tertiary-hover); }
-.srn-nav-item.is-current { background: var(--color-fill-tertiary-pressed); }
+/* isCurrent: a neutral fill and a strong label, as the library draws it (Fill/Tertiary/Hover, Body/Strong/Medium, Text/Primary). */
+.srn-nav-item.is-current { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 .srn-nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srn-sidebar-bottom { display: flex; align-items: center; gap: var(--gap-8); padding-inline: var(--gap-4); }
 .srn-avatar { display: inline-grid; place-items: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-fill-azure-subtle); color: var(--color-text-azure-onsubtle); flex: none; }
@@ -96,7 +97,9 @@
 
 /* Disclosure: Activity */
 .srn-activity-heading { margin: var(--gap-0); font-size: inherit; font-weight: inherit; }
-.srn-activity-trigger { display: inline-flex; align-items: center; gap: var(--gap-6); padding: var(--gap-2) var(--gap-4); margin-inline-start: var(--gap-neg-4); border: none; border-radius: var(--radius-container-s); background: transparent; color: var(--color-text-secondary); cursor: pointer; outline: none; }
+/* display: flex (not inline-flex) so the trigger never sits on a text baseline: when the loading dots leave, the
+   baseline would move and shift everything below by a few pixels. width: fit-content keeps the hit area to the content. */
+.srn-activity-trigger { display: flex; inline-size: fit-content; align-items: center; gap: var(--gap-6); padding: var(--gap-2) var(--gap-4); margin-inline-start: var(--gap-neg-4); border: none; border-radius: var(--radius-container-s); background: transparent; color: var(--color-text-secondary); cursor: pointer; outline: none; }
 .srn-activity-trigger[data-hovered] { color: var(--color-text-primary); }
 .srn-spinner { width: var(--size-16); height: var(--size-16); border-radius: var(--radius-control-full); border: var(--stroke-strong) solid var(--color-stroke-subtle); border-top-color: var(--color-icon-secondary); flex: none; }
 .srn-activity-panel { border-inline-start: var(--size-2) solid var(--color-stroke-subtle); padding: var(--gap-4) var(--gap-0) var(--gap-4) var(--gap-16); margin-block-start: var(--gap-8); }
@@ -112,7 +115,9 @@
 .srn-prompt { width: 100%; display: flex; flex-direction: column; gap: var(--gap-8); padding: var(--gap-16); background: var(--color-surface-default); border: var(--stroke-default) solid var(--color-stroke-default); border-radius: var(--radius-container-l); }
 .srn-prompt--m { padding: var(--gap-12); }
 .srn-prompt:hover { border-color: var(--color-stroke-strong); }
-.srn-prompt:focus-within { box-shadow: 0 0 0 var(--stroke-strong) var(--color-stroke-focus-neutral); border-color: var(--color-stroke-focus-neutral); }
+/* state=focused as the library draws it: the box keeps a 1 px Stroke/Control and the ring sits outside it, a 2 px gap in
+   Surface/Default then 2 px of Stroke/Focus/Neutral (the Ring layer: shadows spread 2 and 4). */
+.srn-prompt:focus-within { border-color: var(--color-stroke-control); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
 .srn-prompt-field { display: flex; }
 .srn-prompt-input { flex: 1; resize: none; border: none; outline: none; background: transparent; color: var(--color-text-primary); padding: var(--gap-0); font-family: inherit; max-height: calc(var(--size-96) + var(--size-96)); overflow: auto; }
 .srn-prompt-input::placeholder { color: var(--color-text-placeholder); }
@@ -130,3 +135,67 @@
   .srn-pane { margin: var(--gap-0); border-radius: var(--radius-container-none); }
   .srn-message { max-width: 90%; }
 }
+
+/* ---------- Micro-interactions (Serenity chapter 07 patterns, tokens only) ---------- */
+/* Load/Fade wraps the field on the first render. */
+.srn-start-field { width: 100%; }
+
+/* Scroll/Lift: the header gains a bottom divider while the conversation scrolls under it (motion-scroll-lift transitions it). */
+.srn-header { border-block-end: var(--stroke-default) solid transparent; }
+.srn-header[data-scrolled] { border-block-end-color: var(--color-stroke-subtle); }
+
+/* Disclosure: Activity: Feedback/Rotate turns the chevron 90°, right to down (Duration/Toggle, Easing/Default). */
+.srn-activity-chevron { transform: rotate(-90deg); transition: transform var(--motion-duration-toggle) var(--motion-easing-default); }
+.srn-activity-chevron[data-expanded] { transform: none; }
+
+/* The loading dots (loader-kropki-v1): the inline SVG animates itself and paints in the text colour (currentColor).
+   The lead slot holds them while the model works. Its width includes the gap to the label and a negative end margin
+   cancels the trigger's flex gap, so when the slot closes to 0 the label starts at the left edge of the answer.
+   Leaving: Exit/Pop on the dots (opacity, Scale/Pop; Duration/Exit/S, Easing/Exit) while the slot closes like
+   Expand/Width (Duration/Exit/M, Easing/Exit), so the label slides left. */
+.srn-activity-lead { display: inline-flex; align-items: center; flex: none; overflow: clip;
+  inline-size: calc(var(--size-16) + var(--gap-6)); margin-inline-end: calc(var(--gap-6) * -1);
+  transition: inline-size var(--motion-duration-exit-m) var(--motion-easing-exit); }
+.srn-activity-lead > * { transition: opacity var(--motion-duration-exit-s) var(--motion-easing-exit), transform var(--motion-duration-exit-s) var(--motion-easing-exit); transform-origin: center; }
+.srn-activity-lead[data-leaving] { inline-size: 0; }
+.srn-activity-lead[data-leaving] > * { opacity: 0; transform: scale(var(--motion-scale-pop)); }
+.srn-loader-dots { display: inline-flex; inline-size: var(--size-16); block-size: var(--size-16); flex: none; }
+.srn-loader-dots > svg { inline-size: 100%; block-size: 100%; }
+.srn-loader-rest { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .srn-loader-dots { display: none; }
+  .srn-loader-rest { display: inline-block; }
+  /* Exit family under reduced motion: opacity only; the space closes at once */
+  .srn-activity-lead { transition: none; }
+  .srn-activity-lead[data-leaving] > * { transform: none; }
+}
+
+/* Disclosure: Activity collapsed: React Aria hides the panel with hidden="until-found", which keeps its box,
+   so the border and spacing go with it. */
+.srn-activity:not([data-expanded]) .srn-activity-panel { margin-block-start: var(--gap-0); padding-block: var(--gap-0); border-inline-start-color: transparent; }
+
+/* Toolbar: Message: under older answers it appears on hover and focus within (Enter/Fade, Duration/Enter/S,
+   Easing/Enter); always under the latest answer and always on touch, where no gesture may hide an action. */
+.srn-response:not(.is-latest) .srn-toolbar-message { opacity: 0; transition: opacity var(--motion-duration-exit-s) var(--motion-easing-exit); }
+.srn-response:not(.is-latest):is(:hover, :focus-within) .srn-toolbar-message { opacity: 1; transition: opacity var(--motion-duration-enter-s) var(--motion-easing-enter); }
+@media (hover: none) { .srn-response:not(.is-latest) .srn-toolbar-message { opacity: 1; } }
+
+/* Activity status line: the label changes in place (cross-fade, no travel), so "Checked 6 sources" sits exactly where
+   "Reading 6 trials" stood (Marcin, Nov 9, 2026; the library's Feedback/Label travels Distance/S up). */
+.srn-activity-label > [data-motion-part="enter"] { animation-name: motion-enter-fade; }
+
+/* Long answers keep their paragraphs. */
+.srn-response-text { white-space: pre-line; }
+
+/* Scroll to latest (Message recipe): Button: Icon size m, isRounded, isBlurred (floating glass: Surface/Frosted,
+   Blur/Subtle), centred just above the prompt; Enter/Pop in, Exit/Fade out. */
+.srn-footer { position: relative; }
+.srn-scroll-latest { position: absolute; inset-inline: 0; inset-block-end: calc(100% + var(--gap-12)); display: flex; justify-content: center; pointer-events: none; }
+.srn-scroll-latest > * { pointer-events: auto; }
+.srn-button-icon.srn-size--m { width: var(--component-height-field-m); height: var(--component-height-field-m); }
+.srn-button-icon--glass { background: var(--color-surface-frosted); border: var(--stroke-default) solid var(--color-stroke-subtle); color: var(--color-icon-primary); }
+.srn-button-icon--glass[data-hovered] { background: var(--color-surface-frostedfallback); }
+@supports not (backdrop-filter: blur(1px)) { .srn-button-icon--glass { background: var(--color-surface-frostedfallback); } }
+
+/* The disclaimer under the prompt is quieter: Text/Tertiary (6.1:1 Light, 6.3:1 Dark), Marcin's comment 10, Nov 9, 2026. */
+.srn-disclaimer { color: var(--color-text-tertiary); }

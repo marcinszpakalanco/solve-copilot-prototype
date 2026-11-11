@@ -6,14 +6,15 @@ import { ButtonIcon } from './ButtonIcon.jsx';
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Serenity NavigationTreeItem: one row of the Sidebar; isCurrent marks the open chat (aria-current).
-function NavigationTreeItem({ label, icon, isCurrent, onPress }) {
+// A chat that has just been created enters the list as a new row (Enter/Item).
+function NavigationTreeItem({ label, icon, isCurrent, onPress, isNew }) {
   return (
-    <li>
+    <li className={isNew ? 'motion-enter-item' : undefined}>
       <Link
         href="#"
         aria-current={isCurrent ? 'page' : undefined}
         onPress={onPress}
-        className={({ isFocusVisible }) => cx('srn-nav-item', 'text-body-medium', 'motion-feedback-hover', isCurrent && 'is-current', isFocusVisible && 'effect-focus-inset-neutral')}
+        className={({ isFocusVisible }) => cx('srn-nav-item', isCurrent ? 'text-body-strong-medium' : 'text-body-medium', 'motion-feedback-hover', isCurrent && 'is-current', isFocusVisible && 'effect-focus-inset-neutral')}
       >
         {icon && <Icon name={icon} className="srn-icon srn-icon--s" />}
         <span className="srn-nav-label">{label}</span>
@@ -50,7 +51,7 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
           {projects.map((p) => <NavigationTreeItem key={p} label={p} icon="folder" onPress={() => {}} />)}
         </NavigationTreeSection>
         <NavigationTreeSection label="Chats">
-          {chats.map((c) => <NavigationTreeItem key={c.id} label={c.title} isCurrent={c.id === currentChat} onPress={() => onOpenChat(c.id)} />)}
+          {chats.map((c) => <NavigationTreeItem key={c.id} label={c.title} isNew={c.isNew} isCurrent={c.id === currentChat} onPress={() => onOpenChat(c.id)} />)}
         </NavigationTreeSection>
       </div>
       <div className="srn-sidebar-bottom">

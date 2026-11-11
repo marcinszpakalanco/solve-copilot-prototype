@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as AriaButton, Toolbar, Link } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
+import loaderDots from '../assets/loader-dots.svg?raw';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -33,20 +34,44 @@ function ChangingLabel({ text, className }) {
   );
 }
 
+// The loading dots while the model works (Marcin's loader, loader-kropki-v1, its CSS scoped to .srn-loader-dots). When the model finishes the dots leave
+// with Exit/Pop (opacity, scale to Scale/Pop) while their space closes like Expand/Width, so the summary slides left
+// and lines up with the answer below. An answer that is already done shows no dots and no animation.
+// Under reduced motion the static dots-triangle stands in for the loader and leaves with a fade only.
+// The loading dots on their own, also used inside Scroll to latest while the model works.
+export function LoaderDots() {
+  return (
+    <>
+      <span className="srn-loader-dots" dangerouslySetInnerHTML={{ __html: loaderDots }} />
+      <Icon name="dots-triangle" className="srn-icon srn-icon--s srn-loader-rest" />
+    </>
+  );
+}
+
+function ActivityLead({ isWorking }) {
+  const [mounted, setMounted] = useState(isWorking);
+  useEffect(() => { if (isWorking) setMounted(true); }, [isWorking]);
+  return (
+    <span className="srn-activity-lead" data-leaving={!isWorking || undefined} aria-hidden="true"
+      onTransitionEnd={(e) => { if (!isWorking && e.target === e.currentTarget) setMounted(false); }}>
+      {/* inline SVG, so the loader starts from its first frame every time the model starts thinking */}
+      {mounted && <LoaderDots />}
+    </span>
+  );
+}
+
 // Serenity Disclosure: Activity: the model's reasoning and tool use above the answer, collapsed by default.
-// While pending the leading icon is a spinner (Loop/Spin) and the label shimmers (Loop/Shimmer).
-export function DisclosureActivity({ label, steps, isPending }) {
+// While pending the loading dots play and the label shimmers (Loop/Shimmer); the chevron turns 90° (Feedback/Rotate).
+export function DisclosureActivity({ label, steps, isPending, isThinking = isPending }) {
   return (
     <Disclosure className="srn-activity">
       {({ isExpanded }) => (
         <>
           <Heading level={3} className="srn-activity-heading">
             <AriaButton slot="trigger" className={({ isFocusVisible }) => cx('srn-activity-trigger', 'text-body-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
-              {isPending
-                ? <span className="srn-spinner motion-loop-spin" aria-hidden="true" />
-                : <Icon name="thought" className="srn-icon srn-icon--s" />}
-              <ChangingLabel text={label} className={isPending ? 'motion-loop-shimmer' : undefined} />
-              <Icon name={isExpanded ? 'chevron-down-small' : 'chevron-right-small'} className="srn-icon srn-icon--s" />
+              <ActivityLead isWorking={isThinking} />
+              <ChangingLabel text={label} className={cx('srn-activity-label', isPending && 'motion-loop-shimmer')} />
+              <Icon name="chevron-down-small" className="srn-icon srn-icon--s srn-activity-chevron" data-expanded={isExpanded || undefined} />
             </AriaButton>
           </Heading>
           <DisclosurePanel className="srn-activity-panel motion-expand-height">
@@ -94,8 +119,8 @@ export function ToolbarMessage({ text, onRegenerate }) {
           </span>
         }
       />
-      {rating !== 'bad' && <ToggleButtonIcon icon="thumbs-up" label="Good response" isSelected={rating === 'good'} onChange={(on) => setRating(on ? 'good' : null)} />}
-      {rating !== 'good' && <ToggleButtonIcon icon="thumbs-down" label="Bad response" isSelected={rating === 'bad'} onChange={(on) => setRating(on ? 'bad' : null)} />}
+      {rating !== 'bad' && <ToggleButtonIcon icon="thumbs-up" iconOn="thumbs-up-filled" label="Good response" isSelected={rating === 'good'} onChange={(on) => setRating(on ? 'good' : null)} />}
+      {rating !== 'good' && <ToggleButtonIcon icon="thumbs-down" iconOn="thumbs-down-filled" label="Bad response" isSelected={rating === 'bad'} onChange={(on) => setRating(on ? 'bad' : null)} />}
       <ButtonIcon icon="refresh-ai" label="Regenerate" size="xs" onPress={onRegenerate} />
       <ToggleButtonIcon icon="sound-high" label="Read aloud" isSelected={reading} onChange={setReading} />
       <span className="srn-visually-hidden" role="status" aria-live="polite">{copied ? 'Copied' : ''}</span>
@@ -104,12 +129,12 @@ export function ToolbarMessage({ text, onRegenerate }) {
 }
 
 // Serenity Message: Response: the answer with no bubble. isPending streams with the caret (Enter/Stream).
-export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, index = 0 }) {
+export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, index = 0, isLatest = true }) {
   const isPending = status === 'thinking' || status === 'streaming';
   const text = chunks.join('');
   return (
-    <article className="srn-response motion-enter-item" style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">
-      <DisclosureActivity label={activityLabel} steps={steps} isPending={isPending} />
+    <article className={cx('srn-response', 'motion-enter-item', isLatest && 'is-latest')} style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">
+      <DisclosureActivity label={activityLabel} steps={steps} isPending={isPending} isThinking={isPending} />
       {(status !== 'thinking' || chunks.length > 0) && (
         <div className="srn-response-slot motion-enter-stream" aria-busy={status === 'streaming' || undefined}>
           {heading && chunks.length > 0 && <h2 className="text-subtitle-small srn-response-heading motion-enter-fade">{heading}</h2>}
@@ -121,6 +146,7 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
           {status === 'stopped' && <p className="text-caption-medium srn-text-secondary motion-enter-fade">You stopped this answer.</p>}
         </div>
       )}
+      {/* Under older answers the toolbar appears on hover and focus within (Enter/Fade); always on touch. */}
       {!isPending && <ToolbarMessage text={`${heading ? heading + '\n\n' : ''}${text}`} onRegenerate={onRegenerate} />}
     </article>
   );
