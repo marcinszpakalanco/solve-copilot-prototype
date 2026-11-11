@@ -516,3 +516,11 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-avatar--photo { object-fit: cover; background: var(--color-surface-sunken); }
 /* motion-enter-item clips the new row for its height animation; an open menu must not be cut by it. */
 .srn-project-chat-row:has(.srn-chat-menu[data-open]) { overflow: visible; }
+
+/* Phone prefix (Figma 3.0 Prefix > Button ghost secondary xs, rounded): a pill with the flag, the code and a chevron,
+   no divider line, inside the field (feedback, Nov 11, 2026). */
+.srn-field-prefix { gap: var(--gap-4); height: var(--component-height-field-xs); padding: var(--gap-0) var(--gap-8); margin-inline-start: calc(var(--gap-4) * -1); border: none; border-radius: var(--radius-control-full); }
+.srn-flag { width: var(--size-16); height: var(--size-16); flex: none; }
+/* NavigationTreeItem isCurrent: the strong label and a heavier icon stroke, 1.75 against 1.25 at rest (Figma). */
+.srn-nav-item.is-current .srn-icon { stroke-width: 2.1; }
+.srn-nav-item.is-current .srn-icon * { stroke-width: 2.1; }
