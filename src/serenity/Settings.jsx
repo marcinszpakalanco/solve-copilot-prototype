@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TextField, Label, Input, Button as AriaButton, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { AVATAR } from '../assets/avatar.js';
+import { FLAGS } from '../assets/flags.js';
 import { ButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
@@ -18,7 +19,7 @@ export const SETTINGS_PAGES = [
 
 export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Product designer', country: 'United States', city: 'New York', code: '+1', phone: '(212) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
 const COUNTRIES = [
-  { id: 'Spain', code: '+34' }, { id: 'Poland', code: '+48' }, { id: 'United Kingdom', code: '+44' }, { id: 'Germany', code: '+49' }, { id: 'France', code: '+33' }, { id: 'United States', code: '+1' },
+  { id: 'United States', code: '+1', flag: 'us' }, { id: 'United Kingdom', code: '+44', flag: 'gb' }, { id: 'Spain', code: '+34', flag: 'es' }, { id: 'Poland', code: '+48', flag: 'pl' }, { id: 'Germany', code: '+49', flag: 'de' }, { id: 'France', code: '+33', flag: 'fr' },
 ];
 const CITIES = { Spain: ['Madrid', 'Barcelona', 'Valencia', 'Seville'], Poland: ['Warsaw', 'Poznań', 'Kraków', 'Gdańsk'], 'United Kingdom': ['London', 'Manchester', 'Edinburgh'], Germany: ['Berlin', 'Munich', 'Hamburg'], France: ['Paris', 'Lyon', 'Marseille'], 'United States': ['New York', 'San Francisco', 'Chicago'] };
 
@@ -94,12 +95,13 @@ export function SettingsAccount({ onSaved }) {
   const prefix = (
     <MenuTrigger>
       <AriaButton aria-label={`Country code, ${p.country}`} className={({ isFocusVisible }) => cx('srn-field-prefix', 'text-body-large', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
-        {country.code}<Icon name="chevron-down" className="srn-icon srn-icon--xs motion-feedback-rotate" />
+        <img className="srn-flag" src={FLAGS[country.flag]} alt="" />{country.code}<Icon name="chevron-down" className="srn-icon srn-icon--xs motion-feedback-rotate" />
       </AriaButton>
       <Popover placement="bottom start" offset={8} className="srn-popover srn-field-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
         <Menu aria-label="Country code" selectionMode="single" selectedKeys={[p.country]} onAction={(k) => set('country')(String(k))} className="srn-menu">
           {COUNTRIES.map((c) => (
             <MenuItem key={c.id} id={c.id} textValue={c.id} className={({ isFocused, isFocusVisible }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused', isFocusVisible && 'effect-focus-inset-neutral')}>
+              <img className="srn-flag" src={FLAGS[c.flag]} alt="" />
               <Text slot="label" className="text-body-medium srn-menu-item-content">{c.id} <span className="srn-text-secondary">{c.code}</span></Text>
             </MenuItem>
           ))}
