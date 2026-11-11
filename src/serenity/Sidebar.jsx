@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, Button as AriaButton, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { SETTINGS_PAGES } from './Settings.jsx';
+import { AVATAR } from '../assets/avatar.js';
 import { Icon, LogoSolve } from './Icon.jsx';
 import { ButtonIcon, SrnTooltip } from './ButtonIcon.jsx';
 
@@ -49,12 +50,11 @@ function NavigationTreeSection({ label, children }) {
 function AccountMenu({ isRail, onOpenSettings }) {
   return (
     <MenuTrigger>
-      <AriaButton aria-label="Account, Amara Okafor" className={({ isFocusVisible }) => cx('srn-sidebar-account', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-        <span className="srn-avatar text-caption-strong-medium" aria-hidden="true">AO</span>
-        <span className="text-body-medium srn-sidebar-name">Amara Okafor</span>
+      <AriaButton aria-label="Account, Emily Carter" className={({ isFocusVisible }) => cx('srn-sidebar-account', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+        <img className="srn-avatar srn-avatar--photo" src={AVATAR} alt="" />
       </AriaButton>
       <Popover placement="top start" offset={8} className="srn-popover srn-account-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
-        <p className="srn-menu-title text-caption-medium srn-text-secondary">amara.okafor@example.com</p>
+        <p className="srn-menu-title text-caption-medium srn-text-secondary">emily.carter@example.com</p>
         <Menu aria-label="Account" onAction={(k) => { if (k === 'settings') onOpenSettings?.(); }} className="srn-menu">
           {[['settings', 'Settings', 'settings', '⌘,'], ['help', 'Help', 'help-circle'], ['signout', 'Sign out', 'log-out']].map(([id, label, icon, kbd]) => (
             <MenuItem key={id} id={id} textValue={label} className={({ isFocused, isFocusVisible }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused', isFocusVisible && 'effect-focus-inset-neutral')}>

@@ -55,10 +55,10 @@ const ANSWER = {
   heading: 'A small drop, mostly from weight loss',
   // Long on purpose: it streams for about half a minute, so the thread can be scrolled while the model works.
   text: 'In trials of 8 to 12 weeks, time-restricted eating lowered systolic blood pressure by about 3 to 5 mmHg. Most of the effect came from weight loss, so people who kept their weight saw little change. Ask your doctor before you fast if you take blood pressure medicine.\n\nWhat the trials tested. Most studies compared an eating window of 8 to 10 hours a day with eating as usual. A few tested alternate-day fasting, where people eat very little every second day. The groups were small, usually 20 to 140 adults, and most people taking part had overweight or obesity. Only two trials ran longer than six months, so we know little about what happens after a year.\n\nHow big the effect is. A drop of 3 to 5 mmHg in systolic pressure is modest, about what you would expect from losing 4 to 6 kg in any other way. It is smaller than the effect of most blood pressure medicines, which lower systolic pressure by roughly 8 to 10 mmHg each. Diastolic pressure fell less, by about 1 to 3 mmHg, and in three of the six trials the change was too small to tell apart from chance.\n\nWhy weight matters. When the researchers adjusted for weight loss, most of the difference between the groups disappeared. In the one trial that kept calories the same in both groups, blood pressure fell by about the same amount whether people ate in a short window or across the whole day. That suggests the timing itself does little, and eating less does most of the work.\n\nWho might benefit more. People who start with higher blood pressure tend to see larger drops, which is common to most lifestyle changes. Two small trials in people with type 2 diabetes reported drops of 6 to 9 mmHg, but both also reported more weight loss. There is not enough evidence yet for older adults over 70, for pregnant people or for anyone with a history of eating disorders, and fasting is generally not advised for them without medical supervision.\n\nSafety. Side effects in the trials were mild: hunger, headaches and tiredness in the first two weeks, which usually faded. The bigger risk is for people on medicines. Diuretics and some other blood pressure drugs can cause dizziness or low blood pressure when you eat and drink less, and insulin or sulfonylureas can cause low blood sugar. A doctor may need to change the dose or the timing before you start.\n\nHow strong the evidence is. The Cochrane review from 2024 rated the certainty as low. The trials were short, small and often not blinded, and one of the six had no proper control group, so I left it out of the numbers above. Newer, larger trials are running in Europe and the United States and should report in the next two years.\n\nWhat this means for you. If you want to try time-restricted eating, it seems safe for most healthy adults and may help you eat a little less. Expect a small change in blood pressure, mostly through weight loss. If your blood pressure is high, the approaches with the strongest evidence are still a lower salt intake, regular activity, less alcohol and, when your doctor advises it, medicine. Measure your blood pressure at home for a few weeks before and after, at the same time of day, so you can see whether it changes for you.',
-  citation: 'Lee et al., 2025',
+  citation: 'Miller et al., 2025',
   steps: [
     { icon: 'search-ai', text: 'Searched PubMed and Cochrane for trials of time-restricted eating and blood pressure.', sources: ['PubMed'] },
-    { icon: 'file-text', text: 'Read 6 trials from 2019 to 2025 and checked how each measured blood pressure.', sources: ['Lee et al., 2025', 'Cochrane review, 2024'] },
+    { icon: 'file-text', text: 'Read 6 trials from 2019 to 2025 and checked how each measured blood pressure.', sources: ['Miller et al., 2025', 'Cochrane review, 2024'] },
     { icon: 'chart-bar', text: 'Compared the trials and flagged one with no control group.', sources: [] },
   ],
 };
@@ -90,9 +90,9 @@ const SCENARIOS = {
     ].join('\n') },
     outro: 'It prints your average for the last 30 nights, for example 6.8 hours, and how many nights were under 6 hours.', steps: [{ icon: 'thought', text: 'Picked pandas, which reads a CSV in one line.', sources: [] }] },
   image: { thinking: ['Thinking', 'Finding Figure 2'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
-    text: 'This is Figure 2 of Lee et al., 2025: systolic blood pressure over 12 weeks of time-restricted eating.',
+    text: 'This is Figure 2 of Miller et al., 2025: systolic blood pressure over 12 weeks of time-restricted eating.',
     figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Systolic blood pressure (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (grey).' },
-    citation: ANSWER.citation, steps: [{ icon: 'search-ai', text: 'Found Figure 2 in Lee et al., 2025.', sources: ['Lee et al., 2025'] }] },
+    citation: ANSWER.citation, steps: [{ icon: 'search-ai', text: 'Found Figure 2 in Miller et al., 2025.', sources: ['Miller et al., 2025'] }] },
   fail: { thinking: ['Searching 3 medical databases'], fail: true },
 };
 const routeOf = (text, files) => (files?.length ? 'files' : /script|code|python|average/i.test(text) ? 'code' : /chart|figure|graph|image/i.test(text) ? 'image' : /couldn|fail/i.test(text) ? 'fail' : 'fasting');
@@ -105,7 +105,7 @@ const FASTING = [{ role: 'user', text: 'Does intermittent fasting lower blood pr
 const LIPIDS = SAMPLE_FILES[1];
 const FILES = [{ role: 'user', file: LIPIDS }, { role: 'user', text: 'What do these results say about my cholesterol?' }];
 const CODE = [{ role: 'user', text: 'Write a script that averages my sleep diary' }];
-const IMAGE = [{ role: 'user', text: 'Show me the blood pressure chart from Lee et al.' }];
+const IMAGE = [{ role: 'user', text: 'Show me the blood pressure chart from Miller et al.' }];
 
 // The screen map: every state is reachable by a control or by ?screen=<id>.
 const SCREENS = {
@@ -399,13 +399,13 @@ export function App({ initial }) {
           {!wide && (
             <div className="srn-header-start motion-enter-fade">
               <ButtonIcon icon={wide ? 'sidebar' : 'menu'} label={wide ? 'Open sidebar' : 'Open menu'} onPress={() => (wide ? setSidebarOpen(true) : setNavOpen(true))} />
-              {wide && <ButtonIcon icon="edit" label="New chat" onPress={newChat} />}
+              {wide && <ButtonIcon icon="plus" label="New chat" onPress={newChat} />}
             </div>
           )}
           <span className="srn-header-spacer" />
           {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
           <ButtonIcon icon="more" label="More actions" />
-          {!wide && <ButtonIcon icon="edit" label="New chat" onPress={newChat} />}
+          {!wide && <ButtonIcon icon="plus" label="New chat" onPress={newChat} />}
         </header>
 
         {messages.length === 0 ? (

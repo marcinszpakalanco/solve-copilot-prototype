@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Heading, TextField, SearchField, TextArea, Label, Input, Link, MenuTrigger, Popover, Menu, MenuItem, Text, Separator } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
@@ -61,8 +61,18 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
 function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
   const [open, setOpen] = useState(false);
   const [level, setLevel] = useState('main');
+  const [placement, setPlacement] = useState('bottom');
   const wrap = useRef(null);
   const panel = useRef(null);
+  // Like a React Aria Popover, the menu flips above its button when the scroll area has no room below it.
+  useLayoutEffect(() => {
+    if (!open || !panel.current || !wrap.current) return;
+    const area = wrap.current.closest('.srn-project') ?? document.documentElement;
+    const room = area.getBoundingClientRect().bottom - wrap.current.getBoundingClientRect().bottom;
+    const roomAbove = wrap.current.getBoundingClientRect().top - area.getBoundingClientRect().top;
+    const h = panel.current.offsetHeight + 12;
+    setPlacement(room < h && roomAbove > room ? 'top' : 'bottom');
+  }, [open, level]);
   useEffect(() => {
     if (!open) return;
     const away = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
@@ -87,7 +97,7 @@ function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
     <span ref={wrap} className="srn-chat-menu" data-open={open || undefined}>
       <ButtonIcon icon="more" label={`Actions for ${chat.title}`} size="xs" aria-haspopup="menu" aria-expanded={open} onPress={() => { setLevel('main'); setOpen((o) => !o); }} />
       {open && (
-        <div ref={panel} role="menu" aria-label={level === 'main' ? 'Chat actions' : 'Move to project'} className="srn-popover srn-chat-popover effect-elevation-overlay motion-enter-pop" onKeyDown={onKey}>
+        <div ref={panel} role="menu" data-placement={placement} aria-label={level === 'main' ? 'Chat actions' : 'Move to project'} className="srn-popover srn-chat-popover effect-elevation-overlay motion-enter-pop" onKeyDown={onKey}>
           <div className="srn-menu" key={level}>
             {level === 'main' ? (
               <>

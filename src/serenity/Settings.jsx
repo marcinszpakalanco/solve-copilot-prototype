@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TextField, Label, Input, Button as AriaButton, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
+import { AVATAR } from '../assets/avatar.js';
 import { ButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
@@ -15,7 +16,7 @@ export const SETTINGS_PAGES = [
   { id: 'assistant', label: 'AI assistant', icon: 'chat' },
 ];
 
-export const PROFILE = { name: 'Amara Okafor', email: 'amara.okafor@example.com', role: 'Product designer', country: 'Spain', city: 'Madrid', code: '+34', phone: '600 000 000', linkedin: 'linkedin.com/in/amara-okafor-example' };
+export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Product designer', country: 'United States', city: 'New York', code: '+1', phone: '(212) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
 const COUNTRIES = [
   { id: 'Spain', code: '+34' }, { id: 'Poland', code: '+48' }, { id: 'United Kingdom', code: '+44' }, { id: 'Germany', code: '+49' }, { id: 'France', code: '+33' }, { id: 'United States', code: '+1' },
 ];
@@ -110,7 +111,7 @@ export function SettingsAccount({ onSaved }) {
     <form className="srn-settings-panel" onSubmit={save} aria-label="Account">
       <div className="srn-settings-photo motion-load-fade" style={{ '--i': 0 }}>
         <div className="srn-settings-avatar">
-          <span className="srn-avatar srn-avatar--xxxl text-subtitle-large" role="img" aria-label={p.name}>{p.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+          <img className="srn-avatar srn-avatar--xxxl srn-avatar--photo" src={AVATAR} alt={p.name} />
           <ButtonIcon icon="camera" label="Change photo" size="s" variant="solid" tone="primary" className="srn-rounded srn-settings-camera" />
         </div>
         <a href="#" className="srn-link text-label-medium" onClick={(e) => e.preventDefault()}>Edit photo</a>

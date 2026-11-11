@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button as AriaButton, Link, TextField, Input, Heading, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
+import { AVATAR } from '../assets/avatar.js';
 import { ButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
@@ -205,7 +206,7 @@ export function Toast({ tone = 'danger', icon, children, actionLabel, onAction, 
 
 // The three sources of the fasting answer (2.7 in Figma).
 export const SOURCES = [
-  { site: 'example.org', citation: 'Lee et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week trial', text: 'Systolic blood pressure fell by about 4 mmHg, mostly in people who lost weight.', authors: 'Lee J, Moreno A. Hypertension Research. 2025' },
+  { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week trial', text: 'Systolic blood pressure fell by about 4 mmHg, mostly in people who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025' },
   { site: 'example.net', title: 'Intermittent fasting for hypertension: a systematic review', text: 'Six trials, small effects, and no clear benefit beyond weight loss.' },
   { site: 'example.com', title: 'Fasting while on blood pressure medicine: what to watch', text: 'Some medicines need a lower dose while you fast. Ask your doctor first.' },
 ];
@@ -251,8 +252,8 @@ export function SourcePreview({ source }) {
 // The Share chat dialog (Sharing template, 1. Share): add people, people with access and their role, general access,
 // then Copy link (outlined) and Done (solid, the one primary in the Dialog, SR-023).
 const PEOPLE = [
-  { name: 'Amara Okafor (you)', email: 'amara.okafor@example.com', initials: 'AO', role: 'Owner' },
-  { name: 'Priya Shah', email: 'priya@example.com', initials: 'PS', role: 'Can view' },
+  { name: 'Emily Carter (you)', email: 'emily.carter@example.com', initials: 'EC', photo: true, role: 'Owner' },
+  { name: 'Jake Miller', email: 'jake@example.com', initials: 'JM', role: 'Can view' },
 ];
 function RoleMenu({ value, onChange, label }) {
   return (
@@ -290,7 +291,7 @@ export function ShareDialog({ close, onCopyLink }) {
         <ul className="srn-people">
           {PEOPLE.map((p) => (
             <li key={p.email} className="srn-person">
-              <span className="srn-avatar text-caption-strong-small" aria-hidden="true">{p.initials}</span>
+              {p.photo ? <img className="srn-avatar srn-avatar--photo" src={AVATAR} alt="" /> : <span className="srn-avatar text-caption-strong-small" aria-hidden="true">{p.initials}</span>}
               <span className="srn-person-text"><span className="text-label-medium">{p.name}</span><span className="text-caption-medium srn-text-secondary">{p.email}</span></span>
               {p.role === 'Owner' ? <span className="text-label-small srn-text-secondary">Owner</span> : <RoleMenu label={`Access for ${p.name}`} value={roles[p.email]} onChange={(v) => setRoles((r) => ({ ...r, [p.email]: v }))} />}
             </li>
