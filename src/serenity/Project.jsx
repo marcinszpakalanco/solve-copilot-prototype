@@ -17,7 +17,7 @@ export const INITIAL_PROJECTS = [
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
 ];
 
-// Project menu (Figma 4.3): the header More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Rename, Pin, Delete.
+// Project menu (Figma 4.4): the header More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Rename, Pin, Delete.
 function ProjectMenu({ onRename, onDelete, onTogglePin, isPinned, label = 'Project actions', size }) {
   const items = [onRename && ['rename', 'Rename project'], onTogglePin && ['pin', isPinned ? 'Unpin from sidebar' : 'Pin to sidebar'], ['delete', 'Delete project']].filter(Boolean);
   return (
@@ -51,7 +51,7 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
   );
 }
 
-// Chat actions (Figma 4.6, 4.7): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
+// Chat actions (Figma 4.7, 4.8): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
 // Move to project › (a second level with the other projects), Remove from project, Delete chat. Arrow keys move, Esc closes.
 function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
   const [open, setOpen] = useState(false);
@@ -128,7 +128,7 @@ function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete 
   );
 }
 
-// 4.0 / 4.2 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
+// 4.1 / 4.3 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
 // typed), then the project's chats (GridListHeader over GridListItem rows, Gap/2, no card) or the EmptyState.
 export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete }) {
   return (
@@ -172,7 +172,7 @@ export { ProjectMenu };
 
 const chatCount = (p) => (p.chats.length ? `${p.chats.length} chat${p.chats.length === 1 ? '' : 's'}` : 'No chats yet');
 
-// 4.9 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. The title with New project,
+// 4.0 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. The title with New project,
 // SearchField to filter, then every project as a row (GridListItem): open it, pin it to the Sidebar (ToggleButton: Icon,
 // pin / pin filled) or open its menu. Pinned projects are the ones listed under Pinned in the Sidebar.
 export function ProjectsPage({ projects, header, onOpen, onNew, onTogglePin, onAskDelete }) {
@@ -223,7 +223,7 @@ export function ProjectsPage({ projects, header, onOpen, onNew, onTogglePin, onA
   );
 }
 
-// Delete chat (Figma 4.8): Dialog in Modal width=s; it cannot be undone (SR-060, SR-061).
+// Delete chat (Figma 4.9): Dialog in Modal width=s; it cannot be undone (SR-060, SR-061).
 export function DeleteChatDialog({ chat, close, onDelete }) {
   if (!chat) return null;
   return (
@@ -238,7 +238,7 @@ export function DeleteChatDialog({ chat, close, onDelete }) {
   );
 }
 
-// New project (Figma 4.1): Dialog in Modal width=s: Project name, Instructions (optional), Cancel and Create.
+// New project (Figma 4.2): Dialog in Modal width=s: Project name, Instructions (optional), Cancel and Create.
 export function NewProjectDialog({ close, onCreate }) {
   const [name, setName] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -264,7 +264,7 @@ export function NewProjectDialog({ close, onCreate }) {
   );
 }
 
-// 4.5 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
+// 4.6 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
 export function DeleteProjectDialog({ project, close, onDelete }) {
   if (!project) return null;
   const n = project.chats.length;

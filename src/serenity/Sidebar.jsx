@@ -108,7 +108,7 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
         <NavigationTreeItem label="Projects" icon="folder" isCurrent={isProjectsPage} onPress={onOpenProjects} isRail={isRail} />
       </ul>
       <div className="srn-sidebar-tree">
-        {/* Pinned (Figma 4.9): only the projects pinned on the Projects page; the section goes when none is pinned. */}
+        {/* Pinned (Figma 4.0): only the projects pinned on the Projects page; the section goes when none is pinned. */}
         {projects.some((p) => p.pinned) && (
           <NavigationTreeSection label="Pinned">
             {projects.filter((p) => p.pinned).map((p) => <NavigationTreeItem key={p.id} label={p.name} icon="folder" isNew={p.pinNew} isCurrent={p.id === currentProject} onPress={() => onOpenProject?.(p.id)} isRail={isRail} />)}

@@ -161,10 +161,10 @@ export function App({ initial }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
   const [settingsPage, setSettingsPage] = useState(start.settings ?? null);
-  // Projects (Figma 4.0 to 4.5): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
+  // Projects (Figma 4.0 to 4.6): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [projectId, setProjectId] = useState(start.project ?? null);
-  // 4.9 Projects: the list of every project, opened from Projects in the Sidebar.
+  // 4.0 Projects: the list of every project, opened from Projects in the Sidebar.
   const [projectsPage, setProjectsPage] = useState(!!start.projects);
   const [renaming, setRenaming] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
