@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Heading, TextField, SearchField, TextArea, Label, Input, Link, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
-import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
+import { ButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -174,13 +174,13 @@ const chatCount = (p) => (p.chats.length ? `${p.chats.length} chat${p.chats.leng
 
 // 4.0 to 4.2 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. A PageHeader (title in
 // Subtitle/Medium, New project as its action, last; below 1024 its Bar holds the menu and New project over the title,
-// SR-276), SearchField, then every project as a GridListItem with the folder icon: open it, pin it to the Sidebar
-// (ToggleButton: Icon, pin / pin filled) or open its menu. Empty states (SR-237): 4.1 first use, 4.2 no results.
+// SR-276), SearchField, then every project as a GridListItem: a pinned one shows the filled pin first, an unpinned one
+// no leading slot (Marcin, Figma #43, #46); pinning lives in the row's More menu. Empty states (SR-237): 4.1 first use, 4.2 no results.
 export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onTogglePin, onAskDelete }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? projects.filter((p) => p.name.toLowerCase().includes(q)) : projects;
-  const newButton = <Button variant="solid" tone="primary" size={isWide ? 'm' : 's'} iconLeading="plus" onPress={onNew}>New project</Button>;
+  const newButton = <Button variant="solid" tone="primary" size="s" iconLeading="plus" onPress={onNew}>New project</Button>;
   const title = <Heading level={1} id="projects-title" className="text-subtitle-medium srn-project-title">Projects</Heading>;
   return (
     <section className="srn-start srn-project srn-projects motion-navigate-fade" aria-labelledby="projects-title">
@@ -218,14 +218,13 @@ export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onToggle
                   {shown.map((p) => (
                     <li key={p.id} className={cx('srn-project-chat-row', 'srn-project-row', p.isNew && 'motion-enter-item')}>
                       <Link href="#" onPress={() => onOpen(p.id)} className={({ isFocusVisible }) => cx('srn-project-chat', 'srn-project-link', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-                        <Icon name="folder" className="srn-icon srn-text-secondary srn-project-row-icon" />
+                        {p.pinned && <Icon name="pin-filled" className="srn-icon srn-project-row-icon" aria-label="Pinned" role="img" aria-hidden={undefined} />}
                         <span className="srn-project-row-text">
                           <span className="text-body-strong-medium srn-project-chat-title">{p.name}</span>
                           <span className="text-body-small srn-text-secondary">{chatCount(p)} · {p.updated ?? 'Updated just now'}</span>
                         </span>
                       </Link>
                       <span className="srn-project-row-actions">
-                        <ToggleButtonIcon icon="pin" iconOn="pin-filled" size="s" label={p.pinned ? `Unpin ${p.name}` : `Pin ${p.name} to the sidebar`} isSelected={!!p.pinned} onChange={() => onTogglePin(p.id)} />
                         <ProjectMenu label={`Actions for ${p.name}`} size="s" isPinned={p.pinned} onTogglePin={() => onTogglePin(p.id)} onDelete={() => onAskDelete(p.id)} />
                       </span>
                     </li>
