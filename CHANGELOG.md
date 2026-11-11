@@ -2,6 +2,7 @@
 
 ## Unreleased · more states
 
+- Projects list on Serenity patterns (Marcin, Nov 11, 2026): PageHeader (title Subtitle/Medium, SR-274; New project as its action, last; below 1024 the Bar holds the menu and New project over the title, SR-276), no Your projects heading, a folder icon on every row, and the empty states (SR-237): first use (EmptyState l, ?screen=projects-empty) and no results (EmptyState m with Clear search). Figma: 4.0 rebuilt with PageHeader, new 4.1 No projects and 4.2 No results, the project screens renumbered 4.3 to 4.11.
 - Figma section 4 renumbered (Marcin, Nov 11, 2026): 4.0 is now Projects, the list of every project with Projects current in the Sidebar; the single project and its states moved to 4.1 to 4.9. 4.2 New project opens over the list, and its Dialog drops the close X since it has Cancel (SR-059).
 - Projects (Marcin, Nov 11, 2026; like Claude): a Projects row under Search chats in the Sidebar opens 4.9 Projects: the title with New project, Search projects, and every project as a row with Pin (ToggleButton, pin / pin filled) and More (Pin, Delete). The Sidebar section is now Pinned and lists only pinned projects; the project menu gains Pin to sidebar. Figma: Projects row in all 70 sidebars, section renamed Pinned, new section 4.0 Projects at five widths. Icons pin and pin-filled exported from Serenity 2.
 - Removed the New project row from the Sidebar (Marcin, Nov 11, 2026: to be solved another way). The New project Dialog stays reachable with ?screen=new-project.

@@ -17,7 +17,7 @@ export const INITIAL_PROJECTS = [
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
 ];
 
-// Project menu (Figma 4.4): the header More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Rename, Pin, Delete.
+// Project menu (Figma 4.6): the header More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Rename, Pin, Delete.
 function ProjectMenu({ onRename, onDelete, onTogglePin, isPinned, label = 'Project actions', size }) {
   const items = [onRename && ['rename', 'Rename project'], onTogglePin && ['pin', isPinned ? 'Unpin from sidebar' : 'Pin to sidebar'], ['delete', 'Delete project']].filter(Boolean);
   return (
@@ -51,7 +51,7 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
   );
 }
 
-// Chat actions (Figma 4.7, 4.8): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
+// Chat actions (Figma 4.9, 4.10): a More button on each project chat opens a menu in a Popover (Enter/Pop): Rename,
 // Move to project › (a second level with the other projects), Remove from project, Delete chat. Arrow keys move, Esc closes.
 function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete }) {
   const [open, setOpen] = useState(false);
@@ -128,7 +128,7 @@ function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete 
   );
 }
 
-// 4.1 / 4.3 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
+// 4.3 / 4.5 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
 // typed), then the project's chats (GridListHeader over GridListItem rows, Gap/2, no card) or the EmptyState.
 export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete }) {
   return (
@@ -172,58 +172,82 @@ export { ProjectMenu };
 
 const chatCount = (p) => (p.chats.length ? `${p.chats.length} chat${p.chats.length === 1 ? '' : 's'}` : 'No chats yet');
 
-// 4.0 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. The title with New project,
-// SearchField to filter, then every project as a row (GridListItem): open it, pin it to the Sidebar (ToggleButton: Icon,
-// pin / pin filled) or open its menu. Pinned projects are the ones listed under Pinned in the Sidebar.
-export function ProjectsPage({ projects, header, onOpen, onNew, onTogglePin, onAskDelete }) {
+// 4.0 to 4.2 Projects (Marcin, Nov 11, 2026; like Claude): reached from Projects in the Sidebar. A PageHeader (title in
+// Subtitle/Medium, New project as its action, last; below 1024 its Bar holds the menu and New project over the title,
+// SR-276), SearchField, then every project as a GridListItem with the folder icon: open it, pin it to the Sidebar
+// (ToggleButton: Icon, pin / pin filled) or open its menu. Empty states (SR-237): 4.1 first use, 4.2 no results.
+export function ProjectsPage({ projects, isWide, onMenu, onOpen, onNew, onTogglePin, onAskDelete }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? projects.filter((p) => p.name.toLowerCase().includes(q)) : projects;
+  const newButton = <Button variant="solid" tone="primary" size={isWide ? 'm' : 's'} iconLeading="plus" onPress={onNew}>New project</Button>;
+  const title = <Heading level={1} id="projects-title" className="text-subtitle-medium srn-project-title">Projects</Heading>;
   return (
     <section className="srn-start srn-project srn-projects motion-navigate-fade" aria-labelledby="projects-title">
-      {header}
+      {!isWide && (
+        <header className="srn-header srn-page-header-bar">
+          <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={onMenu} /></div>
+          <span className="srn-header-spacer" />
+          {newButton}
+        </header>
+      )}
       <div className="srn-column srn-project-column">
         <div className="srn-projects-head motion-load-fade" style={{ '--i': 0 }}>
-          <Heading level={1} id="projects-title" className="text-subtitle-large srn-project-title">Projects</Heading>
-          <Button variant="solid" tone="primary" size="m" iconLeading="plus" onPress={onNew}>New project</Button>
+          {title}
+          {isWide && newButton}
         </div>
-        <SearchField aria-label="Search projects" value={query} onChange={setQuery} className="srn-field motion-load-fade" style={{ '--i': 1 }}>
-          <div className="srn-field-group srn-field-group--l effect-field-default">
-            <Icon name="search" className="srn-icon srn-icon--s srn-text-secondary" />
-            <Input className="srn-field-input text-body-medium" placeholder="Search projects" />
+        {projects.length === 0 ? (
+          <div className="srn-empty-state srn-empty-state--l motion-load-fade" style={{ '--i': 1 }}>
+            <span className="srn-empty-visual"><Icon name="folder" className="srn-icon srn-text-secondary" /></span>
+            <p className="text-subtitle-small">No projects yet</p>
+            <p className="text-body-large srn-text-secondary">Keep the chats, files and instructions for one topic together in a project.</p>
           </div>
-        </SearchField>
-        <section className="srn-settings-group motion-load-fade" style={{ '--i': 2 }} aria-labelledby="projects-list">
-          <h2 id="projects-list" className="text-label-strong-medium srn-settings-group-title">Your projects</h2>
-          {shown.length ? (
-            <ul className="srn-project-chats">
-              {shown.map((p) => (
-                <li key={p.id} className={cx('srn-project-chat-row', 'srn-project-row', p.isNew && 'motion-enter-item')}>
-                  <Link href="#" onPress={() => onOpen(p.id)} className={({ isFocusVisible }) => cx('srn-project-chat', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-                    <span className="text-body-strong-medium srn-project-chat-title">{p.name}</span>
-                    <span className="text-body-small srn-text-secondary">{chatCount(p)} · {p.updated ?? 'Updated just now'}</span>
-                  </Link>
-                  <span className="srn-project-row-actions">
-                    <ToggleButtonIcon icon="pin" iconOn="pin-filled" size="s" label={p.pinned ? `Unpin ${p.name}` : `Pin ${p.name} to the sidebar`} isSelected={!!p.pinned} onChange={() => onTogglePin(p.id)} />
-                    <ProjectMenu label={`Actions for ${p.name}`} size="s" isPinned={p.pinned} onTogglePin={() => onTogglePin(p.id)} onDelete={() => onAskDelete(p.id)} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="srn-empty-state">
-              <Icon name="search" className="srn-icon srn-text-secondary" />
-              <p className="text-label-strong-medium">No projects match “{query.trim()}”</p>
-              <p className="text-body-medium srn-text-secondary">Try another name, or start a new project.</p>
+        ) : (
+          <>
+            <SearchField aria-label="Search projects" value={query} onChange={setQuery} className="srn-field motion-load-fade" style={{ '--i': 1 }}>
+              <div className="srn-field-group srn-field-group--l effect-field-default">
+                <Icon name="search" className="srn-icon srn-icon--s srn-text-secondary" />
+                <Input className="srn-field-input text-body-medium" placeholder="Search projects" />
+                {query && <ButtonIcon icon="close" label="Clear search" size="xs" onPress={() => setQuery('')} />}
+              </div>
+            </SearchField>
+            <div className="motion-load-fade" style={{ '--i': 2 }}>
+              <p role="status" className="srn-visually-hidden">{q ? `${shown.length} project${shown.length === 1 ? '' : 's'} found` : ''}</p>
+              {shown.length ? (
+                <ul className="srn-project-chats" aria-label="Projects">
+                  {shown.map((p) => (
+                    <li key={p.id} className={cx('srn-project-chat-row', 'srn-project-row', p.isNew && 'motion-enter-item')}>
+                      <Link href="#" onPress={() => onOpen(p.id)} className={({ isFocusVisible }) => cx('srn-project-chat', 'srn-project-link', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
+                        <Icon name="folder" className="srn-icon srn-text-secondary srn-project-row-icon" />
+                        <span className="srn-project-row-text">
+                          <span className="text-body-strong-medium srn-project-chat-title">{p.name}</span>
+                          <span className="text-body-small srn-text-secondary">{chatCount(p)} · {p.updated ?? 'Updated just now'}</span>
+                        </span>
+                      </Link>
+                      <span className="srn-project-row-actions">
+                        <ToggleButtonIcon icon="pin" iconOn="pin-filled" size="s" label={p.pinned ? `Unpin ${p.name}` : `Pin ${p.name} to the sidebar`} isSelected={!!p.pinned} onChange={() => onTogglePin(p.id)} />
+                        <ProjectMenu label={`Actions for ${p.name}`} size="s" isPinned={p.pinned} onTogglePin={() => onTogglePin(p.id)} onDelete={() => onAskDelete(p.id)} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="srn-empty-state srn-empty-state--m">
+                  <Icon name="search" className="srn-icon srn-text-secondary" />
+                  <p className="text-subtitle-xsmall">No results for “{query.trim()}”</p>
+                  <p className="text-body-large srn-text-secondary">Check the spelling or try another word.</p>
+                  <Button variant="outlined" tone="secondary" size="m" onPress={() => setQuery('')}>Clear search</Button>
+                </div>
+              )}
             </div>
-          )}
-        </section>
+          </>
+        )}
       </div>
     </section>
   );
 }
 
-// Delete chat (Figma 4.9): Dialog in Modal width=s; it cannot be undone (SR-060, SR-061).
+// Delete chat (Figma 4.11): Dialog in Modal width=s; it cannot be undone (SR-060, SR-061).
 export function DeleteChatDialog({ chat, close, onDelete }) {
   if (!chat) return null;
   return (
@@ -238,7 +262,7 @@ export function DeleteChatDialog({ chat, close, onDelete }) {
   );
 }
 
-// New project (Figma 4.2): Dialog in Modal width=s: Project name, Instructions (optional), Cancel and Create.
+// New project (Figma 4.4): Dialog in Modal width=s: Project name, Instructions (optional), Cancel and Create.
 export function NewProjectDialog({ close, onCreate }) {
   const [name, setName] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -264,7 +288,7 @@ export function NewProjectDialog({ close, onCreate }) {
   );
 }
 
-// 4.6 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
+// 4.8 Delete project: a Dialog in Modal width=s, centred, Cancel then the action (SR-060); it cannot be undone (SR-061).
 export function DeleteProjectDialog({ project, close, onDelete }) {
   if (!project) return null;
   const n = project.chats.length;

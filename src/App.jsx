@@ -131,6 +131,7 @@ const SCREENS = {
   'project-delete': { project: 'cardio', deleteProject: true },
   'new-project': { projects: true, newProject: true },
   projects: { projects: true },
+  'projects-empty': { projects: true, noProjects: true },
 };
 
 function useWide(query = '(min-width: 1024px)') {
@@ -161,10 +162,10 @@ export function App({ initial }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
   const [settingsPage, setSettingsPage] = useState(start.settings ?? null);
-  // Projects (Figma 4.0 to 4.6): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
-  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  // Projects (Figma 4.3 to 4.8): open one from the Sidebar; start a chat in it, edit its instructions, rename or delete it.
+  const [projects, setProjects] = useState(start.noProjects ? [] : INITIAL_PROJECTS);
   const [projectId, setProjectId] = useState(start.project ?? null);
-  // 4.0 Projects: the list of every project, opened from Projects in the Sidebar.
+  // 4.0 to 4.2 Projects: the list of every project, opened from Projects in the Sidebar.
   const [projectsPage, setProjectsPage] = useState(!!start.projects);
   const [renaming, setRenaming] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
@@ -363,13 +364,8 @@ export function App({ initial }) {
         </main>
       ) : projectsPage ? (
         <main className="srn-pane" aria-label="Projects">
-          <ProjectsPage key={`projects-${viewKey}`} projects={projects} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin}
-            onAskDelete={(id) => { setProjectId(id); setDeleteOpen(true); }}
-            header={!wide && (
-              <header className="srn-header">
-                <div className="srn-header-start"><ButtonIcon icon="menu" label="Open menu" onPress={() => setNavOpen(true)} /></div>
-              </header>
-            )} />
+          <ProjectsPage key={`projects-${viewKey}`} projects={projects} isWide={wide} onMenu={() => setNavOpen(true)} onOpen={openProject} onNew={() => setNewProjectOpen(true)} onTogglePin={togglePin}
+            onAskDelete={(id) => { setProjectId(id); setDeleteOpen(true); }} />
         </main>
       ) : project ? (
         <main className="srn-pane" aria-label="Project">

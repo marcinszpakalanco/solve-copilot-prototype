@@ -464,7 +464,7 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
   .srn-settings-select .srn-field-input { color: var(--color-text-secondary); text-align: end; }
   .srn-settings-select .srn-field-chevron { transform: rotate(-90deg); }
 }
-/* Project chat rows with a More button (Figma 4.7): the row link and the button side by side; the menu opens under it. */
+/* Project chat rows with a More button (Figma 4.9): the row link and the button side by side; the menu opens under it. */
 .srn-project-chat-row { position: relative; display: flex; align-items: center; gap: var(--gap-4); }
 .srn-project-chat-row > .srn-project-chat { flex: 1; min-width: var(--gap-0); }
 .srn-project-chat--edit { flex: 1; }
@@ -476,10 +476,20 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-menu-empty { margin: var(--gap-0); padding: var(--gap-8) var(--gap-12); }
 .srn-dialog-fields { display: flex; flex-direction: column; gap: var(--gap-16); margin-block-start: var(--gap-4); }
 
-/* 4.0 Projects: the title with New project on one row; each project row keeps Pin and More on the right (always shown,
+/* 4.0 Projects: the title (PageHeader) with New project on one row; each project row keeps Pin and More on the right (always shown,
    so the pin state reads at a glance, on touch too). */
 .srn-projects-head { display: flex; align-items: center; gap: var(--gap-16); }
 .srn-projects-head .srn-project-title { flex: 1; min-width: var(--gap-0); }
 .srn-field-group--l { min-height: var(--component-height-field-l); }
 .srn-field-group input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .srn-project-row-actions { display: flex; align-items: center; gap: var(--gap-4); flex: none; }
+
+.srn-project-link { flex-direction: row; align-items: center; gap: var(--gap-12); }
+.srn-project-row-text { display: flex; flex-direction: column; gap: var(--gap-2); min-width: var(--gap-0); }
+.srn-project-row-icon { flex: none; }
+.srn-page-header-bar .srn-button { margin-inline-end: var(--gap-4); }
+.srn-empty-state--m { padding: var(--gap-64) var(--gap-32); gap: var(--gap-8); }
+.srn-empty-state--m .srn-button { margin-block-start: var(--gap-8); }
+.srn-empty-state--l { padding: var(--gap-96) var(--gap-48); gap: var(--gap-8); }
+.srn-empty-visual { display: grid; place-items: center; width: var(--size-64); height: var(--size-64); margin-block-end: var(--gap-16); border-radius: var(--radius-container-l); background: var(--color-fill-secondary-default); }
+.srn-empty-visual .srn-icon { margin: var(--gap-0); }
