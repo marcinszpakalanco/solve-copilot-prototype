@@ -58,13 +58,13 @@ const { chromium } = require('playwright'); const fs = require('fs');
     await p.screenshot({ path: `artifact/out/st-${name}-share.png` });
     await p.getByRole('button', { name: 'Copy link' }).click(); await p.waitForTimeout(500); r.copiedToast = await p.locator('.srn-toast--neutral').count();
     // fail
-    await fresh(); await sendText('Why couldn’t you answer?'); await p.waitForSelector('.srn-banner--subtle-danger', { timeout: 10000 });
-    r.failBanner = { inResponse: await p.locator('.srn-response .srn-banner').count(), toasts: await p.locator('.srn-toast--danger').count(), toolbar: await p.locator('.srn-response .srn-toolbar-message').count() };
-    if (r.failBanner.inResponse !== 1 || r.failBanner.toasts || r.failBanner.toolbar) bad = 1;
-    r.responsesAfterFail = await p.locator('.srn-response').count();
+    await fresh(); await sendText('Why couldn’t you answer?'); await p.waitForSelector('.srn-toast--danger', { timeout: 10000 });
+    // Template 6.13: a danger Toast with Try again, nothing in the thread, no toolbar.
+    r.failToast = { toasts: await p.locator('.srn-toast--danger').count(), banners: await p.locator('.srn-response .srn-banner').count(), toolbar: await p.locator('.srn-response .srn-toolbar-message').count() };
+    if (r.failToast.toasts !== 1 || r.failToast.banners || r.failToast.toolbar) bad = 1;
     await p.screenshot({ path: `artifact/out/st-${name}-fail.png` });
-    await p.getByRole('link', { name: 'Try again' }).click(); await p.waitForTimeout(300); r.retried = { responses: await p.locator('.srn-response').count(), banner: await p.locator('.srn-banner').count() };
-    if (r.retried.responses !== 1 || r.retried.banner) bad = 1;
+    await p.locator('.srn-toast--danger').getByRole('button', { name: 'Try again' }).click(); await p.waitForTimeout(600); r.retried = { responses: await p.locator('.srn-response').count(), toastGone: await p.locator('.srn-toast--danger[data-exiting]').count() + (await p.locator('.srn-toast--danger').count() === 0 ? 1 : 0) };
+    if (r.retried.responses !== 1 || !r.retried.toastGone) bad = 1;
     r.errs = errs; if (errs.length) bad = 1;
   }
   console.log(JSON.stringify(res, null, 1)); await b.close(); process.exitCode = bad; })();

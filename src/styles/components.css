@@ -83,11 +83,16 @@
 .srn-start { flex: 1; display: flex; align-items: center; padding: var(--gap-16); }
 .srn-start-column { display: flex; flex-direction: column; align-items: center; gap: var(--gap-24); }
 .srn-start-title { text-align: center; color: var(--color-text-primary); }
+.srn-start-greeting { display: flex; flex-direction: column; align-items: center; gap: var(--gap-4); }
+.srn-start-lede { margin: var(--gap-0); text-align: center; color: var(--color-text-secondary); max-width: calc(var(--size-320) + var(--size-160)); }
 .srn-starters { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-8); }
+.srn-start-mark { width: var(--size-24); height: var(--size-24); color: var(--color-icon-primary); }
 
 /* ---------- Thread ---------- */
 .srn-thread { flex: 1; overflow: auto; padding: var(--gap-32) var(--gap-16) var(--gap-16); scroll-behavior: smooth; }
 .srn-thread-column { display: flex; flex-direction: column; gap: var(--gap-24); }
+/* Messages from the same person in a row (files, then text) read as one group: Gap/8 between them (Message isInGroup). */
+.srn-thread-column > .srn-message-row + .srn-message-row { margin-block-start: calc(var(--gap-8) - var(--gap-24)); }
 .srn-footer { display: flex; flex-direction: column; align-items: center; gap: var(--gap-8); padding: var(--gap-0) var(--gap-16) var(--gap-8); }
 .srn-disclaimer { text-align: center; }
 
@@ -158,6 +163,7 @@
 .srn-prompt-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); }
 .srn-prompt-leading, .srn-prompt-trailing { display: flex; align-items: center; gap: var(--gap-4); }
 .srn-model-trigger { color: var(--color-text-secondary); }
+.srn-header .srn-model-trigger { margin-inline-start: calc(var(--gap-8) * -1); } /* Figma #67: the button keeps its even padding and is pulled 8 px out, so its label sits closer to the pane edge */
 
 /* ---------- Sheet (navigation below 1024) ---------- */
 .srn-scrim { position: fixed; inset: var(--gap-0); background: var(--color-surface-scrim); z-index: 10; }
@@ -311,8 +317,12 @@
 /* Popover: Source, the preview of a citation */
 .srn-citation-wrap { position: relative; display: inline-flex; }
 .srn-source-card { position: fixed; z-index: 20; width: calc(var(--size-160) + var(--size-128)); max-width: calc(100vw - var(--gap-16) * 2); background: var(--color-surface-floating); border-radius: var(--radius-container-l); }
-.srn-source-preview { display: flex; flex-direction: column; gap: var(--gap-4); padding: var(--gap-12); }
-.srn-source-preview > .srn-link { margin-block-start: var(--gap-4); } /* the link Gap/8 below the texts (comment 17) */
+.srn-source-preview { display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-16); }
+/* Figma #69 (Nov 12, 2026): grouped spacing. Label and title Gap/4, the study details in Caption Gap/2, the group Gap/8,
+   the links Gap/12 below. */
+.srn-source-preview-head { display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-source-preview-details { display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-source-preview-body { display: flex; flex-direction: column; gap: var(--gap-8); }
 .srn-link { display: inline-flex; align-items: center; gap: var(--gap-4); color: var(--color-text-brand-default); text-decoration: none; margin-block-start: var(--gap-8); outline: none; }
 .srn-link[data-hovered] { text-decoration: underline; }
 
@@ -534,7 +544,10 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 /* ---------- Nov 11, 2026: TopBar below 1024, offline bar, message states, doctor details (Figma 2.7.a, 2.13–2.21) ---------- */
 /* The page column: the offline bar (Banner placement=top, SR-073) over the shell. */
 .srn-app { display: flex; flex-direction: column; height: 100%; }
-.srn-app > .srn-shell { flex: 1; min-height: var(--size-0); height: auto; }
+.srn-app > .srn-shell { flex: 1 1 0; min-height: var(--size-0); height: auto; overflow: hidden; }
+/* Only the thread, a page's own content and the Sidebar list scroll; the page itself never does (Marcin, Nov 12). */
+.srn-app { overflow: hidden; }
+.srn-app .srn-pane, .srn-app .srn-sidebar, .srn-app .srn-thread, .srn-app .srn-sidebar-tree { min-height: var(--size-0); }
 .srn-banner-top { display: flex; align-items: center; gap: var(--gap-8); padding: var(--gap-10) var(--gap-16); color: var(--color-text-primary); border-radius: var(--radius-container-none); }
 .srn-banner-top--warning { background: var(--color-fill-warning-subtle); }
 .srn-banner-top--warning .srn-banner-top-icon { color: var(--color-icon-warning); }
@@ -554,7 +567,7 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-history-skeleton { display: flex; flex-direction: column; gap: var(--gap-12); padding-block: var(--gap-24); }
 .srn-skeleton--line { display: block; height: var(--size-12); width: 100%; border-radius: var(--radius-control-full); }
 /* Source preview (2.7.a): PubMed and Open source in one row. */
-.srn-source-links { display: flex; flex-wrap: wrap; gap: var(--gap-16); margin-block-start: var(--gap-4); }
+.srn-source-links { display: flex; flex-wrap: wrap; gap: var(--gap-16); }
 /* GridListItem: File, type=row, isInvalid=on (2.17): one row per file, at every width. */
 .srn-prompt-file-rows { display: flex; flex-direction: column; gap: var(--gap-8); list-style: none; margin: var(--gap-0); padding: var(--gap-0); }
 .srn-file-row { display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-8) var(--gap-8) var(--gap-8) var(--gap-12); border: var(--stroke-default) solid var(--color-stroke-danger-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
@@ -576,3 +589,19 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-checkbox-box .srn-icon { width: var(--size-16); height: var(--size-16); }
 .srn-checkbox input:checked + .srn-checkbox-box { background: var(--color-fill-primary-default); border-color: var(--color-fill-primary-default); color: var(--color-text-onprimary-default); }
 .srn-checkbox input:focus-visible + .srn-checkbox-box { box-shadow: 0 0 0 var(--gap-2) var(--color-surface-default), 0 0 0 var(--gap-4) var(--color-stroke-strong); }
+
+/* Project page as template 7.2 (Nov 12, 2026). */
+.srn-project:not(.srn-projects) { display: flex; flex-direction: column; flex: 1; min-height: var(--size-0); overflow: auto; padding: var(--gap-0); }
+.srn-project-pageheader { display: flex; align-items: flex-start; gap: var(--gap-8); }
+.srn-project-pageheader-text { flex: 1; min-width: var(--size-0); display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-project-pageheader-text p { margin: var(--gap-0); }
+.srn-project-page { display: flex; justify-content: center; padding: var(--gap-24) var(--gap-16) var(--gap-64); }
+.srn-project-page .srn-project-column { gap: var(--gap-40); padding-block: var(--gap-0); width: 100%; }
+.srn-project-block { display: flex; flex-direction: column; gap: var(--gap-12); }
+.srn-project-block:has(> .srn-disclaimer) { gap: var(--gap-8); }
+.srn-project-block-title { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-project-instructions-text { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-project-page .srn-project-chat { flex-direction: row; align-items: flex-start; gap: var(--gap-12); }
+.srn-project-chat-text { flex: 1; min-width: var(--size-0); display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-project-chat-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srn-project-chat-time { flex: none; padding-block-start: var(--gap-2); }

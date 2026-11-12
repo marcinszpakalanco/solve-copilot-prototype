@@ -7,24 +7,26 @@ import { usePresence } from './usePresence.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
+// The answer modes of AI Copilot template 6.5 (Nov 12, 2026): they replace the invented "Solve 1.0 / 1.5" models.
 export const MODELS = [
-  { id: 'solve-1.5', name: 'Solve 1.5', description: 'Fast answers with sources' },
-  { id: 'solve-1.5-deep', name: 'Solve 1.5 Deep research', description: 'Longer research with more sources' },
-  { id: 'solve-1.0', name: 'Solve 1.0', description: 'The previous model' },
+  { id: 'standard', name: 'Standard', description: 'For most tasks' },
+  { id: 'fast', name: 'Fast', description: 'Quick answers to short questions' },
+  { id: 'deep', name: 'Deep', description: 'Thinks longer about hard questions' },
 ];
 
-// The model picker inside PromptField (property model=on): a ghost Button with a Menu in a Popover (Enter/Pop, Exit/Pop).
-function ModelMenu({ model, onModelChange }) {
+// The mode picker at the start of the chat header (template 6.0 to 6.5, PromptField model=off): a ghost Button,
+// size s, with a trailing chevron, opening a Menu in a Popover under it (Enter/Pop, Exit/Pop).
+export function ModelMenu({ model, onModelChange }) {
   const current = MODELS.find((m) => m.id === model) ?? MODELS[0];
   return (
     <MenuTrigger>
-      <AriaButton aria-label={`Model: ${current.name}`} className={({ isFocusVisible }) => cx('srn-button', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--s', 'srn-rounded', 'text-label-medium', 'motion-feedback-press', 'srn-model-trigger', isFocusVisible && 'effect-focus-neutral')}>
+      <AriaButton aria-label={`Mode: ${current.name}`} className={({ isFocusVisible }) => cx('srn-button', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--s', 'srn-rounded', 'text-label-medium', 'motion-feedback-press', 'srn-model-trigger', isFocusVisible && 'effect-focus-neutral')}>
         <span className="motion-feedback-label"><span key={current.id} data-motion-part="enter">{current.name}</span></span>
         <Icon name="chevron-down-small" className="srn-icon motion-feedback-rotate" />
       </AriaButton>
-      <Popover placement="bottom end" offset={8} className="srn-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
+      <Popover placement="bottom start" offset={8} className="srn-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
         <Menu
-          aria-label="Model"
+          aria-label="Mode"
           selectionMode="single"
           selectedKeys={[current.id]}
           onAction={(key) => onModelChange(String(key))}
@@ -133,7 +135,6 @@ export function PromptField({ value, onChange, onSubmit, onStop, isPending, size
           </SrnTooltip>
         </div>
         <div className="srn-prompt-trailing">
-          <ModelMenu model={model} onModelChange={onModelChange} />
           <ButtonIcon icon="mic" label="Dictate" onPress={onRecord} isDisabled={isPending} />
           {/* One button: it pops in with the first character (Enter/Pop), and send turns into Stop while the answer
               streams (Feedback/Icon, Toggle kind: arrow-up-stop), so the button never jumps. */}

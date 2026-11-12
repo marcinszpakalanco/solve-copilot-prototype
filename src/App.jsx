@@ -4,13 +4,13 @@ import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
 import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, ChatMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog, RenameChatDialog } from './serenity/Project.jsx';
-import { PromptField } from './serenity/PromptField.jsx';
+import { PromptField, ModelMenu } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
 import { FileMessage, SAMPLE_FILES, FAILED_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
 import { TopBar, BannerTop } from './serenity/TopBar.jsx';
 import { Button } from './serenity/Button.jsx';
 import { ButtonIcon } from './serenity/ButtonIcon.jsx';
-import { LogoSolve } from './serenity/Icon.jsx';
+import { Icon, LogoSolve } from './serenity/Icon.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -46,8 +46,59 @@ const INITIAL_CHATS = [
   { id: 'statins', title: 'Statins and cognitive decline' },
   { id: 'labs', title: 'Lipid panel review' },
   { id: 'keto', title: 'Miller 2025, Figure 2' },
+  // Fifty more sample chats so the Sidebar list scrolls on its own (Marcin, Nov 12, 2026).
+  { id: 'more-1', title: 'SGLT2 inhibitors in HFpEF' },
+  { id: 'more-2', title: 'Metformin before contrast CT' },
+  { id: 'more-3', title: 'Vitamin D and fracture risk' },
+  { id: 'more-4', title: 'Apixaban dosing in CKD 4' },
+  { id: 'more-5', title: 'GLP-1 agonists and pancreatitis' },
+  { id: 'more-6', title: 'Hypertension in pregnancy: first line' },
+  { id: 'more-7', title: 'Colchicine after MI' },
+  { id: 'more-8', title: 'HbA1c targets over 75' },
+  { id: 'more-9', title: 'Ferritin cut-offs in women' },
+  { id: 'more-10', title: 'Aspirin for primary prevention' },
+  { id: 'more-11', title: 'Statins in CKD on dialysis' },
+  { id: 'more-12', title: 'PPI and C. difficile risk' },
+  { id: 'more-13', title: 'Gout flares and urate targets' },
+  { id: 'more-14', title: 'Thyroid nodule work-up' },
+  { id: 'more-15', title: 'Antibiotics for sinusitis' },
+  { id: 'more-16', title: 'Bisphosphonate drug holidays' },
+  { id: 'more-17', title: 'Iron infusion side effects' },
+  { id: 'more-18', title: 'D-dimer age-adjusted cut-off' },
+  { id: 'more-19', title: 'Asthma step-down' },
+  { id: 'more-20', title: 'COPD triple therapy' },
+  { id: 'more-21', title: 'Insomnia: CBT-I vs zolpidem' },
+  { id: 'more-22', title: 'ADHD stimulants in adults' },
+  { id: 'more-23', title: 'Lp(a) testing' },
+  { id: 'more-24', title: 'Testosterone in older men' },
+  { id: 'more-25', title: 'B12 deficiency and metformin' },
+  { id: 'more-26', title: 'Shingles vaccine after 50' },
+  { id: 'more-27', title: 'Hepatitis B screening' },
+  { id: 'more-28', title: 'Lyme disease prophylaxis' },
+  { id: 'more-29', title: 'Migraine: CGRP antibodies' },
+  { id: 'more-30', title: 'Low back pain imaging' },
+  { id: 'more-31', title: 'Prostate cancer screening' },
+  { id: 'more-32', title: 'Cervical screening intervals' },
+  { id: 'more-33', title: 'Atrial fibrillation: rate vs rhythm' },
+  { id: 'more-34', title: 'Anticoagulation after GI bleed' },
+  { id: 'more-35', title: 'Heart failure: SGLT2 start' },
+  { id: 'more-36', title: 'Potassium binders' },
+  { id: 'more-37', title: 'Hyponatremia work-up' },
+  { id: 'more-38', title: 'Depression in primary care' },
+  { id: 'more-39', title: 'Smoking cessation: varenicline' },
+  { id: 'more-40', title: 'Obesity: tirzepatide data' },
+  { id: 'more-41', title: 'NAFLD fibrosis scores' },
+  { id: 'more-42', title: 'Celiac serology' },
+  { id: 'more-43', title: 'Anaemia in CKD' },
+  { id: 'more-44', title: 'PSA velocity' },
+  { id: 'more-45', title: 'Peripheral artery disease' },
+  { id: 'more-46', title: 'Syncope red flags' },
+  { id: 'more-47', title: 'Chest pain: HEART score' },
+  { id: 'more-48', title: 'Pneumonia: CURB-65' },
+  { id: 'more-49', title: 'UTI in older women' },
+  { id: 'more-50', title: 'Sore throat: Centor score' },
 ];
-const STARTERS = ['Check the evidence', 'Fact-check a claim', 'Review lab results', 'Check a patient\'s video'];
+const STARTERS = [['Check the evidence', 'article'], ['Fact-check a claim', 'check-circle'], ['Review lab results', 'list'], ['Check a patient\'s video', 'search']];
 // The hints that rotate in the empty field of a new chat (Grok-style), one idea of what Solve can do at a time.
 const HINTS = ['Ask about a patient, a drug or a study', 'Type @ to add context', 'Type / to use commands', 'Drop lab results or a study to review them', 'Paste a video link a patient sent to fact-check it'];
 
@@ -171,7 +222,7 @@ export function App({ initial }) {
   const [toast, setToast] = useState(start.toast ?? null);
   const lastSent = useRef('Does time-restricted eating lower blood pressure in stage 1 hypertension?');
   const roomy = useWide('(min-width: 1440px)'); // the Sources pane sits beside the thread from 1440
-  const [model, setModel] = useState('solve-1.5');
+  const [model, setModel] = useState('standard');
   const [webSearch, setWebSearch] = useState(false); // off by default (Marcin, Nov 9, 2026)
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Settings: the account menu opens it (or ⌘,); the Sidebar shows the Settings navigation; Back to app returns to the chat.
@@ -413,7 +464,7 @@ export function App({ initial }) {
   return (
     <div className="srn-app">
     {offline && <BannerTop tone="warning" label="You’re offline" />}
-    <div className={cx('srn-shell', showSidebar && 'has-sidebar', sourcesOpen && roomy && 'has-sources')}>
+    <div className={cx('srn-shell', showSidebar && 'has-sidebar', false && 'has-sources')}>
       {wide && <div className={cx('srn-sidebar-slot', 'motion-expand-width')} data-expanded={sidebarOpen || undefined}>{sidebar(false)}</div>}
       {settingsPage ? (
         <main className="srn-pane" aria-label="Settings">
@@ -431,7 +482,7 @@ export function App({ initial }) {
           {topBar}
           <ProjectPage project={project} renaming={renaming} setRenaming={setRenaming}
             onRename={(v) => patchProject(project.id, (p) => ({ ...p, name: v }))}
-            onInstructions={(v) => patchProject(project.id, (p) => ({ ...p, instructions: v }))}
+            onEditInstructions={() => setEditId(project.id)}
             onOpenChat={openProjectChat} otherProjects={projects.filter((p) => p.id !== project.id)}
             onChatRename={chatRename} onChatMove={chatMove} onChatRemove={chatRemove} onChatDelete={(c) => setChatToDelete(c)} onChatNewProject={newProjectFor}
             field={<PromptField value={prompt} onChange={setPrompt} onSubmit={startInProject} onStop={stop} isPending={false}
@@ -439,17 +490,13 @@ export function App({ initial }) {
               webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
               onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
               isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />}
-            header={(
-              <header className="srn-header srn-project-header">
-                <span className="srn-header-spacer" />
-                <ProjectMenu isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onEdit={() => setEditId(project.id)} onDelete={() => setDeleteOpen(true)} />
-              </header>
-            )} />
+            menu={<ProjectMenu isPinned={project.pinned} onTogglePin={() => togglePin(project.id)} onEdit={() => setEditId(project.id)} onDelete={() => setDeleteOpen(true)} />} />
         </main>
       ) : (
       <main className="srn-pane" aria-label="Chat">
         {topBar}
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
+          <ModelMenu model={model} onModelChange={setModel} />
           <span className="srn-header-spacer" />
           {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
           {currentChat ? (
@@ -461,18 +508,27 @@ export function App({ initial }) {
         </header>
 
         {messages.length === 0 ? (
+          <>
+          {/* New chat as AI Copilot template 6.0 (Nov 12, 2026): the greeting with its line and the prompt starters centred,
+              the starters in one row that wraps on narrow widths, without icons and without the AI mark (Marcin, Figma
+              #66, #70, #71); the field waits at the bottom, where it stays once the chat starts, at every width. */}
           <section key={`start-${viewKey}`} className="srn-start motion-navigate-fade" aria-labelledby="start-title">
-            {/* First render only: the greeting, the field and the starters arrive in turn (Load/Fade); a new chat later
-                changes the view with Navigate/Fade. */}
             <div className={cx('srn-column', 'srn-start-column', viewKey > 0 && 'motion-seen')}>
-              <Heading level={1} id="start-title" className="text-subtitle-large srn-start-title motion-load-fade" style={{ '--i': 0 }}>How can I help you?</Heading>
-              <div className="srn-start-field motion-load-fade" style={{ '--i': 1 }}>{field}</div>
-              <div role="group" aria-label="Suggested prompts" className="srn-starters motion-load-fade" style={{ '--i': 2 }}>
+              <div className="srn-start-greeting motion-load-fade" style={{ '--i': 0 }}>
+                <Heading level={1} id="start-title" className="text-subtitle-medium srn-start-title">How can I help you?</Heading>
+                <p className="text-body-medium srn-start-lede">Ask a clinical question, or drop in a study or lab PDF. Every answer shows its&nbsp;sources.</p>
+              </div>
+              <div role="group" aria-label="Suggested prompts" className="srn-starters motion-load-fade" style={{ '--i': 1 }}>
                 {/* Review lab results needs the document: it attaches the sample files and waits for the prompt (PromptField recipe). */}
-                {STARTERS.map((s) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => (s === 'Review lab results' ? (attach(), setPrompt('Compare these two documents and flag any discrepancies')) : send(s))}>{s}</Button>)}
+                {STARTERS.map(([s]) => <Button key={s} variant="outlined" tone="secondary" size="s" onPress={() => (s === 'Review lab results' ? (attach(), setPrompt('Compare these two documents and flag any discrepancies')) : send(s))}>{s}</Button>)}
               </div>
             </div>
           </section>
+          <footer className="srn-footer motion-load-fade" style={{ '--i': 2 }}>
+            <div className="srn-column">{field}</div>
+            <p className="text-caption-medium srn-text-secondary srn-disclaimer">Solve can make mistakes. Check the sources.</p>
+          </footer>
+          </>
         ) : (
           <>
             <section key={`thread-${viewKey}`} ref={threadRef} className="srn-thread motion-navigate-fade" aria-label="Conversation" aria-live="polite"
@@ -505,13 +561,14 @@ export function App({ initial }) {
       )}
 
       {/* Sources from 1440: a pane beside the thread. */}
-      {roomy && (
+      {/* Sources: a Sheet position=end over the Scrim at every width, as template 6.12 (Nov 12, 2026). */}
+      {false && roomy && (
         <div className="srn-sources-slot motion-expand-width" data-expanded={sourcesOpen || undefined} aria-hidden={!sourcesOpen || undefined} inert={!sourcesOpen ? '' : undefined}>
           <aside className="srn-sources-pane" aria-label="Sources"><SourcesPanel key={sourcesRun} onClose={() => setSourcesOpen(false)} /></aside>
         </div>
       )}
       {/* Below 1440: a Sheet position=end over the Scrim (Sources pattern: Sheet position=end). */}
-      <ModalOverlay isOpen={!roomy && sourcesOpen} onOpenChange={setSourcesOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">
+      <ModalOverlay isOpen={sourcesOpen} onOpenChange={setSourcesOpen} isDismissable className="srn-scrim motion-enter-scrim motion-exit-scrim">
         <Modal className="srn-sheet motion-enter-sheet motion-exit-sheet" data-motion-edge="end">
           <Dialog aria-label="Sources" className="srn-sheet-dialog"><SourcesPanel onClose={() => setSourcesOpen(false)} /></Dialog>
         </Modal>
@@ -523,6 +580,11 @@ export function App({ initial }) {
         </Modal>
       </ModalOverlay>
       <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
+      {/* Errors as template 6.13: a solid Toast at the top of the page. A stopped answer (2.13) offers Try again; the
+          rate limit (2.16) is a limit, not a failure, so it is neutral. */}
+      <Toast isOpen={last?.status === 'failed'} tone="danger" icon="alert-circle" actionLabel="Try again" onAction={retry}>We couldn’t answer that</Toast>
+      <Toast isOpen={last?.status === 'interrupted'} tone="danger" icon="alert-circle" actionLabel="Try again" onAction={regenerate}>The answer stopped</Toast>
+      <Toast isOpen={last?.status === 'rate-limited'} tone="neutral" icon="alert-circle">Too many requests. Ask again in 2 minutes.</Toast>
       <Toast isOpen={toast === 'copied-sources'} tone="neutral">{`Copied with ${copiedCount.current} sources`}</Toast>
       <Toast isOpen={toast === 'feedback'} tone="neutral">Thanks. Your feedback goes to the Solve team.</Toast>
       <Toast isOpen={toast === 'saved'} tone="neutral">Changes saved</Toast>

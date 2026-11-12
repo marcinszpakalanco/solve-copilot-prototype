@@ -258,26 +258,10 @@ export function ToolbarMessage({ text, onRegenerate, copyText, sourceCount = 0, 
 // Serenity Message: Response: the answer with no bubble. isPending streams with the caret (Enter/Stream).
 export function MessageResponse({ status, activityLabel, steps, heading, chunks, citation, onRegenerate, onRetry, onOpenSources, code, outro, figure, index = 0, isLatest = true, onCopied, onFeedbackSent }) {
   const isPending = status === 'thinking' || status === 'streaming';
-  // 2.16 Rate limit: no Activity, no answer, a Banner subtle, tone=warning, with no action (the question stays in the field).
-  if (status === 'rate-limited') {
-    return (
-      <article className={cx('srn-response', isLatest && 'is-latest')} style={{ '--i': index }} aria-label="Answer">
-        <div className="srn-response-slot">
-          <Banner tone="warning" label="Too many requests" description="You can ask again in 2 minutes. Your question stays in the field." />
-        </div>
-      </article>
-    );
-  }
-  // A failed answer: a Banner subtle, tone=danger, in place of the answer, with no Activity and no toolbar (2.11).
-  if (status === 'failed') {
-    return (
-      <article className={cx('srn-response', isLatest && 'is-latest')} style={{ '--i': index }} aria-label="Answer">
-        <div className="srn-response-slot">
-          <Banner tone="danger" label="We couldn’t answer that" description="Something went wrong while Solve was answering." actionLabel="Try again" onAction={onRetry ?? onRegenerate} />
-        </div>
-      </article>
-    );
-  }
+  // 2.16 Rate limit: nothing is drawn in the thread; the Toast says it (template 6.13 pattern, App.jsx).
+  if (status === 'rate-limited') return null;
+  // A failed answer (2.11, template 6.13): nothing in the thread; a danger Toast "We couldn’t answer that" with Try again.
+  if (status === 'failed') return null;
   const text = chunks.join('');
   return (
     <article className={cx('srn-response', 'motion-enter-item', isLatest && 'is-latest')} style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">
@@ -301,13 +285,8 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
           {status === 'stopped' && <p className="text-caption-medium srn-text-secondary motion-enter-fade">You stopped this answer.</p>}
         </div>
       )}
-      {/* 2.13 Stopped mid-answer: the connection dropped while streaming. What arrived stays; a Banner subtle, danger,
-          says so with Try again, and the toolbar waits for a full answer. */}
-      {status === 'interrupted' && (
-        <div className="srn-response-slot">
-          <Banner tone="danger" label="The answer stopped" description="The connection dropped while Solve was answering. The text above may be incomplete." actionLabel="Try again" onAction={onRetry ?? onRegenerate} />
-        </div>
-      )}
+      {/* 2.13 Stopped mid-answer: what arrived stays; the Toast at the top says the answer stopped, with Try again
+          (template 6.13 pattern, App.jsx), and the toolbar waits for a full answer. */}
       {/* Under older answers the toolbar appears on hover and focus within (Enter/Fade); always on touch. */}
       {!isPending && status !== 'interrupted' && (() => {
         const body = `${heading ? heading + '\n\n' : ''}${text}${code ? '\n\n' + code.code : ''}${outro ? '\n\n' + outro : ''}`;

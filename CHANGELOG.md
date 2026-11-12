@@ -2,6 +2,16 @@
 
 ## Unreleased · doctor content
 
+- Serenity audit (Marcin, Nov 12, 2026): the project page title block (name, chat count, More) sits in the same 720 column as the field instead of at the far left of the pane; the name in Subtitle/Medium as in Figma 4.13; blocks Gap/40 apart (SR-160), headings Gap/12 above their content. In Figma: 120 raw gaps and paddings bound to Serenity Gap variables, one text given its style.
+- Marcin, Nov 12, 2026: only the thread, a page's own content and the Sidebar list scroll, never the whole page; 50 more sample chats so the Sidebar list scrolls; the mode button keeps its even padding (hover plate Gap/16 both sides) and is pulled 8 px out; messages from the same person in a row (files, then text) are Gap/8 apart; fix: the Projects list lost its side padding and spacing at narrow widths (project page styles now scoped to the project page).
+- Figma comments #66 to #71 (Marcin, Nov 12, 2026): new chat starters in one row that wraps, without icons, and no AI mark; the mode button sits closer to the pane edge; the citation row is Gap/12 under its paragraph; the source preview groups its texts (label and title Gap/4, study details in Caption Gap/2, links Gap/12 below, padding Gap/16).
+- Template alignment with Serenity 2.0: AI Copilot sections 6 and 7 (Marcin, Nov 12, 2026: "działaj"), Figma first:
+  - New chat (6.0): the AI mark, "How can I help you?" in Subtitle/Medium with its line, prompt starters stacked with icons, the field at the bottom where it stays once the chat starts, at every width.
+  - Modes instead of invented models (6.5): Standard, Fast, Deep in a ghost Button at the start of the chat header; the PromptField no longer has a model picker.
+  - Project page (7.2): PageHeader with the name and the chat count, the field with the disclaimer, Chats with a preview line and the time, Instructions as text with Edit instructions (opens Edit details).
+  - Errors as 6.13: "We couldn’t answer that", "The answer stopped" (Try again) and the rate limit (neutral) are Toasts at the top; nothing is drawn in the thread.
+  - Sources open as a Sheet over the Scrim at every width (6.12).
+- New chat greeting gets a line under it (Marcin, Nov 12, 2026): "How can I help you?" stays; under it "Ask a clinical question, or drop in a study or lab PDF. Every answer shows its sources." Figma: 2.0 New chat (new reference screen) and 2.17 first. (A Gen Z title, "Hey doc, what’s the tea?", was tried and dropped as too young for clinicians.)
 - Figma states in code (Nov 11, 2026, Marcin: "rób tak, jak uważasz"):
   - Below 1024 every page starts with the TopBar (menu, Solve logo, search, account; RQ-038, SR-276); the page header under it keeps its actions; Projects shows the title and New project in one row, as template 7 does.
   - Offline (2.14): a full-width Banner placement=top, "You’re offline", one line (SR-073). A stream that loses the connection stops with "The answer stopped" and Try again (2.13); a message sent offline is Not sent with Try again (2.15).

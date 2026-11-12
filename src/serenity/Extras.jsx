@@ -247,11 +247,17 @@ export function SourcePreview({ source }) {
   );
   return (
     <div className="srn-source-preview">
-      <span className="text-caption-medium srn-text-secondary">Source</span>
-      <span className="text-label-strong-medium">{source.title}</span>
-      {source.evidence && <span className="text-caption-medium srn-text-secondary">{source.evidence}</span>}
-      <span className="text-caption-medium srn-text-secondary">{source.authors}</span>
-      {source.doi && <span className="text-caption-medium srn-text-secondary">doi:{source.doi}</span>}
+      <span className="srn-source-preview-body">
+        <span className="srn-source-preview-head">
+          <span className="text-caption-medium srn-text-secondary">Source</span>
+          <span className="text-label-strong-medium">{source.title}</span>
+        </span>
+        <span className="srn-source-preview-details">
+          {source.evidence && <span className="text-caption-medium srn-text-secondary">{source.evidence}</span>}
+          <span className="text-caption-medium srn-text-secondary">{source.authors}</span>
+          {source.doi && <span className="text-caption-medium srn-text-secondary">doi:{source.doi}</span>}
+        </span>
+      </span>
       <span className="srn-source-links">{link('PubMed')}{link('Open source')}</span>
     </div>
   );

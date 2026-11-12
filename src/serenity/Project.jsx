@@ -7,11 +7,11 @@ import { Button } from './Button.jsx';
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 export const INITIAL_PROJECTS = [
-  { id: 'cardio', name: 'Cardiology research', instructions: '', pinned: true, updated: 'Updated today', chats: [
-    { id: 'statins', title: 'Statins and cognitive decline', when: 'Today' },
-    { id: 'p-beta', title: 'Beta blockers after MI with preserved EF', when: 'Yesterday' },
-    { id: 'p-afib', title: 'Caffeine and atrial fibrillation', when: '3 days ago' },
-    { id: 'p-chol', title: 'LDL targets in patients over 75', when: 'Last week' },
+  { id: 'cardio', name: 'Cardiology research', instructions: 'Write for clinicians. Cite RCTs and meta-analyses from the last five years, and flag small or industry-funded studies.', pinned: true, updated: 'Updated today', chats: [
+    { id: 'statins', title: 'Statins and cognitive decline', when: '9:30am', preview: 'No consistent harm in RCTs; observational signals are confounded.' },
+    { id: 'p-beta', title: 'Beta blockers after MI with preserved EF', when: 'Yesterday', preview: 'Benefit beyond the first year is uncertain; REDUCE-AMI found none.' },
+    { id: 'p-afib', title: 'Caffeine and atrial fibrillation', when: 'Mon', preview: 'Moderate coffee was not linked to more AF episodes.' },
+    { id: 'p-chol', title: 'LDL targets in patients over 75', when: 'Oct 30', preview: 'Primary prevention evidence is thin; decide with the patient.' },
   ] },
   { id: 'nutrition', name: 'Patient education', instructions: '', pinned: true, updated: 'Updated yesterday', chats: [] },
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
@@ -46,11 +46,11 @@ function ProjectTitle({ name, isEditing, onSave, onCancel }) {
   const [value, setValue] = useState(name);
   const ref = useRef(null);
   useEffect(() => { if (isEditing) { setValue(name); requestAnimationFrame(() => { ref.current?.focus(); ref.current?.select(); }); } }, [isEditing]);
-  if (!isEditing) return <Heading level={1} id="project-title" className="text-subtitle-large srn-project-title"><span className="motion-feedback-label"><span key={name} data-motion-part="enter">{name}</span></span></Heading>;
+  if (!isEditing) return <Heading level={1} id="project-title" className="text-subtitle-medium srn-project-title"><span className="motion-feedback-label"><span key={name} data-motion-part="enter">{name}</span></span></Heading>;
   const save = () => { const v = value.trim(); if (v && v !== name) onSave(v); else onCancel(); };
   return (
     <TextField aria-label="Project name" value={value} onChange={setValue} className="srn-project-title-field motion-enter-fade">
-      <Input ref={ref} className="srn-project-title-input text-subtitle-large" onBlur={save}
+      <Input ref={ref} className="srn-project-title-input text-subtitle-medium" onBlur={save}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); onCancel(); } }} />
     </TextField>
   );
@@ -140,8 +140,11 @@ function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete,
         </TextField>
       ) : (
         <Link href="#" onPress={() => onOpen(chat)} className={({ isFocusVisible }) => cx('srn-project-chat', 'motion-feedback-hover', isFocusVisible && 'effect-focus-inset-neutral')}>
-          <span className="text-body-strong-medium srn-project-chat-title">{chat.title}</span>
-          <span className="text-body-small srn-text-secondary">{chat.when}</span>
+          <span className="srn-project-chat-text">
+            <span className="text-body-strong-medium srn-project-chat-title">{chat.title}</span>
+            {chat.preview && <span className="text-body-small srn-text-secondary srn-project-chat-preview">{chat.preview}</span>}
+          </span>
+          <span className="text-caption-medium srn-text-secondary srn-project-chat-time">{chat.when}</span>
         </Link>
       )}
       {!editing && <ChatMenu chat={chat} projects={projects} onRename={() => setEditing(true)} onMove={onMove} onRemove={onRemove} onDelete={onDelete} onNewProject={onNewProject} />}
@@ -149,41 +152,45 @@ function ChatRow({ chat, projects, onOpen, onRename, onMove, onRemove, onDelete,
   );
 }
 
-// 4.3 / 4.5 Project: the name, PromptField to start a chat in the project, Instructions (TextArea, optional, saved as
-// typed), then the project's chats (GridListHeader over GridListItem rows, Gap/2, no card) or the EmptyState.
-export function ProjectPage({ project, otherProjects = [], field, header, onRename, onAskDelete, onInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete, onChatNewProject }) {
+// Project page as AI Copilot template 7.2 (Nov 12, 2026): a PageHeader with the name and "4 chats" on the left and
+// More on the right; then, in the 720 column, PromptField with the disclaimer, Chats (Subtitle/Small, GridListItem:
+// Conversation rows with a preview line and the time, inset 12 past the column, SR-285) and Instructions as text with
+// Edit instructions (it opens the Edit details Dialog, template 7.4). Blocks are Gap/64 apart.
+export function ProjectPage({ project, otherProjects = [], field, menu, onRename, onEditInstructions, onOpenChat, renaming, setRenaming, onChatRename, onChatMove, onChatRemove, onChatDelete, onChatNewProject }) {
   return (
-    <section key={project.id} className="srn-start srn-project motion-navigate-fade" aria-labelledby="project-title">
-      {header}
-      <div className="srn-column srn-project-column">
-        <div className="motion-load-fade" style={{ '--i': 0 }}>
-          <ProjectTitle name={project.name} isEditing={renaming} onSave={(v) => { onRename(v); setRenaming(false); }} onCancel={() => setRenaming(false)} />
-        </div>
-        <div className="motion-load-fade" style={{ '--i': 1 }}>{field}</div>
-        <TextField className="srn-field motion-load-fade" style={{ '--i': 2 }} value={project.instructions} onChange={onInstructions}>
-          <Label className="srn-label text-label-strong-small">Instructions<span className="text-label-small srn-text-secondary"> Optional</span></Label>
-          <div className="srn-field-group srn-field-group--area effect-field-default">
-            <TextArea className="srn-field-input text-body-medium srn-project-instructions" rows={3} placeholder="For example: write for clinicians, cite RCTs from the last five years, flag small studies" />
+    <section key={project.id} className="srn-project motion-navigate-fade" aria-labelledby="project-title">
+      {/* The title block sits in the same 720 column as the PromptField (Figma 4.13, Nov 12, 2026): template 7.1
+          puts the PageHeader at the far left of the Pane, which at 1440 and wider floats away from the content. */}
+      <div className="srn-project-page">
+        <div className="srn-column srn-project-column">
+          <header className="srn-project-pageheader motion-load-fade" style={{ '--i': 0 }}>
+            <div className="srn-project-pageheader-text">
+              <ProjectTitle name={project.name} isEditing={renaming} onSave={(v) => { onRename(v); setRenaming(false); }} onCancel={() => setRenaming(false)} />
+              <p className="text-body-medium srn-text-secondary">{chatCount(project)}</p>
+            </div>
+            {menu}
+          </header>
+          <div className="srn-project-block motion-load-fade" style={{ '--i': 1 }}>
+            {field}
+            <p className="text-caption-medium srn-text-secondary srn-disclaimer">Solve can make mistakes. Check the sources.</p>
           </div>
-          <span className="text-body-small srn-text-secondary">Solve follows these in every chat of this project.</span>
-        </TextField>
-        {project.chats.length ? (
-          <section className="srn-settings-group motion-load-fade" style={{ '--i': 3 }} aria-labelledby="project-chats">
-            <h2 id="project-chats" className="text-label-strong-medium srn-settings-group-title">Chats</h2>
-            <ul className="srn-project-chats">
-              {project.chats.map((c) => (
-                <ChatRow key={c.id} chat={c} projects={otherProjects} onOpen={onOpenChat}
-                  onRename={(v) => onChatRename(c, v)} onMove={(p) => onChatMove(c, p)} onRemove={() => onChatRemove(c)} onDelete={() => onChatDelete(c)} onNewProject={onChatNewProject && (() => onChatNewProject(c))} />
-              ))}
-            </ul>
+          <section className="srn-project-block motion-load-fade" style={{ '--i': 2 }} aria-labelledby="project-chats">
+            <h2 id="project-chats" className="text-subtitle-small srn-project-block-title">Chats</h2>
+            {project.chats.length ? (
+              <ul className="srn-project-chats">
+                {project.chats.map((c) => (
+                  <ChatRow key={c.id} chat={c} projects={otherProjects} onOpen={onOpenChat}
+                    onRename={(v) => onChatRename(c, v)} onMove={(p) => onChatMove(c, p)} onRemove={() => onChatRemove(c)} onDelete={() => onChatDelete(c)} onNewProject={onChatNewProject && (() => onChatNewProject(c))} />
+                ))}
+              </ul>
+            ) : <p className="text-body-medium srn-text-secondary">Chats you start in this project show up here.</p>}
           </section>
-        ) : (
-          <div className="srn-empty-state motion-load-fade" style={{ '--i': 3 }}>
-            <Icon name="inbox" className="srn-icon srn-text-secondary" />
-            <p className="text-label-strong-medium">No chats yet</p>
-            <p className="text-body-medium srn-text-secondary">Chats you start in this project show up here.</p>
-          </div>
-        )}
+          <section className="srn-project-block motion-load-fade" style={{ '--i': 3 }} aria-labelledby="project-instructions">
+            <h2 id="project-instructions" className="text-subtitle-small srn-project-block-title">Instructions</h2>
+            <p className="text-body-medium srn-project-instructions-text">{project.instructions || 'No instructions yet. Solve answers as it does in any chat.'}</p>
+            <div><Button variant="outlined" tone="secondary" size="m" onPress={onEditInstructions}>{project.instructions ? 'Edit instructions' : 'Add instructions'}</Button></div>
+          </section>
+        </div>
       </div>
     </section>
   );
