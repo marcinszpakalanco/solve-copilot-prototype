@@ -1,7 +1,7 @@
 {
   "name": "solve-copilot-prototype",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,9 @@
     "test:flow": "node artifact/qa.cjs",
     "test:motion": "node artifact/qa-motion.cjs",
     "test:scroll": "node artifact/scroll-check.cjs",
-    "test:states": "node artifact/states-check.cjs"
+    "test:states": "node artifact/states-check.cjs",
+    "test:page-scroll": "node artifact/page-scroll-check.cjs",
+    "test:typography": "node artifact/typography-check.cjs"
   },
   "dependencies": {
     "react": "18.3.1",

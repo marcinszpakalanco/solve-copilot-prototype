@@ -52,11 +52,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
     r.sourcesPane = await p.locator('.srn-sources-slot[data-expanded] .srn-sources-pane').count(); r.sourcesSheet = await p.locator('.srn-sheet[data-motion-edge=end]').count(); r.sourceRows = await p.locator('.srn-source').count();
     await p.screenshot({ path: `artifact/out/st-${name}-sources.png` });
     await p.getByRole('button', { name: 'Close sources' }).click(); await p.waitForTimeout(500);
-    // share
-    await p.getByRole('button', { name: 'Share chat' }).click(); await p.waitForTimeout(400);
-    r.share = await p.locator('.srn-modal').count(); r.shareWidth = await p.locator('.srn-modal').evaluate(e => Math.round(e.getBoundingClientRect().width));
-    await p.screenshot({ path: `artifact/out/st-${name}-share.png` });
-    await p.getByRole('button', { name: 'Copy link' }).click(); await p.waitForTimeout(500); r.copiedToast = await p.locator('.srn-toast--neutral').count();
+    // no sharing in v1 (PRD): the chat header has no Share button
+    r.noShare = await p.getByRole('button', { name: 'Share chat' }).count() === 0; if (!r.noShare) bad = 1;
     // fail
     await fresh(); await sendText('Why couldn’t you answer?'); await p.waitForSelector('.srn-toast--danger', { timeout: 10000 });
     // Template 6.13: a danger Toast with Try again, nothing in the thread, no toolbar.

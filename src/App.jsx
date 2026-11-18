@@ -6,7 +6,7 @@ import { SettingsPage } from './serenity/Settings.jsx';
 import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, ChatMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog, RenameChatDialog } from './serenity/Project.jsx';
 import { PromptField, ModelMenu } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
-import { FileMessage, SAMPLE_FILES, FAILED_FILES, Toast, SourcesPanel, ShareDialog } from './serenity/Extras.jsx';
+import { FileMessage, SAMPLE_FILES, FAILED_FILES, Toast, SourcesPanel } from './serenity/Extras.jsx';
 import { TopBar, BannerTop } from './serenity/TopBar.jsx';
 import { Button } from './serenity/Button.jsx';
 import { ButtonIcon } from './serenity/ButtonIcon.jsx';
@@ -42,7 +42,7 @@ const THINK_MS = () => (typeof window !== 'undefined' && window.__SOLVE_THINK_MS
 const INITIAL_CHATS = [
   { id: 'fasting', title: 'Time-restricted eating and BP' },
   { id: 'vitd', title: 'eGFR calculation script' },
-  { id: 'tiktok', title: 'Video: magnesium for sleep' },
+  { id: 'ferritin', title: 'Ferritin and fatigue' },
   { id: 'statins', title: 'Statins and cognitive decline' },
   { id: 'labs', title: 'Lipid panel review' },
   { id: 'keto', title: 'Miller 2025, Figure 2' },
@@ -98,9 +98,9 @@ const INITIAL_CHATS = [
   { id: 'more-49', title: 'UTI in older women' },
   { id: 'more-50', title: 'Sore throat: Centor score' },
 ];
-const STARTERS = [['Check the evidence', 'article'], ['Fact-check a claim', 'check-circle'], ['Review lab results', 'list'], ['Check a patient\'s video', 'search']];
+const STARTERS = [['Check the evidence', 'article'], ['Fact-check a claim', 'check-circle'], ['Review lab results', 'list'], ['Research a topic', 'search']];
 // The hints that rotate in the empty field of a new chat (Grok-style), one idea of what Solve can do at a time.
-const HINTS = ['Ask about a patient, a drug or a study', 'Type @ to add context', 'Type / to use commands', 'Drop lab results or a study to review them', 'Paste a video link a patient sent to fact-check it'];
+const HINTS = ['Ask about a patient, a drug or a study', 'Type @ to add context', 'Type / to use commands', 'Drop lab results or a study to review them'];
 
 // The scripted answer the prototype plays for any prompt.
 const ANSWER = {
@@ -121,14 +121,15 @@ const SCENARIOS = {
     heading: ANSWER.heading, text: ANSWER.text, citation: ANSWER.citation, steps: ANSWER.steps },
   files: { thinking: ['Reading Lipid panel results.pdf', 'Comparing with reference ranges'], writing: 'Writing the answer', done: (s) => `Read 1 file in ${s} s`,
     heading: 'LDL-C above target, the rest in range',
-    text: 'LDL-C is 3.4 mmol/L (131 mg/dL), above the 3.0 mmol/L (116 mg/dL) target for adults at low to moderate risk. HDL-C is 1.5 mmol/L and triglycerides are 1.2 mmol/L, both within range. The total cholesterol to HDL-C ratio is 3.8.\n\nWhether this calls for a statin depends on the 10-year ASCVD risk, which needs blood pressure, smoking status, diabetes and family history. None of these are in the document. If the risk is below 7.5%, lifestyle measures and a repeat panel in 3 to 6 months are a reasonable first step.',
+    text: 'LDL-C is 3.4 mmol/L, above the 3.0 mmol/L target for adults at low to moderate risk. HDL-C is 1.5 mmol/L and triglycerides are 1.2 mmol/L, both within range. The total cholesterol to HDL-C ratio is 3.8.\n\nWhether this calls for a statin depends on the 10-year Framingham risk, which needs blood pressure, smoking status, diabetes and family history. None of these are in the document. If the risk is below 10%, lifestyle measures and a repeat panel in 3 to 6 months are a reasonable first step.',
     citation: 'Lipid panel results.pdf', steps: [{ icon: 'file-text', text: 'Read the four values in Lipid panel results.pdf.', sources: ['Lipid panel results.pdf'] }, { icon: 'chart-bar', text: 'Compared each value with adult reference ranges and lipid targets.', sources: [] }] },
   code: { thinking: ['Thinking', 'Writing the script'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
     text: 'Here is a short Python script for the 2021 CKD-EPI creatinine equation, without the race coefficient.',
     code: { language: 'Python', code: [
       '# CKD-EPI 2021 creatinine equation, without race',
-      'def egfr_ckd_epi_2021(scr, age, female):',
-      '    """eGFR in mL/min/1.73 m², creatinine in mg/dL."""',
+      'def egfr_ckd_epi_2021(scr_umol, age, female):',
+      '    """eGFR in mL/min/1.73 m², creatinine in µmol/L (SI)."""',
+      '    scr = scr_umol / 88.4  # the equation is defined in mg/dL',
       '    k = 0.7 if female else 0.9',
       '    a = -0.241 if female else -0.302',
       '    egfr = 142 * min(scr / k, 1) ** a * max(scr / k, 1) ** -1.2',
@@ -137,10 +138,10 @@ const SCENARIOS = {
       '        egfr *= 1.012',
       '    return round(egfr)',
       '',
-      '# A 62-year-old woman with creatinine 1.3 mg/dL',
-      'print(egfr_ckd_epi_2021(scr=1.3, age=62, female=True))',
+      '# A 62-year-old woman with creatinine 115 µmol/L',
+      'print(egfr_ckd_epi_2021(scr_umol=115, age=62, female=True))',
     ].join('\n') },
-    outro: 'It prints 46 mL/min/1.73 m², which is CKD stage G3a. Check the units: the equation expects creatinine in mg/dL.', steps: [{ icon: 'thought', text: 'Used the 2021 CKD-EPI equation, which most US labs now report.', sources: [] }] },
+    outro: 'It prints 46 mL/min/1.73 m², which is CKD stage G3a. Canadian labs report creatinine in µmol/L, so the script converts it before applying the equation.', steps: [{ icon: 'thought', text: 'Used the 2021 CKD-EPI equation, which Canadian labs now report.', sources: [] }] },
   image: { thinking: ['Thinking', 'Finding Figure 2'], writing: 'Writing the answer', done: (s) => `Thought for ${s} s`,
     text: 'Figure 2 of Miller et al., 2025 shows mean office SBP over 12 weeks in the TRE and usual eating arms.',
     figure: { loading: 'Loading Figure 2…', caption: 'Figure 2. Mean office SBP (mmHg) over 12 weeks: time-restricted eating (blue) and usual eating (gray).' },
@@ -176,7 +177,6 @@ const SCREENS = {
   code: { chat: 'vitd', messages: [...CODE, answerOf('code')] },
   image: { chat: 'keto', messages: [...IMAGE, answerOf('image')] },
   sources: { chat: 'fasting', messages: FASTING, sources: true },
-  share: { chat: 'fasting', messages: FASTING, share: true },
   failed: { chat: 'fasting', messages: [FASTING[0], { ...answerOf('fail', 'thinking'), status: 'failed' }] },
   // Message states (Figma 2.13 to 2.18) and doctor details (2.19 to 2.21).
   interrupted: { chat: 'fasting', messages: [FASTING[0], { ...doneAnswer(), status: 'interrupted', chunks: chunk(ANSWER.text.split('\n\n')[0]) }] },
@@ -205,7 +205,8 @@ function useWide(query = '(min-width: 1024px)') {
   return wide;
 }
 
-export function App({ initial }) {
+// showProjects=false (the demo bar's Projects switch) hides Projects for a v1 walkthrough.
+export function App({ initial, showProjects = true }) {
   const start = SCREENS[initial] ?? SCREENS.new;
   const wide = useWide();
   const [chats, setChats] = useState(INITIAL_CHATS);
@@ -218,7 +219,6 @@ export function App({ initial }) {
   const [sourcesOpen, setSourcesOpen] = useState(!!start.sources);
   const [sourcesRun, setSourcesRun] = useState(0); // a new opening replays the rows' Enter/Item
   useEffect(() => { if (sourcesOpen) setSourcesRun((n) => n + 1); }, [sourcesOpen]);
-  const [shareOpen, setShareOpen] = useState(!!start.share);
   const [toast, setToast] = useState(start.toast ?? null);
   const lastSent = useRef('Does time-restricted eating lower blood pressure in stage 1 hypertension?');
   const roomy = useWide('(min-width: 1440px)'); // the Sources pane sits beside the thread from 1440
@@ -404,7 +404,6 @@ export function App({ initial }) {
   const recordTranscribe = () => { setTranscribing(true); later(() => { setTranscribing(false); setRecording(false); setPrompt((p) => (p.trim() ? `${p.trim()} ${SPOKEN}` : SPOKEN)); }, TRANSCRIBE_MS); };
   const recordSend = recordTranscribe;
   const attach = () => setAttachments(SAMPLE_FILES);
-  const copyLink = () => { try { navigator.clipboard.writeText(window.location.href); } catch (e) {} setShareOpen(false); setToast('copied'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast((t) => (t === 'copied' ? null : t)), 3000); };
   const toastTimer = useRef();
   const copiedCount = useRef(3);
 
@@ -444,7 +443,7 @@ export function App({ initial }) {
   useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
-    <Sidebar projects={projects} currentProject={settingsPage || projectsPage ? null : projectId} onOpenProject={openProject} onOpenProjects={openProjects} isProjectsPage={projectsPage && !settingsPage} chats={chats} currentChat={projectId || settingsPage || projectsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
+    <Sidebar showProjects={showProjects} projects={projects} currentProject={settingsPage || projectsPage ? null : projectId} onOpenProject={openProject} onOpenProjects={openProjects} isProjectsPage={projectsPage && !settingsPage} chats={chats} currentChat={projectId || settingsPage || projectsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
       onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
       settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
@@ -498,11 +497,10 @@ export function App({ initial }) {
         <header className={cx('srn-header', 'motion-scroll-lift')} data-scrolled={scrolled || undefined}>
           <ModelMenu model={model} onModelChange={setModel} />
           <span className="srn-header-spacer" />
-          {messages.length > 0 && <ButtonIcon icon="share" label="Share chat" onPress={() => setShareOpen(true)} />}
           {currentChat ? (
-            <ChatMenu chat={currentChat} label="Chat actions" size="s" projects={projects.filter((p) => p.id !== holder?.id)}
+            <ChatMenu chat={currentChat} label="Chat actions" size="s" projects={showProjects ? projects.filter((p) => p.id !== holder?.id) : null}
               onRename={() => setRenameChat(currentChat)} onMove={(p) => moveAnywhere(currentChat, p)}
-              onRemove={holder ? () => removeAnywhere(currentChat) : undefined} onDelete={() => setChatToDelete(currentChat)} onNewProject={() => newProjectFor(currentChat)} />
+              onRemove={showProjects && holder ? () => removeAnywhere(currentChat) : undefined} onDelete={() => setChatToDelete(currentChat)} onNewProject={() => newProjectFor(currentChat)} />
           ) : <ButtonIcon icon="more" label="More actions" />}
           {!wide && <ButtonIcon icon="plus" label="New chat" onPress={newChat} />}
         </header>
@@ -573,13 +571,6 @@ export function App({ initial }) {
           <Dialog aria-label="Sources" className="srn-sheet-dialog"><SourcesPanel onClose={() => setSourcesOpen(false)} /></Dialog>
         </Modal>
       </ModalOverlay>
-      {/* Share chat: a Dialog in a centred Modal width=m, the full width minus Gap/16 at 390 (SR-058, SR-276). */}
-      <ModalOverlay isOpen={shareOpen} onOpenChange={setShareOpen} isDismissable className="srn-modal-overlay motion-enter-scrim motion-exit-scrim">
-        <Modal className="srn-modal effect-elevation-overlay motion-enter-dialog motion-exit-dialog">
-          <Dialog aria-label="Share chat" className="srn-dialog-wrap">{({ close }) => <ShareDialog close={close} onCopyLink={copyLink} />}</Dialog>
-        </Modal>
-      </ModalOverlay>
-      <Toast isOpen={toast === 'copied'} tone="neutral">Link copied</Toast>
       {/* Errors as template 6.13: a solid Toast at the top of the page. A stopped answer (2.13) offers Try again; the
           rate limit (2.16) is a limit, not a failure, so it is neutral. */}
       <Toast isOpen={last?.status === 'failed'} tone="danger" icon="alert-circle" actionLabel="Try again" onAction={retry}>We couldn’t answer that</Toast>

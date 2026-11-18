@@ -35,3 +35,18 @@ Status: **Ready** means the Serenity component covers it as is. **Gap** means we
 ## Not in code yet
 
 Figma sections 2.13–2.21 (message states and feedback). They go into code when Marcin says so.
+
+
+## Typography for model answers (Nov 12, 2026)
+
+Every text Solve shows goes through `src/typography.js` (after [Typograf](https://github.com/typograf), en-US rules). Production should do the same for model output:
+
+- **What it does:** curly quotes and apostrophes, one ellipsis character, and non-breaking spaces in four places:
+  - between a number and its unit (`3.4 mmol/L`, `5 mmHg`, `46 mL/min/1.73 m²`, one space as the SI writes it);
+  - in `n = 116`;
+  - inside dates and between a time and its date (Serenity decision 34);
+  - after short words and before a short last word.
+- **What it does not do:** it never adds dashes. Ranges stay as written ("3 to 6", Analyze Health), and Serenity keeps its en dash in date ranges. If you use the Typograf package itself, disable `en-US/dash/main` and add a rule for clinical units; Typograf only has `common/nbsp/dpi`.
+- **Streaming:** typeset a paragraph once it is complete (the next one has started, or the answer is done), never word by word, so text does not jump while it arrives. The prototype does this in `MessageResponse` with `typesetStreaming`.
+- **Line breaks:** reading text takes `text-wrap-style: pretty` and headings `balance` (Serenity 05 § Line breaks, SR-322). Use the longhand so `white-space: nowrap` on labels and truncated rows still holds.
+- **Check:** `npm run test:typography` reads every screen and fails on a straight quote, three dots or a breakable space in a unit, an `n =` or a date.

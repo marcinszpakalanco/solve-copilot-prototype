@@ -340,9 +340,6 @@
 .srn-input::placeholder { color: var(--color-text-placeholder); }
 .srn-input[data-hovered] { border-color: var(--color-stroke-strong); }
 .srn-input[data-focused] { border-color: var(--color-stroke-control); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
-.srn-people { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-12); }
-.srn-person { display: flex; align-items: center; gap: var(--gap-12); }
-.srn-person-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 .srn-avatar, .srn-access-icon { display: flex; align-items: center; justify-content: center; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--color-surface-sunken); color: var(--color-text-secondary); flex: none; }
 .srn-popover--s { min-width: var(--size-160); }
 .srn-sources-pane { margin: var(--gap-8) var(--gap-8) var(--gap-8) var(--gap-0); }
@@ -605,3 +602,41 @@ input.srn-field-input::placeholder { color: var(--color-text-placeholder); }
 .srn-project-chat-text { flex: 1; min-width: var(--size-0); display: flex; flex-direction: column; gap: var(--gap-2); }
 .srn-project-chat-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srn-project-chat-time { flex: none; padding-block-start: var(--gap-2); }
+
+/* ---------- Page scroll lock (Marcin, Nov 12, 2026) ----------
+   The document never scrolls: only the thread, a page's own content and the Sidebar list do. Without this a focused
+   field or an element past the bottom could scroll the whole page and leave an empty band under the app. */
+html, body { overflow: hidden; overscroll-behavior: none; }
+#root { height: 100%; overflow: hidden; }
+
+/* ---------- Demo bar (prototype tool, not product UI) ---------- */
+.srn-demo-root { display: flex; flex-direction: column; height: 100%; background: var(--color-surface-sunken); }
+.srn-demo-stage { flex: 1 1 0; min-height: var(--size-0); overflow: hidden; }
+.srn-demo-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--gap-16); padding: var(--gap-8) var(--gap-16); overflow-x: auto; scrollbar-width: none; background: var(--color-surface-default); box-shadow: inset 0 var(--stroke-default) 0 var(--color-stroke-subtle); }
+.srn-demo-bar::-webkit-scrollbar { display: none; }
+
+/* Serenity Switch size s: track 36 × 16, handle a pill 20 × 12 inset Gap/2, travel 12; no stroke in any state. */
+.srn-switch { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--gap-8); color: var(--color-text-primary); cursor: pointer; }
+.srn-switch-track { position: relative; display: block; width: var(--size-36); height: var(--size-16); border-radius: var(--radius-control-full); background: var(--color-fill-control-default); transition: background var(--motion-duration-feedback) var(--motion-easing-default); }
+.srn-switch:hover .srn-switch-track { background: var(--color-fill-control-hover); }
+.srn-switch-handle { position: absolute; inset-block-start: var(--gap-2); inset-inline-start: var(--gap-2); width: var(--size-20); height: var(--size-12); border-radius: var(--radius-control-full); background: var(--color-fill-control-handle); transition: transform var(--motion-duration-toggle) var(--motion-easing-default), background var(--motion-duration-toggle) var(--motion-easing-default); }
+.srn-switch[data-selected] .srn-switch-track { background: var(--color-fill-inverse-default); }
+.srn-switch[data-selected]:hover .srn-switch-track { background: var(--color-fill-inverse-hover); }
+.srn-switch[data-selected] .srn-switch-handle { transform: translateX(var(--size-12)); background: var(--color-icon-inverse-default); }
+.srn-switch:has(input:focus-visible) .srn-switch-track { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
+
+/* Serenity TagGroup (Gap/8) of Tag size m, isRounded: height 24, padding Gap/8, Label/Small; unselected no fill with
+   Stroke/Subtle inside, Fill/Tertiary on hover and press; selected Fill/Inverse with Text/OnInverse. */
+.srn-tag-group { flex: none; display: flex; align-items: center; gap: var(--gap-8); }
+.srn-tag { flex: none; display: inline-flex; align-items: center; height: var(--component-height-control-l); padding: var(--gap-0) var(--gap-8); border: none; border-radius: var(--radius-control-full); background: transparent; box-shadow: inset 0 0 0 var(--stroke-default) var(--color-stroke-subtle); color: var(--color-text-ontertiary-default); white-space: nowrap; cursor: pointer; }
+.srn-tag:hover { background: var(--color-fill-tertiary-hover); }
+.srn-tag:active { background: var(--color-fill-tertiary-pressed); }
+.srn-tag[data-selected] { background: var(--color-fill-inverse-default); box-shadow: none; color: var(--color-text-oninverse-default); }
+.srn-tag[data-selected]:hover { background: var(--color-fill-inverse-hover); }
+.srn-tag:focus-visible { outline: none; box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
+
+/* ---------- Line breaks (Serenity 05 § Line breaks, SR-322, RQ-022) ----------
+   Reading text, descriptions and helper text never end on one word alone; headings break into even lines. The longhand
+   text-wrap-style keeps white-space: nowrap (labels, list rows that truncate) as it is. */
+p, .srn-response-text, .srn-message, .text-body-large, .text-body-medium, .text-body-small, .text-caption-medium { text-wrap-style: pretty; }
+h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-subtitle-medium, .text-subtitle-small { text-wrap-style: balance; }

@@ -1,12 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Heading, TextField, SearchField, TextArea, Label, Input, Link, MenuTrigger, Popover, Menu, MenuItem, Text, Separator } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
+import { typesetDeep } from '../typography.js';
 import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
-export const INITIAL_PROJECTS = [
+export const INITIAL_PROJECTS = typesetDeep([
   { id: 'cardio', name: 'Cardiology research', instructions: 'Write for clinicians. Cite RCTs and meta-analyses from the last five years, and flag small or industry-funded studies.', pinned: true, updated: 'Updated today', chats: [
     { id: 'statins', title: 'Statins and cognitive decline', when: '9:30am', preview: 'No consistent harm in RCTs; observational signals are confounded.' },
     { id: 'p-beta', title: 'Beta blockers after MI with preserved EF', when: 'Yesterday', preview: 'Benefit beyond the first year is uncertain; REDUCE-AMI found none.' },
@@ -15,7 +16,7 @@ export const INITIAL_PROJECTS = [
   ] },
   { id: 'nutrition', name: 'Patient education', instructions: '', pinned: true, updated: 'Updated yesterday', chats: [] },
   { id: 'clinic', name: 'Clinic onboarding', instructions: '', pinned: false, updated: 'Updated last week', chats: [] },
-];
+]);
 
 // Project menu (Figma 4.3, 4.4, 4.14): the More button opens a Menu in a Popover (Enter/Pop, Exit/Pop): Pin or Unpin,
 // Edit details, a Separator, then Delete last and apart, in Text/Danger (Serenity Menu: Delete last, after a Separator).
@@ -105,7 +106,7 @@ export function ChatMenu({ chat, projects, onRename, onMove, onRemove, onDelete,
             {level === 'main' ? (
               <>
                 {item('Rename', 'edit', () => choose(onRename))}
-                {item('Move to project', 'folder', () => setLevel('move'), <Icon name="chevron-right-small" className="srn-icon srn-icon--s srn-text-secondary" />)}
+                {projects && item('Move to project', 'folder', () => setLevel('move'), <Icon name="chevron-right-small" className="srn-icon srn-icon--s srn-text-secondary" />)}
                 {onRemove && item('Remove from project', 'minus-circle', () => choose(onRemove))}
                 <div role="separator" className="srn-menu-separator" />
                 {item('Delete chat', 'delete', () => choose(onDelete), null, true)}

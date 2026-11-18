@@ -5,8 +5,11 @@ import './styles/motion.css'; // one class per Serenity motion pattern; never ed
 import './styles/base.css';
 import './styles/components.css';
 import { App } from './App.jsx';
+import { DemoRoot, projectsShown } from './DemoBar.jsx';
 
 // ?theme=dark shows the Dark mode, ?screen=<id> opens one screen (the QA script uses both)
 const params = new URLSearchParams(location.search);
 if (params.get('theme') && params.get('theme') !== 'system') document.documentElement.dataset.theme = params.get('theme');
-createRoot(document.getElementById('root')).render(<App initial={params.get('screen')} />);
+// The demo bar wraps the app (?bar=0 turns it off: QA, the 390 frame inside the bar, screenshots).
+const withBar = params.get('bar') !== '0';
+createRoot(document.getElementById('root')).render(withBar ? <DemoRoot /> : <App initial={params.get('screen')} showProjects={projectsShown(params)} />);

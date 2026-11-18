@@ -15,7 +15,7 @@ mkdirSync(OUT, { recursive: true });
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 3000));
-const url = (s, theme = 'light') => `http://localhost:${PORT}/?screen=${s}&theme=${theme}`;
+const url = (s, theme = 'light') => `http://localhost:${PORT}/?screen=${s}&theme=${theme}&bar=0`; // the demo bar is a prototype tool, not product UI
 const findings = [];
 const browser = await chromium.launch();
 try {

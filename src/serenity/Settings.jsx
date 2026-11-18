@@ -17,11 +17,11 @@ export const SETTINGS_PAGES = [
   { id: 'assistant', label: 'AI assistant', icon: 'chat' },
 ];
 
-export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Family physician', country: 'United States', city: 'New York', code: '+1', phone: '(212) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
+export const PROFILE = { name: 'Emily Carter', email: 'emily.carter@example.com', role: 'Family physician', country: 'Canada', city: 'Toronto', code: '+1', phone: '(416) 555-0147', linkedin: 'linkedin.com/in/emily-carter-example' };
 const COUNTRIES = [
-  { id: 'United States', code: '+1', flag: 'us' }, { id: 'United Kingdom', code: '+44', flag: 'gb' }, { id: 'Spain', code: '+34', flag: 'es' }, { id: 'Poland', code: '+48', flag: 'pl' }, { id: 'Germany', code: '+49', flag: 'de' }, { id: 'France', code: '+33', flag: 'fr' },
+  { id: 'Canada', code: '+1', flag: 'ca' }, { id: 'United States', code: '+1', flag: 'us' }, { id: 'United Kingdom', code: '+44', flag: 'gb' }, { id: 'Spain', code: '+34', flag: 'es' }, { id: 'Poland', code: '+48', flag: 'pl' }, { id: 'Germany', code: '+49', flag: 'de' }, { id: 'France', code: '+33', flag: 'fr' },
 ];
-const CITIES = { Spain: ['Madrid', 'Barcelona', 'Valencia', 'Seville'], Poland: ['Warsaw', 'Poznań', 'Kraków', 'Gdańsk'], 'United Kingdom': ['London', 'Manchester', 'Edinburgh'], Germany: ['Berlin', 'Munich', 'Hamburg'], France: ['Paris', 'Lyon', 'Marseille'], 'United States': ['New York', 'San Francisco', 'Chicago'] };
+const CITIES = { Canada: ['Toronto', 'Vancouver', 'Montreal', 'Ottawa'], Spain: ['Madrid', 'Barcelona', 'Valencia', 'Seville'], Poland: ['Warsaw', 'Poznań', 'Kraków', 'Gdańsk'], 'United Kingdom': ['London', 'Manchester', 'Edinburgh'], Germany: ['Berlin', 'Munich', 'Hamburg'], France: ['Paris', 'Lyon', 'Marseille'], 'United States': ['New York', 'San Francisco', 'Chicago'] };
 
 // Serenity Label: Label/Strong/Medium, "Optional" in Text/Secondary after it.
 function FieldLabel({ children, optional }) {

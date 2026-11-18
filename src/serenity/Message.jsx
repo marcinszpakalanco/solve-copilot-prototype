@@ -6,6 +6,7 @@ import { ButtonIcon, ToggleButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 import loaderDots from '../assets/loader-dots.svg?raw';
 import { usePresence } from './usePresence.js';
+import { typeset, typesetStreaming, words } from '../typography.js';
 import { CodeBlock, AnswerFigure, SourcePreview, SOURCES, Banner } from './Extras.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -26,7 +27,7 @@ export function Message({ children, index = 0, onEdit, isFailed, onRetry }) {
       <div className="srn-message-row srn-message-row--person motion-enter-item" style={{ '--i': index }}>
         <div className="srn-message-failed-row">
           <Icon name="alert-triangle" className="srn-icon srn-icon--s srn-icon-danger" />
-          <div className="srn-message srn-message--subtle text-body-large">{children}</div>
+          <div className="srn-message srn-message--subtle text-body-large">{typeof children === 'string' ? typeset(children) : children}</div>
         </div>
         <p className="srn-message-status" role="alert">
           <span className="text-label-small srn-text-danger">Not sent</span>
@@ -140,7 +141,7 @@ export function DisclosureActivity({ label, steps, isPending, isThinking = isPen
           <Heading level={3} className="srn-activity-heading">
             <AriaButton slot="trigger" className={({ isFocusVisible }) => cx('srn-activity-trigger', 'text-body-medium', 'motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
               <ActivityLead isWorking={isThinking} />
-              <ChangingLabel text={label} className={cx('srn-activity-label', isPending && 'motion-loop-shimmer')} />
+              <ChangingLabel text={typeset(label)} className={cx('srn-activity-label', isPending && 'motion-loop-shimmer')} />
               <Icon name="chevron-down-small" className="srn-icon srn-icon--s srn-activity-chevron" data-expanded={isExpanded || undefined} />
             </AriaButton>
           </Heading>
@@ -150,7 +151,7 @@ export function DisclosureActivity({ label, steps, isPending, isThinking = isPen
                 <li key={i} className="srn-activity-step motion-enter-item" style={{ '--i': i }}>
                   <span className="srn-activity-row text-body-medium">
                     <Icon name={s.icon} className="srn-icon srn-icon--s" />
-                    {s.text}
+                    {typeset(s.text)}
                   </span>
                   {s.sources?.length > 0 && (
                     <span className="srn-activity-sources">{s.sources.map((c) => <LinkCitation key={c}>{c}</LinkCitation>)}</span>
@@ -262,20 +263,25 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
   if (status === 'rate-limited') return null;
   // A failed answer (2.11, template 6.13): nothing in the thread; a danger Toast "We couldn’t answer that" with Try again.
   if (status === 'failed') return null;
-  const text = chunks.join('');
+  // Typography (src/typography.js): a paragraph is typeset once it is complete, so the words never jump while they
+  // stream; the whole answer once it is done. The same pattern serves real model output.
+  const text = typesetStreaming(chunks.join(''), !isPending);
+  const shown = words(text);
+  const h = heading && typeset(heading);
+  const out = outro && typeset(outro);
   return (
     <article className={cx('srn-response', 'motion-enter-item', isLatest && 'is-latest')} style={{ '--i': index }} aria-busy={isPending || undefined} aria-label="Answer">
       <DisclosureActivity label={activityLabel} steps={steps} isPending={isPending} isThinking={isPending} />
       {(status !== 'thinking' || chunks.length > 0) && (
         <div className="srn-response-slot motion-enter-stream" aria-busy={status === 'streaming' || undefined}>
-          {heading && chunks.length > 0 && <h2 className="text-subtitle-small srn-response-heading motion-enter-fade">{heading}</h2>}
+          {h && chunks.length > 0 && <h2 className="text-subtitle-small srn-response-heading motion-enter-fade">{h}</h2>}
           <p className="text-body-large srn-response-text">
-            {chunks.map((c, i) => <span key={i} data-motion-part="chunk">{c}</span>)}
+            {shown.map((c, i) => <span key={i} data-motion-part="chunk">{c}</span>)}
             <span className="srn-caret" data-motion-part="caret" aria-hidden="true" />
           </p>
           {status === 'done' && figure && <AnswerFigure caption={figure.caption} loadingLabel={figure.loading} />}
           {status === 'done' && code && <CodeBlock language={code.language} code={code.code} />}
-          {status === 'done' && outro && <p className="text-body-large srn-response-text srn-response-text--outro motion-enter-fade">{outro}</p>}
+          {status === 'done' && out && <p className="text-body-large srn-response-text srn-response-text--outro motion-enter-fade">{out}</p>}
           {citation && !isPending && (
             <div className="srn-response-citations motion-enter-fade">
               <LinkCitation onPress={citation === SOURCES[0].citation ? onOpenSources : undefined}
@@ -289,7 +295,7 @@ export function MessageResponse({ status, activityLabel, steps, heading, chunks,
           (template 6.13 pattern, App.jsx), and the toolbar waits for a full answer. */}
       {/* Under older answers the toolbar appears on hover and focus within (Enter/Fade); always on touch. */}
       {!isPending && status !== 'interrupted' && (() => {
-        const body = `${heading ? heading + '\n\n' : ''}${text}${code ? '\n\n' + code.code : ''}${outro ? '\n\n' + outro : ''}`;
+        const body = `${h ? h + '\n\n' : ''}${text}${code ? '\n\n' + code.code : ''}${out ? '\n\n' + out : ''}`;
         const withSources = citation === SOURCES[0].citation;
         const copyText = withSources ? `${body}\n\nSources:\n${SOURCES.map((s, i) => `${i + 1}. ${s.title}${s.authors ? '. ' + s.authors : ''}. ${s.site}${s.doi ? '. doi:' + s.doi : ''}`).join('\n')}` : body;
         return <ToolbarMessage text={body} copyText={copyText} sourceCount={withSources ? SOURCES.length : 0} onCopied={onCopied} onFeedbackSent={onFeedbackSent} onRegenerate={onRegenerate} />;

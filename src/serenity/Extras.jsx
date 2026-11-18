@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button as AriaButton, Link, TextField, Input, Heading, MenuTrigger, Popover, Menu, MenuItem, Text } from 'react-aria-components';
 import { Icon } from './Icon.jsx';
-import { AVATAR } from '../assets/avatar.js';
+import { typesetDeep } from '../typography.js';
 import { ButtonIcon } from './ButtonIcon.jsx';
 import { Button } from './Button.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Sample files the prototype attaches (2.4.a in Figma): an image and a PDF.
-export const SAMPLE_FILES = [
+export const SAMPLE_FILES = typesetDeep([
   { id: 'scan', name: 'Lab scan.jpg', kind: 'image', size: 'JPG, 1.2 MB' },
   { id: 'lipids', name: 'Lipid panel results.pdf', kind: 'pdf', size: 'PDF, 487 KB' },
-];
+]);
 
 // Serenity GridListItem: File, type=tile: a 64 px tile in PromptField attachments=on (content=image or icon), with a
 // remove control on hover and focus, always on touch. Enter/Item when it arrives.
@@ -205,12 +205,12 @@ export function Toast({ tone = 'danger', icon, children, actionLabel, onAction, 
 }
 
 // The three sources of the fasting answer (2.7 in Figma).
-export const SOURCES = [
+export const SOURCES = typesetDeep([
   { site: 'example.org', citation: 'Miller et al., 2025', title: 'Time-restricted eating and blood pressure: a 12-week randomized trial', text: 'RCT, n = 116. Office SBP fell by 4 mmHg versus usual eating, mostly in participants who lost weight.', authors: 'Miller J, Brooks A. Hypertension Research. 2025',
     evidence: 'RCT · n = 116 · 12 weeks · 2025', doi: '10.5555/htr.2025.0116' }, // 10.5555 is the test DOI prefix: no real article
   { site: 'example.net', title: 'Intermittent fasting for hypertension: a Cochrane review', text: 'Systematic review of 6 RCTs, 2024. Small effects, low-certainty evidence, no clear benefit beyond weight loss.' },
   { site: 'example.com', title: 'Adjusting medication during intermittent fasting: a clinical review', text: 'Narrative review, 2023. Diuretics, insulin and sulfonylureas may need dose or timing changes.' },
-];
+]);
 
 // Serenity Sources panel: a header with the title and Close, the count, then GridListItem: Source rows.
 export function SourcesPanel({ onClose }) {
@@ -279,83 +279,7 @@ export function FileErrorRow({ file, onRetry, onRemove }) {
     </li>
   );
 }
-export const FAILED_FILES = [
+export const FAILED_FILES = typesetDeep([
   { id: 'lipids-failed', name: 'Lipid panel results.pdf', kind: 'pdf', size: 'PDF, 487 KB', error: 'Upload failed', canRetry: true },
   { id: 'letter-big', name: 'Discharge letter.pdf', kind: 'pdf', size: 'PDF, 31 MB', error: 'Over the 25 MB limit' },
-];
-
-// The Share chat dialog (Sharing template, 1. Share): add people, people with access and their role, general access,
-// then Copy link (outlined) and Done (solid, the one primary in the Dialog, SR-023).
-const PEOPLE = [
-  { name: 'Emily Carter (you)', email: 'emily.carter@example.com', initials: 'EC', photo: true, role: 'Owner' },
-  { name: 'Jake Miller', email: 'jake@example.com', initials: 'JM', role: 'Can view' },
-];
-function RoleMenu({ value, onChange, label }) {
-  return (
-    <MenuTrigger>
-      <AriaButton aria-label={label} className={({ isFocusVisible }) => cx('srn-button', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--xs', 'text-label-small', 'motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
-        {value}<Icon name="chevron-down-small" className="srn-icon srn-icon--s" />
-      </AriaButton>
-      <Popover placement="bottom end" offset={4} className="srn-popover srn-popover--s effect-elevation-overlay motion-enter-pop motion-exit-pop">
-        <Menu aria-label={label} selectionMode="single" selectedKeys={[value]} onAction={(k) => onChange(String(k))} className="srn-menu">
-          {['Can view', 'Can edit', 'Remove access'].map((r) => (
-            <MenuItem key={r} id={r} textValue={r} className={({ isFocused }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused')}>
-              {({ isSelected }) => (<><Text slot="label" className="text-body-medium">{r}</Text><span className="motion-feedback-select" data-selected={isSelected || undefined}><Icon name="check" className="srn-icon" data-motion-part="mark" /></span></>)}
-            </MenuItem>
-          ))}
-        </Menu>
-      </Popover>
-    </MenuTrigger>
-  );
-}
-export function ShareDialog({ close, onCopyLink }) {
-  const [roles, setRoles] = useState(() => Object.fromEntries(PEOPLE.map((p) => [p.email, p.role])));
-  const [access, setAccess] = useState('Only people with access');
-  return (
-    <div className="srn-dialog">
-      <div className="srn-dialog-header">
-        <Heading level={2} slot="title" className="text-subtitle-small">Share chat</Heading>
-        <ButtonIcon icon="close" label="Close" size="xs" className="srn-rounded" onPress={close} />
-      </div>
-      <TextField className="srn-field">
-        <span className="text-label-strong-small">Add people</span>
-        <Input placeholder="Name or email" className="srn-input text-body-medium" />
-      </TextField>
-      <section className="srn-dialog-section" aria-labelledby="share-people">
-        <h3 id="share-people" className="text-label-strong-small">People with access</h3>
-        <ul className="srn-people">
-          {PEOPLE.map((p) => (
-            <li key={p.email} className="srn-person">
-              {p.photo ? <img className="srn-avatar srn-avatar--photo" src={AVATAR} alt="" /> : <span className="srn-avatar text-caption-strong-small" aria-hidden="true">{p.initials}</span>}
-              <span className="srn-person-text"><span className="text-label-medium">{p.name}</span><span className="text-caption-medium srn-text-secondary">{p.email}</span></span>
-              {p.role === 'Owner' ? <span className="text-label-small srn-text-secondary">Owner</span> : <RoleMenu label={`Access for ${p.name}`} value={roles[p.email]} onChange={(v) => setRoles((r) => ({ ...r, [p.email]: v }))} />}
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="srn-dialog-section" aria-labelledby="share-general">
-        <h3 id="share-general" className="text-label-strong-small">General access</h3>
-        <div className="srn-person">
-          <span className="srn-access-icon" aria-hidden="true"><Icon name="lock" className="srn-icon" /></span>
-          <span className="srn-person-text"><span className="text-label-medium">{access}</span><span className="text-caption-medium srn-text-secondary">{access === 'Only people with access' ? 'Only the people above can open this chat' : 'Anyone with the link can open this chat'}</span></span>
-          <MenuTrigger>
-            <AriaButton aria-label="General access" className={({ isFocusVisible }) => cx('srn-button-icon', 'srn-button--ghost', 'srn-tone--secondary', 'srn-size--xs', 'motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><Icon name="chevron-down" className="srn-icon" /></AriaButton>
-            <Popover placement="bottom end" offset={4} className="srn-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
-              <Menu aria-label="General access" selectionMode="single" selectedKeys={[access]} onAction={(k) => setAccess(String(k))} className="srn-menu">
-                {['Only people with access', 'Anyone with the link'].map((r) => (
-                  <MenuItem key={r} id={r} textValue={r} className={({ isFocused }) => cx('srn-menu-item', 'motion-feedback-hover', isFocused && 'is-focused')}>
-                    {({ isSelected }) => (<><Text slot="label" className="text-body-medium">{r}</Text><span className="motion-feedback-select" data-selected={isSelected || undefined}><Icon name="check" className="srn-icon" data-motion-part="mark" /></span></>)}
-                  </MenuItem>
-                ))}
-              </Menu>
-            </Popover>
-          </MenuTrigger>
-        </div>
-      </section>
-      <div className="srn-dialog-footer">
-        <Button variant="outlined" tone="secondary" size="s" onPress={onCopyLink}>Copy link</Button>
-        <Button variant="solid" tone="primary" size="s" onPress={close}>Done</Button>
-      </div>
-    </div>
-  );
-}
+]);
