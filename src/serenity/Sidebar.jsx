@@ -69,7 +69,7 @@ export function AccountMenu({ isRail, onOpenSettings, placement = 'top start' })
   );
 }
 
-export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp, currentProject, onOpenProject, onOpenProjects, isProjectsPage, showProjects = true }) {
+export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, onCollapse, onExpand, isExpanded = true, collapseLabel = 'Collapse sidebar', inSheet, settingsPage, onOpenSettings, onOpenSettingsPage, onBackToApp, currentProject, onOpenProject, onOpenProjects, isProjectsPage, showProjects = true, onOpenPatients, isPatientsPage }) {
   const isRail = !isExpanded && !inSheet;
   return (
     <nav className={cx('srn-sidebar', inSheet && 'srn-sidebar--sheet', isRail && 'is-rail')} aria-label="Chats and projects" id={inSheet ? undefined : 'main-nav'}>
@@ -105,6 +105,8 @@ export function Sidebar({ projects, chats, currentChat, onNewChat, onOpenChat, o
       <ul className="srn-nav-list srn-sidebar-actions">
         <NavigationTreeItem label="New chat" icon="plus" onPress={onNewChat} isRail={isRail} />
         <NavigationTreeItem label="Search chats" icon="search" onPress={() => {}} isRail={isRail} />
+        {/* Patients (Figma 5.0, contacts icon; Marcin, Nov 12, 2026). */}
+        <NavigationTreeItem label="Patients" icon="contacts" isCurrent={isPatientsPage} onPress={onOpenPatients} isRail={isRail} />
         {showProjects && <NavigationTreeItem label="Projects" icon="folder" isCurrent={isProjectsPage} onPress={onOpenProjects} isRail={isRail} />}
       </ul>
       <div className="srn-sidebar-tree">

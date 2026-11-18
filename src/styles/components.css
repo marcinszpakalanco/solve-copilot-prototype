@@ -640,3 +640,110 @@ html, body { overflow: hidden; overscroll-behavior: none; }
    text-wrap-style keeps white-space: nowrap (labels, list rows that truncate) as it is. */
 p, .srn-response-text, .srn-message, .text-body-large, .text-body-medium, .text-body-small, .text-caption-medium { text-wrap-style: pretty; }
 h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-subtitle-medium, .text-subtitle-small { text-wrap-style: balance; }
+
+/* Patients (Figma 5.0) and the patient profile (5.2 dashboard), Nov 12, 2026. */
+.srn-patient-link { flex-direction: row; align-items: center; gap: var(--gap-16); }
+.srn-patient-link .srn-project-row-text { flex: 1; min-width: var(--gap-0); }
+.srn-patient-status { color: var(--color-text-primary); white-space: nowrap; }
+.srn-patient .srn-project-column { gap: var(--gap-24); }
+.srn-patient-head { display: flex; align-items: flex-start; gap: var(--gap-16); }
+.srn-patient-titles { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-patient-titles p { margin: var(--gap-0); }
+.srn-patient-actions { display: flex; gap: var(--gap-8); flex-wrap: wrap; justify-content: flex-end; }
+/* Tabs: the selected tab's 2 px indicator covers the TabList line (Marcin, Figma #2006055966), so the edge stays 2 px. */
+.srn-tabs { display: flex; gap: var(--gap-0); box-shadow: inset 0 calc(var(--stroke-default) * -1) 0 var(--color-stroke-subtle); overflow-x: auto; scrollbar-width: none; }
+.srn-tab { position: relative; flex: none; padding: var(--gap-10) var(--gap-12) var(--gap-12); border: none; background: transparent; color: var(--color-text-secondary); cursor: pointer; border-radius: var(--radius-control-s) var(--radius-control-s) var(--radius-control-none) var(--radius-control-none); outline: none; }
+.srn-tab:hover { color: var(--color-text-primary); }
+.srn-tab[data-selected] { color: var(--color-text-primary); }
+.srn-tab[data-selected]::after { content: ''; position: absolute; inset-inline: var(--gap-0); inset-block-end: var(--gap-0); height: var(--gap-2); background: var(--color-fill-inverse-default); }
+.srn-tab:focus-visible { box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-stroke-focus-neutral); }
+.srn-tabpanel { outline: none; }
+.srn-patient-panel { display: flex; flex-direction: column; gap: var(--gap-40); }
+.srn-patient-panel > p { margin: var(--gap-0); }
+.srn-patient-block { display: flex; flex-direction: column; gap: var(--gap-12); }
+.srn-patient-block h2 { margin: var(--gap-0); color: var(--color-text-primary); }
+/* Summary counts (Superpower): the number over its label with a status dot. */
+.srn-counts { display: flex; flex-wrap: wrap; gap: var(--gap-8) var(--gap-24); margin: var(--gap-0); }
+.srn-counts > div { display: flex; flex-direction: column-reverse; }
+.srn-counts dd { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-counts dt { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--gap-6); }
+.srn-dot { width: var(--size-10); height: var(--size-10); border-radius: var(--radius-control-full); box-shadow: inset 0 0 0 var(--stroke-default) var(--color-stroke-subtle); }
+.srn-dot--success, .srn-range-seg--success { background: var(--color-fill-success-subtle); }
+.srn-dot--warning, .srn-range-seg--warning { background: var(--color-fill-warning-subtle); }
+.srn-dot--danger, .srn-range-seg--danger { background: var(--color-fill-danger-subtle); }
+.srn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--size-160) + var(--size-128))), 1fr)); gap: var(--gap-12); }
+.srn-tile { display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); min-width: var(--gap-0); }
+.srn-tile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-8); }
+.srn-tile-titles { display: flex; flex-direction: column; }
+.srn-tile-name { margin: var(--gap-0); color: var(--color-text-primary); font-weight: inherit; }
+.srn-tile-value { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-8); flex-wrap: wrap; }
+.srn-tile-reading { display: inline-flex; align-items: baseline; gap: var(--gap-4); color: var(--color-text-primary); }
+.srn-tile-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-16); margin: var(--gap-0); }
+.srn-tile-facts dd { margin: var(--gap-0); color: var(--color-text-primary); }
+/* Badge, variant subtle, tone neutral; the icon alone carries the status colour. */
+.srn-badge { display: inline-flex; align-items: center; gap: var(--gap-4); padding: var(--gap-2) var(--gap-8); border-radius: var(--radius-control-full); white-space: nowrap; flex: none; }
+.srn-badge--neutral { background: var(--color-fill-neutral-subtle); color: var(--color-text-primary); }
+.srn-badge-icon--danger { color: var(--color-icon-danger); }
+.srn-badge-icon--success { color: var(--color-icon-success); }
+.srn-badge-icon--info { color: var(--color-icon-info); }
+.srn-badge-icon--secondary { color: var(--color-icon-secondary); }
+/* Range bar: 4 px segments, a 2 px marker (Marcin, Figma #2006133014, #2006133308). */
+.srn-range { display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-range-bar { position: relative; height: var(--size-12); }
+.srn-range-seg { position: absolute; top: var(--gap-4); height: var(--gap-4); border-radius: var(--radius-control-full); box-shadow: 0 0 0 var(--stroke-default) var(--color-surface-default); }
+.srn-range-marker { position: absolute; top: var(--gap-0); width: var(--gap-2); height: var(--size-12); margin-inline-start: calc(var(--gap-2) / -2); border-radius: var(--radius-control-full); background: var(--color-fill-inverse-default); box-shadow: 0 0 0 var(--stroke-default) var(--color-surface-default); }
+.srn-range-ticks { position: relative; height: var(--size-20); color: var(--color-text-tertiary); }
+.srn-range-ticks span { position: absolute; transform: translateX(-50%); }
+/* Chart, type=line, tone=brand, with the lab range band. */
+.srn-trend { margin: var(--gap-0); background: none; display: flex; flex-direction: column; gap: var(--gap-12); }
+.srn-trend-head { display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-trend-summary { display: flex; align-items: baseline; gap: var(--gap-8); flex-wrap: wrap; color: var(--color-text-primary); }
+.srn-trend-plot { display: flex; gap: var(--gap-8); height: calc(var(--size-160) + var(--size-16)); }
+.srn-trend-y { width: var(--size-36); flex: none; text-align: end; display: flex; flex-direction: column; justify-content: space-between; margin-block: calc(var(--gap-8) * -1); }
+.srn-trend-canvas { position: relative; flex: 1; }
+.srn-trend-grid { position: absolute; inset-inline: var(--gap-0); height: var(--stroke-default); background: var(--color-stroke-subtle); }
+.srn-trend-base { background: var(--color-stroke-default); }
+.srn-trend-band { position: absolute; inset-inline: var(--gap-0); bottom: var(--gap-0); background: var(--color-fill-success-subtle); display: flex; align-items: flex-end; justify-content: flex-end; padding: var(--gap-4) var(--gap-8); }
+.srn-trend-svg { position: absolute; inset: var(--gap-0); width: 100%; height: 100%; overflow: visible; }
+.srn-trend-line { stroke: var(--color-chart-brand-bold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.srn-trend-dot { position: absolute; width: var(--gap-6); height: var(--gap-6); margin: calc(var(--gap-6) / -2); border-radius: var(--radius-control-full); background: var(--color-chart-brand-bold); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default); }
+.srn-trend-x { position: relative; height: var(--size-16); margin-inline-start: calc(var(--size-36) + var(--gap-8)); }
+.srn-trend-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+@media (max-width: 599px) { .srn-trend-x span:nth-child(2), .srn-trend-x span:nth-child(4) { display: none; } }
+.srn-trend-x span:last-child { transform: translateX(-85%); }
+/* Body systems: Meter size s with its value label. */
+.srn-systems { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-16); }
+.srn-systems li { display: flex; align-items: center; gap: var(--gap-16); }
+.srn-systems-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; color: var(--color-text-primary); }
+.srn-meter { display: flex; flex-direction: column; gap: var(--gap-8); width: var(--size-160); flex: none; color: var(--color-text-primary); }
+.srn-meter-track { height: var(--gap-4); border-radius: var(--radius-control-full); background: var(--color-fill-neutral-subtle); overflow: hidden; }
+.srn-meter-fill { display: block; height: 100%; border-radius: var(--radius-control-full); }
+.srn-meter-fill--danger { background: var(--color-icon-danger); }
+.srn-meter-fill--success { background: var(--color-icon-success); }
+.srn-meter-fill--neutral { background: var(--color-fill-inverse-default); }
+@media (max-width: 599px) { .srn-meter { width: var(--size-128); } .srn-counts { gap: var(--gap-8) var(--gap-16); } .srn-patient-head { flex-direction: column; gap: var(--gap-12); } .srn-patient-actions { justify-content: flex-start; } }
+.srn-tile-number { line-height: 1; }
+/* Patient tabs (Figma 5.3 to 5.7, Nov 13, 2026). */
+.srn-patient-block .srn-patient-sub { margin: calc(var(--gap-4) * -1) var(--gap-0) var(--gap-0); }
+.srn-patient-row-static { flex-direction: row; align-items: center; gap: var(--gap-16); }
+.srn-patient-row-static .srn-project-row-text { flex: 1; min-width: var(--gap-0); }
+.srn-patient-panel--threads { gap: var(--gap-24); }
+/* Section header recipe: the heading fills the row, the Toolbar (Button: Icon ghost, size s) at its end, Gap/12 above the table. */
+.srn-section-header { display: flex; align-items: center; gap: var(--gap-12); }
+.srn-section-header h2 { flex: 1; margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-section-toolbar { display: flex; gap: var(--gap-4); }
+/* Serenity Table straight on the page: TableHeader Caption/Medium over a Stroke/Default line, rows size s with a
+   Stroke/Subtle line, cells Gap/12 at the sides, rows bleeding 12 px past the column (SR-285); number columns end-aligned. */
+.srn-table-wrap { margin-inline: calc(var(--gap-12) * -1); overflow-x: auto; }
+.srn-table { width: 100%; border-collapse: collapse; color: var(--color-text-primary); }
+.srn-table th, .srn-table td { padding: var(--gap-0) var(--gap-12); height: var(--size-32); text-align: start; white-space: nowrap; font-weight: inherit; }
+.srn-table thead th { color: var(--color-text-secondary); box-shadow: inset 0 calc(var(--stroke-default) * -1) 0 var(--color-stroke-default); }
+.srn-table tbody tr { box-shadow: inset 0 calc(var(--stroke-default) * -1) 0 var(--color-stroke-subtle); }
+.srn-table tbody tr:hover { background: var(--color-fill-tertiary-hover); }
+.srn-table .srn-num { text-align: end; font-variant-numeric: tabular-nums; }
+.srn-table td:last-child, .srn-table th:last-child { width: 100%; }
+.srn-table-list { display: none; list-style: none; margin: var(--gap-0) calc(var(--gap-12) * -1); padding: var(--gap-0); }
+.srn-table-list-item { display: flex; align-items: center; gap: var(--gap-12); min-height: var(--size-44); padding: var(--gap-8) var(--gap-12); border-radius: var(--radius-container-m); color: var(--color-text-primary); text-decoration: none; outline: none; }
+.srn-table-list-item:hover { background: var(--color-fill-tertiary-hover); }
+.srn-table-list-item .srn-project-row-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
+@media (max-width: 599px) { .srn-table-wrap { display: none; } .srn-table-list { display: block; } }

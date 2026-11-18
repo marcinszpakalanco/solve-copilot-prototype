@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalOverlay, Modal, Dialog, Heading } from 'react-aria-components';
 import { Sidebar } from './serenity/Sidebar.jsx';
 import { SettingsPage } from './serenity/Settings.jsx';
+import { PatientsPage, PatientPage, PATIENTS } from './serenity/Patients.jsx';
 import { INITIAL_PROJECTS, ProjectPage, ProjectsPage, ProjectMenu, ChatMenu, DeleteProjectDialog, DeleteChatDialog, NewProjectDialog, EditProjectDialog, RenameChatDialog } from './serenity/Project.jsx';
 import { PromptField, ModelMenu } from './serenity/PromptField.jsx';
 import { Message, MessageResponse, LoaderDots } from './serenity/Message.jsx';
@@ -194,6 +195,14 @@ const SCREENS = {
   'project-delete': { project: 'cardio', deleteProject: true },
   'new-project': { projects: true, newProject: true },
   projects: { projects: true },
+  // Patients (Figma 5.0) and Robert Anderson's profile (5.2 dashboard).
+  patients: { patients: true },
+  patient: { patient: 'robert' },
+  'patient-protocols': { patient: 'robert', tab: 'Protocols' },
+  'patient-data': { patient: 'robert', tab: 'Data' },
+  'patient-history': { patient: 'robert', tab: 'History' },
+  'patient-instructions': { patient: 'robert', tab: 'Instructions' },
+  'patient-threads': { patient: 'robert', tab: 'Threads' },
   'projects-empty': { projects: true, noProjects: true },
   'projects-edit': { projects: true, editProject: 'clinic' },
   'projects-delete': { projects: true, project: 'clinic', deleteProject: true },
@@ -232,6 +241,8 @@ export function App({ initial, showProjects = true }) {
   const [projectId, setProjectId] = useState(start.project ?? null);
   // 4.0 to 4.2 Projects: the list of every project, opened from Projects in the Sidebar.
   const [projectsPage, setProjectsPage] = useState(!!start.projects);
+  // 5.0 Patients and 5.2 a patient's profile: patient holds 'list' or a patient id.
+  const [patient, setPatient] = useState(start.patients ? 'list' : start.patient ?? null);
   const [renaming, setRenaming] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(!!start.deleteProject);
   const project = projects.find((p) => p.id === projectId) ?? null;
@@ -265,7 +276,8 @@ export function App({ initial, showProjects = true }) {
   const removeAnywhere = (c) => { const before = projects; setProjects((ps) => ps.map((p) => ({ ...p, chats: p.chats.filter((x) => x.id !== c.id && x.title !== c.title) }))); offerUndo('Removed from project', () => setProjects(before)); };
   // Pin or unpin a project: it joins or leaves Pinned in the Sidebar at once (SR-061: reversible, no confirmation).
   const togglePin = (id) => setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, pinned: !p.pinned, pinNew: !p.pinned } : p)));
-  const openProjects = () => { reset(); setSettingsPage(null); setProjectId(null); setChatId(null); setMessages([]); setRenaming(false); setProjectsPage(true); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openProjects = () => { reset(); setSettingsPage(null); setProjectId(null); setChatId(null); setMessages([]); setRenaming(false); setPatient(null); setProjectsPage(true); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openPatients = (who = 'list') => { reset(); setSettingsPage(null); setProjectsPage(false); setProjectId(null); setChatId(null); setMessages([]); setPatient(who); setNavOpen(false); setViewKey((k) => k + 1); };
   const snapshot = () => projects;
   const chatRename = (c, v) => { patchProject(projectId, (p) => ({ ...p, chats: p.chats.map((x) => (x.id === c.id ? { ...x, title: v } : x)) })); setChats((cs) => cs.map((x) => (x.id === c.id ? { ...x, title: v } : x))); };
   const chatMove = (c, target) => { const before = snapshot(); setProjects((ps) => ps.map((p) => (p.id === projectId ? { ...p, chats: p.chats.filter((x) => x.id !== c.id) } : p.id === target.id ? { ...p, chats: [{ ...c, isNew: false }, ...p.chats] } : p))); offerUndo(`Moved to ${target.name}`, () => setProjects(before)); };
@@ -293,7 +305,7 @@ export function App({ initial, showProjects = true }) {
     if (document.startViewTransition) { document.documentElement.classList.add('srn-theme-fade'); const vt = document.startViewTransition(go); vt.finished.finally(() => document.documentElement.classList.remove('srn-theme-fade')); return; }
     const root = document.documentElement; root.classList.add('srn-theme-changing'); go(); setTimeout(() => root.classList.remove('srn-theme-changing'), 450);
   };
-  const openSettings = (pg = 'account') => { setProjectsPage(false); setSettingsPage(pg); setProjectId(null); setNavOpen(false); setSourcesOpen(false); };
+  const openSettings = (pg = 'account') => { setProjectsPage(false); setPatient(null); setSettingsPage(pg); setProjectId(null); setNavOpen(false); setSourcesOpen(false); };
   const backToApp = () => { setSettingsPage(null); setNavOpen(false); };
   const [navOpen, setNavOpen] = useState(!!start.nav);
   const [viewKey, setViewKey] = useState(0);
@@ -381,7 +393,7 @@ export function App({ initial, showProjects = true }) {
   const regenerate = () => { const id = last?.scenario ?? 'fasting'; patchLast((m) => ({ ...answerOf(id, 'thinking'), version: (m.version ?? 0) + 1 })); play(id); };
 
   const reset = () => { clearTimers(); setSourcesOpen(false); setToast(null); setRecording(false); setTranscribing(false); setAttachments([]); };
-  const openProject = (id) => { setProjectsPage(false); reset(); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setRenaming(false); setProjectId(id); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openProject = (id) => { setProjectsPage(false); setPatient(null); reset(); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setRenaming(false); setProjectId(id); setNavOpen(false); setViewKey((k) => k + 1); };
   // A prompt sent from a project starts a new chat and lists it in the project (Enter/Item when the project opens again).
   const startInProject = (text) => {
     const pid = projectId; const title = text.length > 32 ? `${text.slice(0, 32).trim()}…` : text;
@@ -392,11 +404,11 @@ export function App({ initial, showProjects = true }) {
   const editMessage = (text) => { setPrompt(text); requestAnimationFrame(() => { const t = document.querySelector('.srn-pane .srn-prompt textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }); };
   const openProjectChat = (c) => { const known = chats.find((x) => x.id === c.id || x.title === c.title); if (known) openChat(known.id); else { setProjectId(null); setChatId(null); setMessages([]); setViewKey((k) => k + 1); send(c.title); } };
   const deleteProject = () => { setProjects((ps) => ps.filter((p) => p.id !== projectId)); if (projectsPage) setProjectId(null); else newChat(); setToast('deleted'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 3000); };
-  const newChat = () => { setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
+  const newChat = () => { setProjectsPage(false); setPatient(null); reset(); setProjectId(null); setSettingsPage(null); setChatId(null); setMessages([]); setPrompt(''); setNavOpen(false); setViewKey((k) => k + 1); };
   // A few chats in the Sidebar open the other states, so every Figma screen is a click away.
   const CHAT_STATES = { fasting: FASTING, labs: [...FILES, answerOf('files')], vitd: [...CODE, answerOf('code')], keto: [...IMAGE, answerOf('image')] };
   const historyTimer = useRef();
-  const openChat = (id) => { setLoadingHistory(true); clearTimeout(historyTimer.current); historyTimer.current = setTimeout(() => setLoadingHistory(false), 700); setProjectsPage(false); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
+  const openChat = (id) => { setLoadingHistory(true); clearTimeout(historyTimer.current); historyTimer.current = setTimeout(() => setLoadingHistory(false), 700); setProjectsPage(false); setPatient(null); reset(); setProjectId(null); setSettingsPage(null); setChatId(id); setMessages(CHAT_STATES[id] ?? [{ role: 'user', text: chats.find((c) => c.id === id)?.title ?? '' }, doneAnswer()]); setNavOpen(false); setViewKey((k) => k + 1); };
   // Dictate: the recording row. The microphone pressed again, or send, stops and transcribes (send pending), then puts the
   // text in the field; it goes to the chat only with the next Send (Marcin, Nov 9, 2026).
   const SPOKEN = 'Does time-restricted eating lower blood pressure in stage 1 hypertension?';
@@ -443,7 +455,7 @@ export function App({ initial, showProjects = true }) {
   useEffect(() => { if (messages.length === 0) setScrolled(false); }, [messages.length]);
 
   const sidebar = (inSheet) => (
-    <Sidebar showProjects={showProjects} projects={projects} currentProject={settingsPage || projectsPage ? null : projectId} onOpenProject={openProject} onOpenProjects={openProjects} isProjectsPage={projectsPage && !settingsPage} chats={chats} currentChat={projectId || settingsPage || projectsPage ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
+    <Sidebar showProjects={showProjects} projects={projects} currentProject={settingsPage || projectsPage ? null : projectId} onOpenProject={openProject} onOpenProjects={openProjects} isProjectsPage={projectsPage && !settingsPage} onOpenPatients={() => openPatients()} isPatientsPage={!!patient && !settingsPage} chats={chats} currentChat={projectId || settingsPage || projectsPage || patient ? null : chatId} onNewChat={newChat} onOpenChat={openChat}
       inSheet={inSheet} collapseLabel={inSheet ? 'Close menu' : 'Collapse sidebar'}
       onCollapse={() => (inSheet ? setNavOpen(false) : setSidebarOpen(false))} onExpand={() => setSidebarOpen(true)} isExpanded={inSheet || sidebarOpen}
       settingsPage={settingsPage} onOpenSettings={() => openSettings()} onOpenSettingsPage={(pg) => { setSettingsPage(pg); setNavOpen(false); }} onBackToApp={backToApp} />
@@ -469,6 +481,18 @@ export function App({ initial, showProjects = true }) {
         <main className="srn-pane" aria-label="Settings">
           {topBar}
           <SettingsPage pageId={settingsPage} theme={theme} onThemeChange={changeTheme} onSaved={() => { setToast('saved'); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2400); }} />
+        </main>
+      ) : patient ? (
+        <main className="srn-pane" aria-label="Patients">
+          {topBar}
+          {patient === 'list'
+            ? <PatientsPage key={`patients-${viewKey}`} onOpen={(id) => openPatients(id)} />
+            : <PatientPage key={`patient-${patient}-${viewKey}`} id={patient} initialTab={start.tab}
+                field={<PromptField value={prompt} onChange={setPrompt} onSubmit={(text) => { setPatient(null); setViewKey((k) => k + 1); send(text); }} onStop={stop} isPending={false}
+                  size={wide ? 'l' : 'm'} placeholder={`Ask about ${PATIENTS.find((x) => x.id === patient)?.name ?? 'this patient'}`} model={model} onModelChange={setModel}
+                  webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
+                  onRemoveAttachment={(fid) => setAttachments((a) => a.filter((f) => f.id !== fid))}
+                  isRecording={recording} isTranscribing={transcribing} onRecord={() => setRecording(true)} onRecordCancel={() => setRecording(false)} onRecordSend={recordSend} onRecordTranscribe={recordTranscribe} />} />}
         </main>
       ) : projectsPage ? (
         <main className="srn-pane" aria-label="Projects">

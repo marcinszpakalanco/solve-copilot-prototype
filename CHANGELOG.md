@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased · Patients
+
+- Patients and the patient profile (Marcin, Nov 12, 2026: "buduj sekcję pacjentów na Vercel i ekran jednego pacjenta"), from Figma 5.0 and 5.2, Figma first. Patients sits under Search chats in the Sidebar with the contacts icon. The list (5.0) has a SearchField and nine patients with American names, each with a different surname (Marcin, Nov 12, 2026), each row with age and date of birth and what is new. A patient (5.2, the dashboard proposal Marcin chose) has the PageHeader with Add data and Export, Serenity Tabs (Analysis, Protocols, Data, History, Instructions, Threads; the other tabs come next in Figma) and the Analysis tab:
+  - the danger Banner for the potassium result;
+  - Key markers after the Mobbin research (WHOOP, Superpower, Future Pro): tiles (the counts by status are gone, Marcin: not needed) for Metabolic, Electrolytes, Kidneys and Heart and vessels with the value and its unit, the change as a number, a range bar (4 px segments in the subtle status fills, a 2 px marker) and Previous next to Lab range;
+  - HbA1c over time with the lab range as a shaded band; Body systems as Meters.
+- Status Badges follow Marcin's Figma comments: variant subtle, tone neutral, only the trend icon carries the colour (Worse red, Improved green, New blue, Still off grey). Meters use danger for weak, neutral for fair and success for strong instead of the brown warning tone. Tabs draw the selected 2 px indicator over the TabList line, so the edge is 2 px, not 3.
+- `?screen=patients` and `?screen=patient` open them directly.
+- The other patient tabs from Figma 5.3 to 5.7 (Marcin, Nov 13, 2026: "pushuj pozostałe taby na vercel"): Protocols (three protocols by specialty with owner and approval, the warning Banner for berberine and metformin), Data (a section header with search, filter and download as quiet icon buttons, the Serenity Table straight on the page with a separate Unit column; a list of rows at 390), History (uploads, analyses and protocols by date), Instructions (corrections with author and reason) and Threads (a PromptField that starts a chat, and your threads). `?screen=patient-protocols`, `patient-data`, `patient-history`, `patient-instructions` and `patient-threads` open them directly.
+
 ## Unreleased · v1 scope (PRD, Nov 12, 2026)
 
 - Typography (Marcin, Nov 12, 2026, after Typograf), Figma first. In Figma, 518 texts got curly quotes and apostrophes, the ellipsis character and non-breaking spaces (number and unit, n = x, dates, short words); dashes stay as written. In code, `src/typography.js` applies the same rules to model answers paragraph by paragraph (a paragraph once it is complete) and to the sample data. Reading text takes `text-wrap-style: pretty` and headings `balance` (Serenity SR-322). New check: `npm run test:typography` on every screen, also in CI. The Share button is also gone from the chat headers in Figma (no sharing in v1).
