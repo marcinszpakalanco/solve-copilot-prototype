@@ -691,7 +691,7 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-trend-base { background: var(--color-stroke-default); }
 .srn-trend-band { position: absolute; inset-inline: var(--gap-0); bottom: var(--gap-0); background: var(--solve-teal-subtle); display: flex; align-items: flex-end; justify-content: flex-end; padding: var(--gap-4) var(--gap-8); }
 .srn-trend-svg { position: absolute; inset: var(--gap-0); width: 100%; height: 100%; overflow: visible; }
-.srn-trend-line { stroke: var(--solve-red-strong); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.srn-trend-line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .srn-trend-dot { position: absolute; width: var(--gap-6); height: var(--gap-6); margin: calc(var(--gap-6) / -2); border-radius: var(--radius-control-full); background: var(--solve-red-strong); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default); }
 .srn-trend-x { position: relative; height: var(--size-16); margin-inline-start: calc(var(--size-36) + var(--gap-8)); }
 .srn-trend-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
@@ -784,3 +784,7 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-solve-danger .srn-banner--subtle-danger :is(.srn-banner-icon, .srn-banner-label, .srn-banner-description) { color: var(--solve-red-text); }
 .srn-analysis-overview { margin: var(--gap-0); color: var(--color-text-primary); max-width: var(--layout-container-reading); }
 .srn-analysis-overview.srn-text-secondary { color: var(--color-text-secondary); }
+.srn-trend-stop--out { stop-color: var(--solve-red-strong); }
+.srn-trend-stop--in { stop-color: var(--solve-teal-strong); }
+.srn-trend-dot--out { background: var(--solve-red-strong); }
+.srn-trend-dot--in { background: var(--solve-teal-strong); }

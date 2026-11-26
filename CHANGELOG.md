@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.1 · HbA1c line red only outside the lab range · 2026-11-26
+
+- HbA1c over time (Marcin, Nov 26, 2026): the line and its points are Teal Strong inside the lab range and Red Strong only above it; the line splits exactly at 6.0. Figma 5.2 draws the same data (5.7 to 6.6%) the same way.
+
 ## v0.7.0 · the Analysis tab in the Analyze Health order · 2026-11-26
 
 - The patient's Analysis tab now follows Figma 5.2 (Nov 26, 2026) section by section: the dangerous-value Banner, Overview (a short paragraph with the conclusion), What changed since Sep 2 (each marker from before to after with New, Worse, Still off or Improved), Key markers and HbA1c over time, How findings connect, Body systems, Likely causes of the high potassium (ranked: most likely, possible, cannot tell), Next steps (each test with the question it answers, then diet) and the AI-generated line. The new sections fade in with the same stagger as the rest of the tab.

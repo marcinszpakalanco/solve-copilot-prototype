@@ -162,9 +162,16 @@ function HbA1cChart() {
           <div className="srn-trend-band" style={{ top: `${y(6)}%` }}><span className="text-label-small srn-trend-band-label">Lab range under 6.0%</span></div>
           <span className="srn-trend-grid" style={{ top: '0%' }} /><span className="srn-trend-grid" style={{ top: '50%' }} /><span className="srn-trend-grid srn-trend-base" style={{ top: '100%' }} />
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="srn-trend-svg" role="img" aria-label={`HbA1c: ${HBA1C.map(([d, v]) => `${d} ${v}%`).join(', ')}`}>
-            <polyline points={pts} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line" />
+            {/* Red only above the lab range, teal inside it (Marcin, Nov 26, 2026): a hard stop at 6.0 splits the line. */}
+            <defs>
+              <linearGradient id="hba1c-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+                <stop offset={y(6) / 100} className="srn-trend-stop--out" />
+                <stop offset={y(6) / 100} className="srn-trend-stop--in" />
+              </linearGradient>
+            </defs>
+            <polyline points={pts} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line" stroke="url(#hba1c-range)" />
           </svg>
-          {HBA1C.map(([, v], i) => <span key={i} className="srn-trend-dot" style={{ left: `${x(i)}%`, top: `${y(v)}%` }} />)}
+          {HBA1C.map(([, v], i) => <span key={i} className={cx('srn-trend-dot', v >= 6 ? 'srn-trend-dot--out' : 'srn-trend-dot--in')} style={{ left: `${x(i)}%`, top: `${y(v)}%` }} />)}
         </div>
       </div>
       <div className="srn-trend-x text-caption-small srn-text-secondary" aria-hidden="true">
