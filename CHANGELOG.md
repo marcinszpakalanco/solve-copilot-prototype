@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.7.1 · HbA1c line red only outside the lab range · 2026-11-26
+## v0.7.2 · HbA1c line red only outside the lab range · 2026-11-26
 
-- HbA1c over time (Marcin, Nov 26, 2026): the line and its points are Teal Strong inside the lab range and Red Strong only above it; the line splits exactly at 6.0. Figma 5.2 draws the same data (5.7 to 6.6%) the same way.
+- HbA1c over time (Marcin, Nov 26, 2026): the line and its points are Teal Strong inside the lab range and Red Strong only above it; the line splits exactly at 6.0 (each segment is cut where it crosses 6.0 and drawn in its colour; v0.7.2 replaces the first gradient, which a non-scaling stroke ignores). Figma 5.2 draws the same data (5.7 to 6.6%) the same way.
 
 ## v0.7.0 · the Analysis tab in the Analyze Health order · 2026-11-26
 

@@ -146,6 +146,24 @@ function MarkerTile({ m, i }) {
 // HbA1c over time (Serenity Chart, type=line, tone=brand) with the lab range as a shaded band behind the line
 // (Superpower, Noom, Fitbit). The plot is SVG with a non-scaling stroke; the axis labels are text.
 const HBA1C = [['Nov 2024', 5.7], ['May 2025', 5.9], ['Sep 2025', 5.8], ['Feb 2026', 6.0], [`Sep${N}2026`, 6.1], ['Nov 2026', 6.6]];
+// Splits a line at the lab limit: 'in' returns the parts below the limit, 'out' the parts at or above it, as SVG
+// path data in the chart's 0 to 100 box.
+const LIMIT = 6;
+function rangePath(points, y, which) {
+  let d = '';
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x1, v1] = points[i], [x2, v2] = points[i + 1];
+    const cuts = [[x1, v1]];
+    if ((v1 - LIMIT) * (v2 - LIMIT) < 0) { const t = (LIMIT - v1) / (v2 - v1); cuts.push([x1 + (x2 - x1) * t, LIMIT]); }
+    cuts.push([x2, v2]);
+    for (let j = 0; j < cuts.length - 1; j++) {
+      const [ax, av] = cuts[j], [bx, bv] = cuts[j + 1];
+      const out = (av + bv) / 2 >= LIMIT;
+      if ((which === 'out') === out) d += `M${ax},${y(av)} L${bx},${y(bv)} `;
+    }
+  }
+  return d.trim();
+}
 function HbA1cChart() {
   const y = (v) => ((7 - v) / 2) * 100; // 5.0 to 7.0 %
   const x = (i) => (i / (HBA1C.length - 1)) * 92 + 4;
@@ -162,14 +180,10 @@ function HbA1cChart() {
           <div className="srn-trend-band" style={{ top: `${y(6)}%` }}><span className="text-label-small srn-trend-band-label">Lab range under 6.0%</span></div>
           <span className="srn-trend-grid" style={{ top: '0%' }} /><span className="srn-trend-grid" style={{ top: '50%' }} /><span className="srn-trend-grid srn-trend-base" style={{ top: '100%' }} />
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="srn-trend-svg" role="img" aria-label={`HbA1c: ${HBA1C.map(([d, v]) => `${d} ${v}%`).join(', ')}`}>
-            {/* Red only above the lab range, teal inside it (Marcin, Nov 26, 2026): a hard stop at 6.0 splits the line. */}
-            <defs>
-              <linearGradient id="hba1c-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
-                <stop offset={y(6) / 100} className="srn-trend-stop--out" />
-                <stop offset={y(6) / 100} className="srn-trend-stop--in" />
-              </linearGradient>
-            </defs>
-            <polyline points={pts} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line" stroke="url(#hba1c-range)" />
+            {/* Red only above the lab range, teal inside it (Marcin, Nov 26, 2026). Each segment is cut where it crosses
+                6.0 and drawn in two paths; a gradient does not work with a non-scaling stroke. */}
+            <path d={rangePath(HBA1C.map(([, v], i) => [x(i), v]), y, 'in')} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line srn-trend-line--in" />
+            <path d={rangePath(HBA1C.map(([, v], i) => [x(i), v]), y, 'out')} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line srn-trend-line--out" />
           </svg>
           {HBA1C.map(([, v], i) => <span key={i} className={cx('srn-trend-dot', v >= 6 ? 'srn-trend-dot--out' : 'srn-trend-dot--in')} style={{ left: `${x(i)}%`, top: `${y(v)}%` }} />)}
         </div>

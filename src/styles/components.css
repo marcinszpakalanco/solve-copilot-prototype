@@ -784,7 +784,7 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-solve-danger .srn-banner--subtle-danger :is(.srn-banner-icon, .srn-banner-label, .srn-banner-description) { color: var(--solve-red-text); }
 .srn-analysis-overview { margin: var(--gap-0); color: var(--color-text-primary); max-width: var(--layout-container-reading); }
 .srn-analysis-overview.srn-text-secondary { color: var(--color-text-secondary); }
-.srn-trend-stop--out { stop-color: var(--solve-red-strong); }
-.srn-trend-stop--in { stop-color: var(--solve-teal-strong); }
+.srn-trend-line--out { stroke: var(--solve-red-strong); }
+.srn-trend-line--in { stroke: var(--solve-teal-strong); }
 .srn-trend-dot--out { background: var(--solve-red-strong); }
 .srn-trend-dot--in { background: var(--solve-teal-strong); }
