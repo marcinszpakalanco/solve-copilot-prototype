@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased · Patients
+## v0.6.0 · Key markers, menus and the Account form · 2026-11-20
+
+- Key markers on the patient's Analysis tab follow Marcin's reference tile in Figma 5.2 (Nov 18 to 20, 2026), Figma first:
+  - category over the name, no status Badge; the value one size down (Web Display S) with its unit (Web Heading S, Text/Disabled); eGFR's long unit one size smaller again so the change stays on the same line;
+  - the change on the value's baseline, shortened to a sign, a number and a date ("+0.5 · Sep 2") behind a 16 px round badge with an arrow; worse and still off in Rose Strong, improved in the local Solve token Fill/Teal/Bright (#0D9488, Serenity's Teal 500, not yet a semantic token); a first result has no badge;
+  - the range bar in two colours (in the lab range Cyan Subtle, outside it Rose Strong) with the 2 px value marker inside the bar and the limits written under the colour changes.
+- Micro-interactions on the tiles: after the tile fades in (Load/Fade with its stagger), the range segments grow left to right one after another, then the value marker and the change badge pop in (Enter/Pop). Nothing moves with reduced motion or once a screen has been seen.
+- Menus (Serenity RQ-053): items Gap/0 apart, Gap/4 above and below a Separator that spans the list, and the chat and project menus as wide as their longest item up to 320 instead of a fixed width. Destructive items keep the danger tone (RQ-052).
+- Account (Serenity RQ-087, SR-172): the form is one 560 column on desktop instead of 720; Save changes stays Gap/40 below the last field.
+
+## v0.5.0 · patients and the patient profile · 2026-11-18
 
 - Patients and the patient profile (Marcin, Nov 12, 2026: "buduj sekcję pacjentów na Vercel i ekran jednego pacjenta"), from Figma 5.0 and 5.2, Figma first. Patients sits under Search chats in the Sidebar with the contacts icon. The list (5.0) has a SearchField and nine patients with American names, each with a different surname (Marcin, Nov 12, 2026), each row with age and date of birth and what is new. A patient (5.2, the dashboard proposal Marcin chose) has the PageHeader with Add data and Export, Serenity Tabs (Analysis, Protocols, Data, History, Instructions, Threads; the other tabs come next in Figma) and the Analysis tab:
   - the danger Banner for the potassium result;
@@ -10,14 +20,14 @@
 - `?screen=patients` and `?screen=patient` open them directly.
 - The other patient tabs from Figma 5.3 to 5.7 (Marcin, Nov 13, 2026: "pushuj pozostałe taby na vercel"): Protocols (three protocols by specialty with owner and approval, the warning Banner for berberine and metformin), Data (a section header with search, filter and download as quiet icon buttons, the Serenity Table straight on the page with a separate Unit column; a list of rows at 390), History (uploads, analyses and protocols by date), Instructions (corrections with author and reason) and Threads (a PromptField that starts a chat, and your threads). `?screen=patient-protocols`, `patient-data`, `patient-history`, `patient-instructions` and `patient-threads` open them directly.
 
-## Unreleased · v1 scope (PRD, Nov 12, 2026)
+## v0.4.0 · v1 scope (PRD, Nov 12, 2026) · 2026-11-18
 
 - Typography (Marcin, Nov 12, 2026, after Typograf), Figma first. In Figma, 518 texts got curly quotes and apostrophes, the ellipsis character and non-breaking spaces (number and unit, n = x, dates, short words); dashes stay as written. In code, `src/typography.js` applies the same rules to model answers paragraph by paragraph (a paragraph once it is complete) and to the sample data. Reading text takes `text-wrap-style: pretty` and headings `balance` (Serenity SR-322). New check: `npm run test:typography` on every screen, also in CI. The Share button is also gone from the chat headers in Figma (no sharing in v1).
 - Demo bar (Marcin, Nov 12, 2026): a thin bar under the prototype with a Serenity Switch size s for Projects on the left, and the states for a presentation on the right as a TagGroup of Tags size m, rounded, single selection: Stopped by user, Answer stopped, Offline, Not sent, Rate limit, File errors, Feedback sent. Pressing the selected Tag again goes back to a new chat. Projects are hidden by default (outside v1); `?screen=projects` or `?projects=1` shows them. `?bar=0` turns the bar off. A prototype tool, not product UI, so there is no Figma screen for it.
 - Fix: the whole page could scroll and leave an empty band under the app (Marcin, Nov 12, 2026). A visually hidden element sat at its static place at the end of a long thread and made the page taller than the window; it is now pinned to the corner of its containing block, and the document is locked (html, body overflow hidden). New check: `npm run test:page-scroll`, also in CI.
 - Scope cleanup against the PRD for Copilot v1 (Marcin, Nov 12, 2026: "Rób porządek", then "zostaw projekty"), Figma first: Share chat and the video fact-check chat, starter and hint are removed, since v1 has no sharing links and no fact-checking. Projects stay for now (Marcin). Sample content is set in Toronto, Canada: the account is Toronto with a +1 (416) number and the Canadian flag, lab values in SI units only, and the CKD-EPI script takes creatinine in µmol/L. In Figma 1.0 Sign in is email only (from an invite: no Google, no Create account).
 
-## Earlier · doctor content
+## v0.3.0 · doctor content, message states, template alignment · 2026-11-12
 
 - Serenity audit (Marcin, Nov 12, 2026): the project page title block (name, chat count, More) sits in the same 720 column as the field instead of at the far left of the pane; the name in Subtitle/Medium as in Figma 4.13; blocks Gap/40 apart (SR-160), headings Gap/12 above their content. In Figma: 120 raw gaps and paddings bound to Serenity Gap variables, one text given its style.
 - Marcin, Nov 12, 2026: only the thread, a page's own content and the Sidebar list scroll, never the whole page; 50 more sample chats so the Sidebar list scrolls; the mode button keeps its even padding (hover plate Gap/16 both sides) and is pulled 8 px out; messages from the same person in a row (files, then text) are Gap/8 apart; fix: the Projects list lost its side padding and spacing at narrow widths (project page styles now scoped to the project page).

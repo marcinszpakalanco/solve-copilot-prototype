@@ -668,18 +668,10 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-counts dd { margin: var(--gap-0); color: var(--color-text-primary); }
 .srn-counts dt { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--gap-6); }
 .srn-dot { width: var(--size-10); height: var(--size-10); border-radius: var(--radius-control-full); box-shadow: inset 0 0 0 var(--stroke-default) var(--color-stroke-subtle); }
-.srn-dot--success, .srn-range-seg--success { background: var(--color-fill-success-subtle); }
-.srn-dot--warning, .srn-range-seg--warning { background: var(--color-fill-warning-subtle); }
-.srn-dot--danger, .srn-range-seg--danger { background: var(--color-fill-danger-subtle); }
+.srn-dot--success { background: var(--color-fill-success-subtle); }
+.srn-dot--warning { background: var(--color-fill-warning-subtle); }
+.srn-dot--danger { background: var(--color-fill-danger-subtle); }
 .srn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--size-160) + var(--size-128))), 1fr)); gap: var(--gap-12); }
-.srn-tile { display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); min-width: var(--gap-0); }
-.srn-tile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-8); }
-.srn-tile-titles { display: flex; flex-direction: column; }
-.srn-tile-name { margin: var(--gap-0); color: var(--color-text-primary); font-weight: inherit; }
-.srn-tile-value { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-8); flex-wrap: wrap; }
-.srn-tile-reading { display: inline-flex; align-items: baseline; gap: var(--gap-4); color: var(--color-text-primary); }
-.srn-tile-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-16); margin: var(--gap-0); }
-.srn-tile-facts dd { margin: var(--gap-0); color: var(--color-text-primary); }
 /* Badge, variant subtle, tone neutral; the icon alone carries the status colour. */
 .srn-badge { display: inline-flex; align-items: center; gap: var(--gap-4); padding: var(--gap-2) var(--gap-8); border-radius: var(--radius-control-full); white-space: nowrap; flex: none; }
 .srn-badge--neutral { background: var(--color-fill-neutral-subtle); color: var(--color-text-primary); }
@@ -688,12 +680,6 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-badge-icon--info { color: var(--color-icon-info); }
 .srn-badge-icon--secondary { color: var(--color-icon-secondary); }
 /* Range bar: 4 px segments, a 2 px marker (Marcin, Figma #2006133014, #2006133308). */
-.srn-range { display: flex; flex-direction: column; gap: var(--gap-4); }
-.srn-range-bar { position: relative; height: var(--size-12); }
-.srn-range-seg { position: absolute; top: var(--gap-4); height: var(--gap-4); border-radius: var(--radius-control-full); box-shadow: 0 0 0 var(--stroke-default) var(--color-surface-default); }
-.srn-range-marker { position: absolute; top: var(--gap-0); width: var(--gap-2); height: var(--size-12); margin-inline-start: calc(var(--gap-2) / -2); border-radius: var(--radius-control-full); background: var(--color-fill-inverse-default); box-shadow: 0 0 0 var(--stroke-default) var(--color-surface-default); }
-.srn-range-ticks { position: relative; height: var(--size-20); color: var(--color-text-tertiary); }
-.srn-range-ticks span { position: absolute; transform: translateX(-50%); }
 /* Chart, type=line, tone=brand, with the lab range band. */
 .srn-trend { margin: var(--gap-0); background: none; display: flex; flex-direction: column; gap: var(--gap-12); }
 .srn-trend-head { display: flex; flex-direction: column; gap: var(--gap-2); }
@@ -722,7 +708,6 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-meter-fill--success { background: var(--color-icon-success); }
 .srn-meter-fill--neutral { background: var(--color-fill-inverse-default); }
 @media (max-width: 599px) { .srn-meter { width: var(--size-128); } .srn-counts { gap: var(--gap-8) var(--gap-16); } .srn-patient-head { flex-direction: column; gap: var(--gap-12); } .srn-patient-actions { justify-content: flex-start; } }
-.srn-tile-number { line-height: 1; }
 /* Patient tabs (Figma 5.3 to 5.7, Nov 13, 2026). */
 .srn-patient-block .srn-patient-sub { margin: calc(var(--gap-4) * -1) var(--gap-0) var(--gap-0); }
 .srn-patient-row-static { flex-direction: row; align-items: center; gap: var(--gap-16); }
@@ -747,3 +732,39 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-table-list-item:hover { background: var(--color-fill-tertiary-hover); }
 .srn-table-list-item .srn-project-row-text { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 @media (max-width: 599px) { .srn-table-wrap { display: none; } .srn-table-list { display: block; } }
+
+/* Key markers (Figma 5.2, Marcin's reference tile, Nov 18 to 20, 2026). */
+:root { --solve-fill-teal-bright: #0d9488; } /* local Solve token Fill/Teal/Bright: Serenity primitive Teal/Light/500, not published as a semantic token yet */
+.srn-tile { display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); min-width: var(--gap-0); }
+.srn-tile-titles { display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-tile-cat { color: var(--color-text-disabled); }
+.srn-tile-name { margin: var(--gap-0); color: var(--color-text-primary); font-weight: inherit; }
+.srn-tile-value { display: flex; align-items: baseline; justify-content: space-between; column-gap: var(--gap-12); row-gap: var(--gap-4); flex-wrap: wrap; }
+.srn-tile-reading { display: inline-flex; align-items: baseline; gap: var(--gap-4); color: var(--color-text-primary); }
+.srn-tile-number { line-height: 1; }
+.srn-tile-unit { color: var(--color-text-disabled); }
+.srn-tile-unit--tight { margin-inline-start: calc(var(--gap-4) * -1); } /* "6.6%": a percent sign sits on the number, as in Figma */
+.srn-tile-change { display: inline-flex; align-items: center; gap: var(--gap-8); color: var(--color-text-tertiary); white-space: nowrap; }
+.srn-tile-change-badge { display: inline-flex; align-items: center; justify-content: center; padding: var(--gap-2); border-radius: var(--radius-control-full); color: var(--color-icon-rose-onstrong); background: var(--color-fill-rose-strong); animation-delay: calc(var(--motion-duration-enter-l) + var(--motion-duration-stagger) * 4); }
+.srn-tile-change--worse, .srn-tile-change--still { color: var(--color-fill-rose-strong); }
+.srn-tile-change--improved { color: var(--solve-fill-teal-bright); }
+.srn-tile-change--improved .srn-tile-change-badge { background: var(--solve-fill-teal-bright); color: var(--color-icon-teal-onstrong); }
+.srn-tile-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-16); margin: var(--gap-0); }
+.srn-tile-facts dd { margin: var(--gap-0); color: var(--color-text-primary); }
+.srn-range { display: flex; flex-direction: column; gap: var(--gap-4); }
+.srn-range-bar { display: flex; align-items: center; gap: var(--stroke-default); height: var(--size-12); }
+.srn-range-seg { flex: 1 1 0; min-width: var(--gap-2); height: var(--gap-4); border-radius: var(--radius-control-full); transform-origin: left center; animation: srn-range-grow var(--motion-duration-enter-m) var(--motion-easing-enter) calc(var(--motion-duration-enter-l) + var(--i, 0) * var(--motion-duration-stagger)) both; }
+.srn-range-seg--in { background: var(--color-fill-cyan-subtle); }
+.srn-range-seg--out { background: var(--color-fill-rose-strong); }
+.srn-range-marker { flex: none; width: var(--gap-2); height: var(--size-12); border-radius: var(--radius-control-full); background: var(--color-text-primary); animation: motion-enter-pop var(--motion-duration-enter-s) var(--motion-easing-enter) calc(var(--motion-duration-enter-l) + var(--motion-duration-stagger) * 3) both; }
+.srn-range-ticks { position: relative; height: var(--size-20); color: var(--color-text-tertiary); }
+.srn-range-ticks span { position: absolute; transform: translateX(-50%); }
+@keyframes srn-range-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .srn-range-seg, .srn-range-marker, .srn-tile-change-badge { animation: none; } }
+.motion-seen .srn-range-seg, .motion-seen .srn-range-marker, .motion-seen .srn-tile-change-badge { animation: none; }
+/* Menus (RQ-053, Nov 15, 2026): items Gap/0 apart, Gap/4 above and below a Separator that spans the list, and a menu as
+   wide as its longest item, from its trigger to 320. Destructive items keep the danger tone (RQ-052). */
+.srn-menu-separator, .srn-chat-popover .srn-menu-separator { margin: var(--gap-4) var(--gap-0); }
+.srn-chat-popover, .srn-project-popover { min-width: var(--gap-0); width: max-content; max-width: var(--size-320); }
+/* Full-page form (RQ-087, SR-172): one 560 column on desktop (a documented value, as the Table column cap). */
+.srn-settings-panel--form { max-width: calc(var(--size-320) + var(--size-160) + var(--size-80)); }

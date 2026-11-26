@@ -70,77 +70,74 @@ export function PatientsPage({ onOpen }) {
   );
 }
 
-// Status Badge (Marcin, Figma comments Nov 12, 2026): variant subtle, tone neutral; only the trend icon carries the
-// colour (Worse Icon/Danger, Improved Icon/Success, New Icon/Info, Still off Icon/Secondary), so the status reads
-// without shouting.
-const STATUS = {
-  worse: { label: 'Worse', icon: 'trend-up', tone: 'danger' },
-  improved: { label: 'Improved', icon: 'trend-down', tone: 'success' },
-  still: { label: 'Still off', icon: 'trend-down', tone: 'secondary' },
-  new: { label: 'New', icon: 'info', tone: 'info' },
-};
-function StatusBadge({ status }) {
-  const s = STATUS[status];
-  return (
-    <span className="srn-badge srn-badge--neutral text-label-small">
-      <Icon name={s.icon} className={cx('srn-icon', 'srn-icon--xs', `srn-badge-icon--${s.tone}`)} aria-hidden="true" />
-      {s.label}
-    </span>
-  );
-}
-
 const N = '\u00A0';
-// Key markers (Figma 5.2 after the Mobbin research: WHOOP, Superpower, Future Pro): category over the name, status top
-// right; the value with its unit and the change as a number; a range bar showing where the value sits (segments in the
-// subtle status fills, 4 px, a 2 px marker); then Previous and Lab range side by side.
+// Key markers (Figma 5.2, Marcin's reference tile of Nov 18, 2026): category over the name; the value with its unit and,
+// on the same baseline, the change as a sign, a number and a date ("+0.5 · Sep 2") behind a 16 px round badge with an
+// arrow; a 4 px range bar in two colours (in the lab range Fill/Cyan/Subtle, outside it Fill/Rose/Strong) with the
+// 2 px value marker inside it and the limits written under the colour changes; then Previous and Lab range.
+// Change colour: worse and still off Fill/Rose/Strong; improved the local Solve token Fill/Teal/Bright; a first result
+// has no badge. A unit too long for one line with the change (eGFR) is set one size down.
 const MARKERS = [
-  { id: 'hba1c', cat: 'Metabolic', name: 'HbA1c', status: 'worse', value: '6.6', unit: '%', v: 6.6, change: `+0.5 since Sep${N}2`,
-    min: 4, max: 9, seg: [[4, 6, 'success'], [6, 6.5, 'warning'], [6.5, 9, 'danger']], ticks: ['6.0', '6.5'],
+  { id: 'hba1c', cat: 'Metabolic', name: 'HbA1c', status: 'worse', value: '6.6', unit: '%', v: 6.6, change: `+0.5 · Sep${N}2`,
+    min: 4, max: 9, seg: [[4, 6, 'in'], [6, 9, 'out']], ticks: [6],
     facts: [['Previous', `6.1% · Sep${N}2,${N}2026`], ['Lab range', 'under 6.0%']] },
   { id: 'potassium', cat: 'Electrolytes', name: 'Potassium', status: 'new', value: '6.2', unit: 'mmol/L', v: 6.2, change: 'First result',
-    min: 2.5, max: 7, seg: [[2.5, 3.5, 'warning'], [3.5, 5, 'success'], [5, 5.5, 'warning'], [5.5, 7, 'danger']], ticks: ['3.5', '5.0', '5.5'],
+    min: 2.5, max: 7, seg: [[2.5, 3.5, 'out'], [3.5, 5, 'in'], [5, 7, 'out']], ticks: [3.5, 5],
     facts: [['Previous', 'None on file'], ['Lab range', `3.5 to 5.0${N}mmol/L`]] },
-  { id: 'egfr', cat: 'Kidneys', name: 'eGFR', status: 'still', value: '52', unit: `mL/min/1.73${N}m²`, v: 52, change: `−2 since Sep${N}2`,
-    min: 0, max: 120, seg: [[0, 30, 'danger'], [30, 60, 'warning'], [60, 120, 'success']], ticks: ['30', '60'],
+  { id: 'egfr', cat: 'Kidneys', name: 'eGFR', status: 'still', value: '52', unit: `mL/min/1.73${N}m²`, unitSmall: true, v: 52, change: `−2 · Sep${N}2`,
+    min: 0, max: 120, seg: [[0, 60, 'out'], [60, 120, 'in']], ticks: [60],
     facts: [['Previous', `54 · Sep${N}2,${N}2026`], ['Lab range', 'over 60']] },
-  { id: 'ldl', cat: 'Heart and vessels', name: 'LDL-C', status: 'improved', value: '2.1', unit: 'mmol/L', v: 2.1, change: `−1.3 since Sep${N}2`,
-    min: 0, max: 5, seg: [[0, 2, 'success'], [2, 3.5, 'warning'], [3.5, 5, 'danger']], ticks: ['2.0', '3.5'],
+  { id: 'ldl', cat: 'Heart and vessels', name: 'LDL-C', status: 'improved', value: '2.1', unit: 'mmol/L', v: 2.1, change: `−1.3 · Sep${N}2`,
+    min: 0, max: 5, seg: [[0, 2, 'in'], [2, 5, 'out']], ticks: [2],
     facts: [['Previous', `3.4 · Sep${N}2,${N}2026`], ['Target', `under 2.0${N}mmol/L`]] },
 ];
 const pct = (m, x) => `${((x - m.min) / (m.max - m.min)) * 100}%`;
+const tick = (x) => (Number.isInteger(x) && x >= 10 ? String(x) : x.toFixed(1));
 
+// The bar is a row of segments with the marker inside it: the segment that holds the value is split at the value.
 function RangeBar({ m }) {
   const label = `${m.value} ${m.unit}; ${m.facts[1][0].toLowerCase()} ${m.facts[1][1]}`;
+  const parts = [];
+  m.seg.forEach(([a, b, tone]) => {
+    if (m.v > a && m.v < b) { parts.push([a, m.v, tone], ['marker'], [m.v, b, tone]); } else parts.push([a, b, tone]);
+  });
+  let n = 0;
   return (
     <div className="srn-range" role="img" aria-label={label}>
       <div className="srn-range-bar">
-        {m.seg.map(([a, b, tone]) => <span key={a} className={`srn-range-seg srn-range-seg--${tone}`} style={{ left: pct(m, a), width: `calc(${pct(m, b)} - ${pct(m, a)})` }} />)}
-        <span className="srn-range-marker" style={{ left: pct(m, m.v) }} />
+        {parts.map((p) => p[0] === 'marker'
+          ? <span key="marker" className="srn-range-marker" />
+          : <span key={p[0]} className={`srn-range-seg srn-range-seg--${p[2]}`} style={{ flexGrow: p[1] - p[0], '--i': n++ }} />)}
       </div>
       <div className="srn-range-ticks" aria-hidden="true">
-        {m.ticks.map((t) => <span key={t} className="text-label-small" style={{ left: pct(m, Number(t)) }}>{t}</span>)}
+        {m.ticks.map((t) => <span key={t} className="text-web-label-small" style={{ left: pct(m, t) }}>{tick(t)}</span>)}
       </div>
     </div>
   );
 }
 
 function MarkerTile({ m, i }) {
+  const dir = m.status === 'new' ? null : (m.change.startsWith('+') ? 'up' : 'down');
   return (
     <article className="srn-tile motion-load-fade" style={{ '--i': 3 + i }} aria-labelledby={`marker-${m.id}`}>
-      <div className="srn-tile-head">
-        <div className="srn-tile-titles">
-          <span className="text-label-small srn-text-secondary">{m.cat}</span>
-          <h3 id={`marker-${m.id}`} className="text-body-large srn-tile-name">{m.name}</h3>
-        </div>
-        <StatusBadge status={m.status} />
+      <div className="srn-tile-titles">
+        <span className="text-web-label-small srn-tile-cat">{m.cat}</span>
+        <h3 id={`marker-${m.id}`} className="text-web-body-large srn-tile-name">{m.name}</h3>
       </div>
       <div className="srn-tile-value">
-        <span className="srn-tile-reading"><span className="text-title-small srn-tile-number">{m.value}</span><span className="text-body-large">{m.unit}</span></span>
-        <span className="text-label-small srn-text-secondary">{m.change}</span>
+        <span className="srn-tile-reading">
+          <span className="text-web-display-small srn-tile-number">{m.value}</span>
+          <span className={cx(m.unitSmall ? 'text-web-body-medium' : 'text-web-heading-small', 'srn-tile-unit', m.unit === '%' && 'srn-tile-unit--tight')}>{m.unit}</span>
+        </span>
+        <span className={cx('srn-tile-change text-web-label-small', `srn-tile-change--${m.status}`)}>
+          {dir && <span className="srn-tile-change-badge motion-enter-pop"><Icon name={`arrow-${dir}`} className="srn-icon srn-icon--xs" aria-hidden="true" /></span>}
+          {dir && <span className="srn-visually-hidden">{m.status === 'improved' ? 'Improved' : m.status === 'still' ? 'Still off' : 'Worse'}: </span>}
+          {m.change}
+        </span>
       </div>
       <RangeBar m={m} />
       <dl className="srn-tile-facts">
-        {m.facts.map(([k, v]) => <div key={k}><dt className="text-label-small srn-text-secondary">{k}</dt><dd className="text-label-small">{v}</dd></div>)}
+        {m.facts.map(([k, v]) => <div key={k}><dt className="text-web-label-small srn-tile-cat">{k}</dt><dd className="text-web-label-small">{v}</dd></div>)}
       </dl>
     </article>
   );

@@ -110,7 +110,7 @@ export function SettingsAccount({ onSaved }) {
     </MenuTrigger>
   );
   return (
-    <form className="srn-settings-panel" onSubmit={save} aria-label="Account">
+    <form className="srn-settings-panel srn-settings-panel--form" onSubmit={save} aria-label="Account">
       <div className="srn-settings-photo motion-load-fade" style={{ '--i': 0 }}>
         <div className="srn-settings-avatar">
           <img className="srn-avatar srn-avatar--xxxl srn-avatar--photo" src={AVATAR} alt={p.name} />
