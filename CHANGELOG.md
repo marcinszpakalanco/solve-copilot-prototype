@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3 · demo bar hidden by default · 2026-11-26
+
+- The demo bar at the bottom (the Projects switch and the presentation states) is hidden on Vercel (Marcin, Nov 26, 2026). Add `?bar=1` to the address to show it for a presentation; every state still opens directly with `?screen=<id>`.
+
 ## v0.7.2 · HbA1c line red only outside the lab range · 2026-11-26
 
 - HbA1c over time (Marcin, Nov 26, 2026): the line and its points are Teal Strong inside the lab range and Red Strong only above it; the line splits exactly at 6.0 (each segment is cut where it crosses 6.0 and drawn in its colour; v0.7.2 replaces the first gradient, which a non-scaling stroke ignores). Figma 5.2 draws the same data (5.7 to 6.6%) the same way.

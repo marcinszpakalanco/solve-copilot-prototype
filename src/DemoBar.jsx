@@ -28,7 +28,7 @@ function Switch({ label, isSelected, onChange }) {
 // The demo bar under the prototype: the Projects switch on the left, the presentation states on the right as a
 // TagGroup with single selection (Tag size m, isRounded); pressing the selected Tag again goes back to a new chat.
 // Serenity picks a TagGroup over a ToggleButtonGroup past seven options on desktop (chapter 15). A prototype tool,
-// not product UI. ?bar=0 turns it off.
+// not product UI. Hidden by default; ?bar=1 shows it.
 export function DemoRoot() {
   const q = new URLSearchParams(location.search);
   const [projects, setProjects] = useState(() => projectsShown(q));

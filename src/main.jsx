@@ -10,6 +10,6 @@ import { DemoRoot, projectsShown } from './DemoBar.jsx';
 // ?theme=dark shows the Dark mode, ?screen=<id> opens one screen (the QA script uses both)
 const params = new URLSearchParams(location.search);
 if (params.get('theme') && params.get('theme') !== 'system') document.documentElement.dataset.theme = params.get('theme');
-// The demo bar wraps the app (?bar=0 turns it off: QA, the 390 frame inside the bar, screenshots).
-const withBar = params.get('bar') !== '0';
+// The demo bar is hidden by default (Marcin, Nov 26, 2026); ?bar=1 shows it for a presentation. ?bar=0 keeps it off.
+const withBar = params.get('bar') === '1';
 createRoot(document.getElementById('root')).render(withBar ? <DemoRoot /> : <App initial={params.get('screen')} showProjects={projectsShown(params)} />);
