@@ -782,3 +782,5 @@ h1, h2, h3, .text-title-large, .text-title-medium, .text-subtitle-large, .text-s
 .srn-trend-band-label { color: var(--solve-teal-text); }
 .srn-solve-danger .srn-banner--subtle-danger { background: var(--solve-red-subtle); border-color: transparent; }
 .srn-solve-danger .srn-banner--subtle-danger :is(.srn-banner-icon, .srn-banner-label, .srn-banner-description) { color: var(--solve-red-text); }
+.srn-analysis-overview { margin: var(--gap-0); color: var(--color-text-primary); max-width: var(--layout-container-reading); }
+.srn-analysis-overview.srn-text-secondary { color: var(--color-text-secondary); }

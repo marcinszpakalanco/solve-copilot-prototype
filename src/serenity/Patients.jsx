@@ -185,19 +185,68 @@ const SYSTEMS = typesetDeep([
 ]);
 const meterTone = (w) => (w === 'weak' ? 'danger' : w === 'strong' ? 'success' : 'neutral');
 
-function AnalysisPanel() {
+// The Analysis tab in the Analyze Health order (Figma 5.2, Nov 26, 2026): the dangerous value, an overview, what
+// changed since the last analysis, the key markers and the HbA1c trend, how findings connect, body systems, likely
+// causes and next steps, then the AI line. `state` shows the first analysis (nothing to compare yet) or an analysis
+// being updated after new uploads (Figma 5.2 states; ?screen=patient-first and ?screen=patient-updating).
+const ANALYSIS = typesetDeep({
+  overview: 'Robert’s first potassium result is high at 6.2 mmol/L, and his eGFR has slipped to 52. Together with ramipril, reduced kidney function is the likely cause, so the potassium needs a repeat test and an ECG today. HbA1c and fasting glucose rose above the lab range; LDL-C reached its target on ezetimibe.',
+  overviewFirst: 'Robert’s potassium is high at 6.2 mmol/L and his eGFR is 52. With ramipril, reduced kidney function is the likely cause, so the potassium needs a repeat test and an ECG today. HbA1c and fasting glucose are above the lab range; LDL-C is at its target on ezetimibe.',
+  changed: [
+    { l: 'Potassium', d: 'First result: 6.2 mmol/L on Nov 10', v: 'New' },
+    { l: 'HbA1c', d: '6.1% on Sep 2 → 6.6% on Nov 10', v: 'Worse' },
+    { l: 'Fasting glucose', d: '6.4 → 7.1 mmol/L', v: 'Worse' },
+    { l: 'eGFR', d: '54 → 52 mL/min/1.73 m²', v: 'Still off' },
+    { l: 'LDL-C', d: '3.4 → 2.1 mmol/L', v: 'Improved' },
+  ],
+  connect: [
+    { l: 'Kidneys and potassium', d: 'An eGFR of 52 clears less potassium, and ramipril holds more back. Reviewing ramipril should bring potassium down; the kidney cause needs its own follow-up.' },
+    { l: 'Blood sugar and kidneys', d: 'HbA1c 6.6% with fasting glucose 7.1 mmol/L points to diabetes, a likely driver of the falling eGFR.' },
+  ],
+  causes: [
+    { l: 'Ramipril with reduced kidney function', d: 'eGFR 52, on ramipril since 2024', v: 'Most likely' },
+    { l: 'Hemolyzed sample', d: 'Rules in or out with the repeat test', v: 'Possible' },
+    { l: 'Potassium-rich diet or supplements', d: 'Not in the records; ask the patient', v: 'Cannot tell' },
+  ],
+  next: [
+    { l: 'Repeat potassium and an ECG today', d: 'Is the potassium real, and is the heart affected?' },
+    { l: 'Urine albumin-to-creatinine ratio', d: 'Is there kidney damage beyond the eGFR?' },
+    { l: 'HbA1c and fasting glucose in 3 months', d: 'Does metformin alone bring glucose back into range?' },
+    { l: 'Limit high-potassium foods until the repeat test', d: 'Bananas, potatoes, tomatoes, salt substitutes' },
+  ],
+});
+
+function AnalysisPanel({ state }) {
+  const first = state === 'first';
   return (
     <div className="srn-patient-panel">
-      <p className="text-body-small srn-text-secondary motion-load-fade" style={{ '--i': 0 }}>{typeset('Analysis of 14 files, updated Nov 12, 2026 at 9:14am')}</p>
+      <p className="text-body-small srn-text-secondary motion-load-fade" style={{ '--i': 0 }}>{typeset(first ? 'First analysis of 14 files, Nov 12, 2026 at 9:14am' : 'Analysis of 14 files, updated Nov 12, 2026 at 9:14am')}</p>
+      {state === 'updating' && (
+        <div className="motion-load-fade" style={{ '--i': 1 }}>
+          <Banner tone="info" icon="refresh" label="Updating the analysis with 2 new files"
+            description={typeset('LifeLabs results.pdf and Discharge letter.pdf, uploaded by Megan Taylor at 3:40pm. What you see below is the analysis of Nov 12 until the update is ready.')} />
+        </div>
+      )}
       <div className="motion-load-fade srn-solve-danger" style={{ '--i': 1 }}>
         <Banner tone="danger" icon="close-circle" label={typeset('Potassium 6.2 mmol/L is in a dangerous range')}
           description={typeset('LifeLabs, Nov 10, 2026, 1.2x the upper limit of 5.0. Evaluate promptly: repeat the test and get an ECG today.')} />
       </div>
+      <section className="srn-patient-block motion-load-fade" style={{ '--i': 2 }} aria-labelledby="overview-title">
+        <h2 id="overview-title" className="text-subtitle-small">Overview</h2>
+        <p className="text-body-large srn-analysis-overview">{first ? ANALYSIS.overviewFirst : ANALYSIS.overview}</p>
+      </section>
+      {first ? (
+        <section className="srn-patient-block motion-load-fade" style={{ '--i': 2 }} aria-labelledby="changed-title">
+          <h2 id="changed-title" className="text-subtitle-small">What changed</h2>
+          <p className="text-body-large srn-text-secondary srn-analysis-overview">{typeset('This is Robert’s first analysis, so there is nothing to compare yet. From the next upload on, the analysis starts with what changed.')}</p>
+        </section>
+      ) : <Block title={`What changed since Sep${N}2`} rows={ANALYSIS.changed} i={2} />}
       <section className="srn-patient-block" aria-labelledby="markers-title">
         <h2 id="markers-title" className="text-subtitle-small motion-load-fade" style={{ '--i': 2 }}>Key markers</h2>
         <div className="srn-tiles">{MARKERS.map((m, i) => <MarkerTile key={m.id} m={m} i={i} />)}</div>
       </section>
       <HbA1cChart />
+      <Block title="How findings connect" rows={ANALYSIS.connect} i={7} />
       <section className="srn-patient-block" aria-labelledby="systems-title">
         <h2 id="systems-title" className="text-subtitle-small">Body systems</h2>
         <ul className="srn-systems">
@@ -212,11 +261,12 @@ function AnalysisPanel() {
           ))}
         </ul>
       </section>
+      <Block title="Likely causes of the high potassium" rows={ANALYSIS.causes} i={8} />
+      <Block title="Next steps" rows={ANALYSIS.next} i={9} />
       <p className="text-body-small srn-text-secondary">AI-generated from the data listed, for the clinician’s review; the clinician decides.</p>
     </div>
   );
 }
-
 
 // The other tabs (Figma 5.3 to 5.7, Nov 12, 2026). Rows follow the GridListItem recipe of the Projects list: label,
 // description, a value label or a chevron on the right, bleeding 12 px past the column (SR-285).
@@ -412,7 +462,7 @@ function Tabs({ selected, onSelect }) {
 
 // 5.2 Patient profile (dashboard proposal, chosen by Marcin on Nov 12, 2026): the PageHeader with the name, age and
 // date of birth, Add data and Export; Tabs; the Analysis tab as the dashboard and the other tabs from 5.3 to 5.7.
-export function PatientPage({ id, field, initialTab = 'Analysis' }) {
+export function PatientPage({ id, field, initialTab = 'Analysis', analysisState }) {
   const p = PATIENTS.find((x) => x.id === id) ?? PATIENTS[0];
   const [tab, setTab] = useState(initialTab);
   return (
@@ -430,7 +480,7 @@ export function PatientPage({ id, field, initialTab = 'Analysis' }) {
         </div>
         <Tabs selected={tab} onSelect={setTab} />
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} key={tab} className="srn-tabpanel">
-          {tab === 'Analysis' && <AnalysisPanel />}
+          {tab === 'Analysis' && <AnalysisPanel state={analysisState} />}
           {tab === 'Protocols' && <ProtocolsPanel />}
           {tab === 'Data' && <DataPanel />}
           {tab === 'History' && <HistoryPanel />}

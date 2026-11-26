@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0 · the Analysis tab in the Analyze Health order · 2026-11-26
+
+- The patient's Analysis tab now follows Figma 5.2 (Nov 26, 2026) section by section: the dangerous-value Banner, Overview (a short paragraph with the conclusion), What changed since Sep 2 (each marker from before to after with New, Worse, Still off or Improved), Key markers and HbA1c over time, How findings connect, Body systems, Likely causes of the high potassium (ranked: most likely, possible, cannot tell), Next steps (each test with the question it answers, then diet) and the AI-generated line. The new sections fade in with the same stagger as the rest of the tab.
+- Two states from Figma: `?screen=patient-first` is a first analysis (no comparison yet, so What changed says so) and `?screen=patient-updating` shows the info Banner "Updating the analysis with 2 new files" above the analysis of Nov 12.
+
 ## v0.6.1 · Key markers in product type styles · 2026-11-26
 
 - Key markers use Serenity's product text styles instead of the Web ones, which are for websites only (Marcin, Nov 26, 2026), in Figma first: the value Subtitle/Large, its unit and the marker name Subtitle/Small (at these sizes eGFR's long unit fits on the line with the change, so it no longer drops a size)

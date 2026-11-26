@@ -198,6 +198,8 @@ const SCREENS = {
   // Patients (Figma 5.0) and Robert Anderson's profile (5.2 dashboard).
   patients: { patients: true },
   patient: { patient: 'robert' },
+  'patient-first': { patient: 'robert', analysis: 'first' },
+  'patient-updating': { patient: 'robert', analysis: 'updating' },
   'patient-protocols': { patient: 'robert', tab: 'Protocols' },
   'patient-data': { patient: 'robert', tab: 'Data' },
   'patient-history': { patient: 'robert', tab: 'History' },
@@ -487,7 +489,7 @@ export function App({ initial, showProjects = true }) {
           {topBar}
           {patient === 'list'
             ? <PatientsPage key={`patients-${viewKey}`} onOpen={(id) => openPatients(id)} />
-            : <PatientPage key={`patient-${patient}-${viewKey}`} id={patient} initialTab={start.tab}
+            : <PatientPage key={`patient-${patient}-${viewKey}`} id={patient} initialTab={start.tab} analysisState={start.analysis}
                 field={<PromptField value={prompt} onChange={setPrompt} onSubmit={(text) => { setPatient(null); setViewKey((k) => k + 1); send(text); }} onStop={stop} isPending={false}
                   size={wide ? 'l' : 'm'} placeholder={`Ask about ${PATIENTS.find((x) => x.id === patient)?.name ?? 'this patient'}`} model={model} onModelChange={setModel}
                   webSearch={webSearch} onWebSearchChange={setWebSearch} attachments={attachments} onAttach={attach}
