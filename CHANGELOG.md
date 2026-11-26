@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.1 · Key markers in product type styles · 2026-11-26
+
+- Key markers use Serenity's product text styles instead of the Web ones, which are for websites only (Marcin, Nov 26, 2026), in Figma first: the value Subtitle/Large, its unit and the marker name Subtitle/Small (at these sizes eGFR's long unit fits on the line with the change, so it no longer drops a size)
+- Marcin's final colours for the patient views (Nov 26, 2026), local Solve tokens on purpose, not Serenity (Figma collection "Solve: local", CSS `--solve-*`): Red Strong #E94B33 for out of range, worse, still off, weak meters and the HbA1c line; Teal Strong #52D2BF for in range, improved and strong meters; the dangerous-value Banner in Red Text #EB624D on Red Subtle (10%); the lab range band Teal Subtle (10%) with its label in Teal Text #219080; meter tracks Neutral Track (black 5%)., the category, change, limits and facts Label/Small.
+
 ## v0.6.0 · Key markers, menus and the Account form · 2026-11-20
 
 - Key markers on the patient's Analysis tab follow Marcin's reference tile in Figma 5.2 (Nov 18 to 20, 2026), Figma first:

@@ -84,7 +84,7 @@ const MARKERS = [
   { id: 'potassium', cat: 'Electrolytes', name: 'Potassium', status: 'new', value: '6.2', unit: 'mmol/L', v: 6.2, change: 'First result',
     min: 2.5, max: 7, seg: [[2.5, 3.5, 'out'], [3.5, 5, 'in'], [5, 7, 'out']], ticks: [3.5, 5],
     facts: [['Previous', 'None on file'], ['Lab range', `3.5 to 5.0${N}mmol/L`]] },
-  { id: 'egfr', cat: 'Kidneys', name: 'eGFR', status: 'still', value: '52', unit: `mL/min/1.73${N}m²`, unitSmall: true, v: 52, change: `−2 · Sep${N}2`,
+  { id: 'egfr', cat: 'Kidneys', name: 'eGFR', status: 'still', value: '52', unit: `mL/min/1.73${N}m²`, v: 52, change: `−2 · Sep${N}2`,
     min: 0, max: 120, seg: [[0, 60, 'out'], [60, 120, 'in']], ticks: [60],
     facts: [['Previous', `54 · Sep${N}2,${N}2026`], ['Lab range', 'over 60']] },
   { id: 'ldl', cat: 'Heart and vessels', name: 'LDL-C', status: 'improved', value: '2.1', unit: 'mmol/L', v: 2.1, change: `−1.3 · Sep${N}2`,
@@ -110,7 +110,7 @@ function RangeBar({ m }) {
           : <span key={p[0]} className={`srn-range-seg srn-range-seg--${p[2]}`} style={{ flexGrow: p[1] - p[0], '--i': n++ }} />)}
       </div>
       <div className="srn-range-ticks" aria-hidden="true">
-        {m.ticks.map((t) => <span key={t} className="text-web-label-small" style={{ left: pct(m, t) }}>{tick(t)}</span>)}
+        {m.ticks.map((t) => <span key={t} className="text-label-small" style={{ left: pct(m, t) }}>{tick(t)}</span>)}
       </div>
     </div>
   );
@@ -121,15 +121,15 @@ function MarkerTile({ m, i }) {
   return (
     <article className="srn-tile motion-load-fade" style={{ '--i': 3 + i }} aria-labelledby={`marker-${m.id}`}>
       <div className="srn-tile-titles">
-        <span className="text-web-label-small srn-tile-cat">{m.cat}</span>
-        <h3 id={`marker-${m.id}`} className="text-web-body-large srn-tile-name">{m.name}</h3>
+        <span className="text-label-small srn-tile-cat">{m.cat}</span>
+        <h3 id={`marker-${m.id}`} className="text-subtitle-small srn-tile-name">{m.name}</h3>
       </div>
       <div className="srn-tile-value">
         <span className="srn-tile-reading">
-          <span className="text-web-display-small srn-tile-number">{m.value}</span>
-          <span className={cx(m.unitSmall ? 'text-web-body-medium' : 'text-web-heading-small', 'srn-tile-unit', m.unit === '%' && 'srn-tile-unit--tight')}>{m.unit}</span>
+          <span className="text-subtitle-large srn-tile-number">{m.value}</span>
+          <span className={cx(m.unitSmall ? 'text-body-large' : 'text-subtitle-small', 'srn-tile-unit', m.unit === '%' && 'srn-tile-unit--tight')}>{m.unit}</span>
         </span>
-        <span className={cx('srn-tile-change text-web-label-small', `srn-tile-change--${m.status}`)}>
+        <span className={cx('srn-tile-change text-label-small', `srn-tile-change--${m.status}`)}>
           {dir && <span className="srn-tile-change-badge motion-enter-pop"><Icon name={`arrow-${dir}`} className="srn-icon srn-icon--xs" aria-hidden="true" /></span>}
           {dir && <span className="srn-visually-hidden">{m.status === 'improved' ? 'Improved' : m.status === 'still' ? 'Still off' : 'Worse'}: </span>}
           {m.change}
@@ -137,7 +137,7 @@ function MarkerTile({ m, i }) {
       </div>
       <RangeBar m={m} />
       <dl className="srn-tile-facts">
-        {m.facts.map(([k, v]) => <div key={k}><dt className="text-web-label-small srn-tile-cat">{k}</dt><dd className="text-web-label-small">{v}</dd></div>)}
+        {m.facts.map(([k, v]) => <div key={k}><dt className="text-label-small srn-tile-cat">{k}</dt><dd className="text-label-small">{v}</dd></div>)}
       </dl>
     </article>
   );
@@ -159,7 +159,7 @@ function HbA1cChart() {
       <div className="srn-trend-plot">
         <div className="srn-trend-y text-number-xsmall srn-text-tertiary" aria-hidden="true"><span>7.0%</span><span>6.0%</span><span>5.0%</span></div>
         <div className="srn-trend-canvas">
-          <div className="srn-trend-band" style={{ top: `${y(6)}%` }}><span className="text-label-small srn-text-secondary">Lab range under 6.0%</span></div>
+          <div className="srn-trend-band" style={{ top: `${y(6)}%` }}><span className="text-label-small srn-trend-band-label">Lab range under 6.0%</span></div>
           <span className="srn-trend-grid" style={{ top: '0%' }} /><span className="srn-trend-grid" style={{ top: '50%' }} /><span className="srn-trend-grid srn-trend-base" style={{ top: '100%' }} />
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="srn-trend-svg" role="img" aria-label={`HbA1c: ${HBA1C.map(([d, v]) => `${d} ${v}%`).join(', ')}`}>
             <polyline points={pts} fill="none" vectorEffect="non-scaling-stroke" className="srn-trend-line" />
@@ -189,7 +189,7 @@ function AnalysisPanel() {
   return (
     <div className="srn-patient-panel">
       <p className="text-body-small srn-text-secondary motion-load-fade" style={{ '--i': 0 }}>{typeset('Analysis of 14 files, updated Nov 12, 2026 at 9:14am')}</p>
-      <div className="motion-load-fade" style={{ '--i': 1 }}>
+      <div className="motion-load-fade srn-solve-danger" style={{ '--i': 1 }}>
         <Banner tone="danger" icon="close-circle" label={typeset('Potassium 6.2 mmol/L is in a dangerous range')}
           description={typeset('LifeLabs, Nov 10, 2026, 1.2x the upper limit of 5.0. Evaluate promptly: repeat the test and get an ECG today.')} />
       </div>
